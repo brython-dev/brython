@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-28 08:44:54.364816"
-__BRYTHON__.timestamp=1795851894350
+__BRYTHON__.compiled_date="2026-11-28 09:31:59.630572"
+__BRYTHON__.timestamp=1795854719630
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -4378,7 +4378,91 @@ $B.RAISE(_b_.ValueError,`invalid character in format: ${char}`)}}
 $B.RAISE(_b_.ValueError,'invalid format')}
 var char_mapping={"b":series_of_bytes,"s":str_format,"d":num_format,"i":num_format,"u":num_format,"o":octal_format,"r":repr_format,"a":ascii_format,"g":function(val,flags){return floating_point_format(val,false,flags)},"G":function(val,flags){return floating_point_format(val,true,flags)},"f":function(val,flags){return floating_point_decimal_format(val,false,flags)},"F":function(val,flags){return floating_point_decimal_format(val,true,flags)},"e":function(val,flags){return floating_point_exponential_format(val,false,flags)},"E":function(val,flags){return floating_point_exponential_format(val,true,flags)},"x":function(val,flags){return signed_hex_format(val,false,flags)},"X":function(val,flags){return signed_hex_format(val,true,flags)},"c":single_char_format,"0":function(val,flags){return num_flag("0",flags)},"1":function(val,flags){return num_flag("1",flags)},"2":function(val,flags){return num_flag("2",flags)},"3":function(val,flags){return num_flag("3",flags)},"4":function(val,flags){return num_flag("4",flags)},"5":function(val,flags){return num_flag("5",flags)},"6":function(val,flags){return num_flag("6",flags)},"7":function(val,flags){return num_flag("7",flags)},"8":function(val,flags){return num_flag("8",flags)},"9":function(val,flags){return num_flag("9",flags)},"-":neg_flag," ":space_flag,"+":sign_flag,".":decimal_point_flag,"#":alternate_flag}
 $B.format_type=char_mapping
-$B.format_float=function(self,fmt){
+$B.parse_format=function(fmt_string){
+var elts=fmt_string.split(":"),name,conv,spec,name_ext=[]
+if(elts.length==1){
+name=fmt_string}else{
+name=elts[0]
+spec=elts.splice(1).join(":")}
+elts=name.split("!")
+if(elts.length > 1){name=elts[0]
+conv=elts[1]}
+if(name !==undefined){
+function name_repl(match){name_ext.push(match)
+return ""}
+var name_ext_re=/\.[_a-zA-Z][_a-zA-Z0-9]*|\[[_a-zA-Z][_a-zA-Z0-9]*\]|\[[0-9]+\]/g
+name=name.replace(name_ext_re,name_repl)}
+return{name:name,name_ext:name_ext,conv:conv,spec:spec ||"",string:fmt_string}}
+$B.split_format=function(s){
+var pos=0,_len=s.length,car,text="",parts=[],rank=0
+while(pos < _len){car=s.charAt(pos)
+if(car=="{" && s.charAt(pos+1)=="{"){
+text+="{"
+pos+=2}else if(car=="}" && s.charAt(pos+1)=="}"){
+text+="}"
+pos+=2}else if(car=="{"){
+parts.push(text)
+var end=pos+1,nb=1
+while(end < _len){if(s.charAt(end)=="{"){nb++;end++}else if(s.charAt(end)=="}"){nb--;end++
+if(nb==0){
+var fmt_string=s.substring(pos+1,end-1)
+var fmt_obj=$B.parse_format(fmt_string)
+fmt_obj.raw_name=fmt_obj.name
+fmt_obj.raw_spec=fmt_obj.spec
+if(!fmt_obj.name){fmt_obj.name=rank+""
+rank++}
+if(fmt_obj.spec !==undefined){
+function replace_nested(name,key){if(key==""){
+return "{"+rank+++"}"}
+return "{"+key+"}"}
+fmt_obj.spec=fmt_obj.spec.replace(/\{(.*?)\}/g,replace_nested)}
+parts.push(fmt_obj)
+text=""
+break}}else{end++}}
+if(nb > 0){$B.RAISE(_b_.ValueError,"wrong format "+s)}
+pos=end}else{
+text+=car
+pos++}}
+if(text){parts.push(text)}
+return parts}
+$B.str_format=function(_self,getitem,args,kw){var parts=$B.split_format(_self)
+var res="",fmt
+for(let i=0;i < parts.length;i++){
+if(typeof parts[i]=="string"){res+=parts[i]
+continue}
+fmt=parts[i]
+if(fmt.spec !==undefined){
+function replace_nested(name,key){if(/\d+/.exec(key)){
+return _b_.tuple.mp_subscript(args,parseInt(key))}else{
+return _b_.dict.mp_subscript(kw,key)}}
+fmt.spec=fmt.spec.replace(/\{(.*?)\}/g,replace_nested)}
+var value
+if(fmt.name.charAt(0).search(/\d/)>-1){
+let pos=parseInt(fmt.name)
+value=$B.$getitem(args,pos)}else{
+value=$B.$call(getitem,fmt.name)}
+for(var j=0;j < fmt.name_ext.length;j++){var ext=fmt.name_ext[j]
+if(ext.charAt(0)=="."){
+value=$B.$getattr(value,ext.substr(1))}else{
+var key=ext.substr(1,ext.length-2)
+if(key.charAt(0).search(/\d/)>-1){key=parseInt(key)}
+value=$B.$call($B.$getattr(value,"__getitem__"),key)}}
+if(fmt.conv=="a"){value=_b_.ascii(value)}else if(fmt.conv=="r"){value=_b_.repr(value)}else if(fmt.conv=="s"){value=_b_.str.$factory(value)}
+if($B.is_type(value)){var format_func=$B.$getattr($B.get_class(value),'__format__')
+res+=$B.$call(format_func,value,fmt.spec)}else{
+res+=$B.$call($B.$getattr(value,"__format__"),fmt.spec)}}
+return $B.String(res)}
+$B.format_str=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
+var fmt=$B.parse_format_spec(format_spec,self)
+if(fmt.sign !==undefined){$B.RAISE(_b_.ValueError,"Sign not allowed in string format specifier")}
+if(fmt.type && fmt.type !="s"){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
+"' for object of type 'str'")}
+if(fmt.precision){self=self.substr(0,fmt.precision)}
+fmt.align=fmt.align ||"<"
+return $B.String($B.format_width(self,fmt))}
+$B.format_float=function(self,format_spec){let fmt
+if($B.is_str(format_spec)){fmt=$B.parse_format_spec(format_spec,self)}else{
+fmt=format_spec}
 fmt.align=fmt.align ||">"
 if(fmt.precision===undefined && fmt.type !==undefined){fmt.precision=6}
 let value=self.value
@@ -9493,10 +9577,6 @@ function check_str(obj,prefix){if(! $B.is_str(obj)){$B.RAISE(_b_.TypeError,(pref
 function to_chars(s){
 s=to_string(s)
 return Array.from(s)}
-function preformat(_self,fmt){if(fmt.empty){return _b_.str.$factory(_self)}
-if(fmt.type && fmt.type !="s"){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
-"' for object of type 'str'")}
-return _self}
 function startswith(self,prefix,start,end){prefix=to_string(prefix)
 if(end < start){return false}else if(prefix.length > end-start){return false}else{
 return self.startsWith(prefix,start)}}
@@ -9528,53 +9608,6 @@ for(self.index=0;self.index < index;self.index++){self.it.next()}}
 return _b_.None}
 $B.str_iterator.tp_methods=["__length_hint__","__reduce__","__setstate__"]
 $B.set_func_names($B.str_iterator,'builtins')
-$B.parse_format=function(fmt_string){
-var elts=fmt_string.split(":"),name,conv,spec,name_ext=[]
-if(elts.length==1){
-name=fmt_string}else{
-name=elts[0]
-spec=elts.splice(1).join(":")}
-elts=name.split("!")
-if(elts.length > 1){name=elts[0]
-conv=elts[1]}
-if(name !==undefined){
-function name_repl(match){name_ext.push(match)
-return ""}
-var name_ext_re=/\.[_a-zA-Z][_a-zA-Z0-9]*|\[[_a-zA-Z][_a-zA-Z0-9]*\]|\[[0-9]+\]/g
-name=name.replace(name_ext_re,name_repl)}
-return{name:name,name_ext:name_ext,conv:conv,spec:spec ||"",string:fmt_string}}
-$B.split_format=function(s){
-var pos=0,_len=s.length,car,text="",parts=[],rank=0
-while(pos < _len){car=s.charAt(pos)
-if(car=="{" && s.charAt(pos+1)=="{"){
-text+="{"
-pos+=2}else if(car=="}" && s.charAt(pos+1)=="}"){
-text+="}"
-pos+=2}else if(car=="{"){
-parts.push(text)
-var end=pos+1,nb=1
-while(end < _len){if(s.charAt(end)=="{"){nb++;end++}else if(s.charAt(end)=="}"){nb--;end++
-if(nb==0){
-var fmt_string=s.substring(pos+1,end-1)
-var fmt_obj=$B.parse_format(fmt_string)
-fmt_obj.raw_name=fmt_obj.name
-fmt_obj.raw_spec=fmt_obj.spec
-if(!fmt_obj.name){fmt_obj.name=rank+""
-rank++}
-if(fmt_obj.spec !==undefined){
-function replace_nested(name,key){if(key==""){
-return "{"+rank+++"}"}
-return "{"+key+"}"}
-fmt_obj.spec=fmt_obj.spec.replace(/\{(.*?)\}/g,replace_nested)}
-parts.push(fmt_obj)
-text=""
-break}}else{end++}}
-if(nb > 0){$B.RAISE(_b_.ValueError,"wrong format "+s)}
-pos=end}else{
-text+=car
-pos++}}
-if(text){parts.push(text)}
-return parts}
 function unicode_categories_contain_character(categories,cp){for(let cat of categories){if($B.in_unicode_category(cat,cp)){return true}}
 return false}
 const alpha_categories=['Ll','Lu','Lm','Lt','Lo']
@@ -9873,11 +9906,7 @@ _b_.str.sq_contains=function(self,item){if(! $B.is_str(item)){$B.RAISE(_b_.TypeE
 return self.includes(item)}
 var str_funcs=_b_.str.tp_funcs={}
 str_funcs.__format__=function(self,format_spec){[self,format_spec]=to_string(self,format_spec)
-var fmt=new $B.parse_format_spec(format_spec,self)
-if(fmt.sign !==undefined){$B.RAISE(_b_.ValueError,"Sign not allowed in string format specifier")}
-if(fmt.precision){self=self.substr(0,fmt.precision)}
-fmt.align=fmt.align ||"<"
-return $B.String($B.format_width(preformat(self,fmt),fmt))}
+return $B.format_str(self,format_spec)}
 str_funcs.__getnewargs__=function(self){$B.meth_noargs('str.__getnewargs__',arguments)
 return str.$getnewargs(self)}
 str_funcs.__sizeof__=function(self){
@@ -9989,37 +10018,12 @@ if(last_arg.$nat=="mapping"){mapping=last_arg.mapping
 getitem=$B.$getattr(mapping,"__getitem__")
 var args=[]
 for(let i=0,len=arguments.length-1;i < len;i++){args.push(arguments[i])}
-$=$B.args("format",1,{self:null},args,null,"$args",null)}else{
-$=$B.args("format",1,{self:null},arguments,null,"$args","$kw",1)
-mapping=$.$kw,
+$=$B.args("format",1,{self:null},args,null,"args",null)}else{
+$=$B.args("format",1,{self:null},arguments,null,"args","kw",1)
+mapping=$.kw,
 getitem=function(key){return _b_.dict.$getitem(mapping,key)}}
-var _self=to_string($.self),parts=$B.split_format(_self)
-var res="",fmt
-for(let i=0;i < parts.length;i++){
-if(typeof parts[i]=="string"){res+=parts[i]
-continue}
-fmt=parts[i]
-if(fmt.spec !==undefined){
-function replace_nested(name,key){if(/\d+/.exec(key)){
-return _b_.tuple.mp_subscript($.$args,parseInt(key))}else{
-return _b_.dict.mp_subscript($.$kw,key)}}
-fmt.spec=fmt.spec.replace(/\{(.*?)\}/g,replace_nested)}
-var value
-if(fmt.name.charAt(0).search(/\d/)>-1){
-let pos=parseInt(fmt.name)
-value=$B.$getitem($.$args,pos)}else{
-value=$B.$call(getitem,fmt.name)}
-for(var j=0;j < fmt.name_ext.length;j++){var ext=fmt.name_ext[j]
-if(ext.charAt(0)=="."){
-value=$B.$getattr(value,ext.substr(1))}else{
-var key=ext.substr(1,ext.length-2)
-if(key.charAt(0).search(/\d/)>-1){key=parseInt(key)}
-value=$B.$call($B.$getattr(value,"__getitem__"),key)}}
-if(fmt.conv=="a"){value=_b_.ascii(value)}else if(fmt.conv=="r"){value=_b_.repr(value)}else if(fmt.conv=="s"){value=_b_.str.$factory(value)}
-if($B.is_type(value)){var format_func=$B.$getattr($B.get_class(value),'__format__')
-res+=$B.$call(format_func,value,fmt.spec)}else{
-res+=$B.$call($B.$getattr(value,"__format__"),fmt.spec)}}
-return $B.String(res)}
+var _self=to_string($.self)
+return $B.str_format(_self,getitem,$.args,$.kw)}
 str_funcs.format_map=function(self,mapping){$B.check_nb_args_no_kw('str.format_map',1,arguments,true)
 var _self=to_string(self)
 return str.tp_funcs.format(_self,{$nat:'mapping',mapping})}
@@ -11332,8 +11336,7 @@ if(isnan(self)){$B.RAISE(_b_.ValueError,'cannot convert float NaN to integer')}e
 return Math.floor(self.value)+0}
 float_funcs.__format__=function(self,format_spec){check_self_is_float(self,'__format__')
 if(format_spec.length==0){return _b_.str.$factory(self)}
-var fmt=new $B.parse_format_spec(format_spec,self)
-return $B.format_float(self,fmt)}
+return $B.format_float(self,format_spec)}
 float_funcs.__getformat__=function(cls,arg){if(arg=="double" ||arg=="float"){return "IEEE, little-endian"}
 if(typeof arg !=='string'){$B.RAISE(_b_.TypeError," __getformat__() argument must be str, not "+
 $B.class_name(arg))}

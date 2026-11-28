@@ -914,8 +914,7 @@ float_funcs.__format__ = function(self, format_spec) {
     if (format_spec.length == 0) {
         return _b_.str.$factory(self)
     }
-    var fmt = new $B.parse_format_spec(format_spec, self)
-    return $B.format_float(self, fmt)
+    return $B.format_float(self, format_spec) // in formatters.js
 }
 
 float_funcs.__getformat__ = function(cls, arg) {

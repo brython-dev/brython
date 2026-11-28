@@ -149,17 +149,6 @@ function to_chars(s) {
     return Array.from(s)
 }
 
-function preformat(_self, fmt) {
-    if (fmt.empty) {
-        return _b_.str.$factory(_self)
-    }
-    if (fmt.type && fmt.type != "s") {
-        $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
-            "' for object of type 'str'")
-    }
-    return _self
-}
-
 function startswith(self, prefix, start, end) {
     prefix = to_string(prefix)
     if (end < start) {
@@ -251,145 +240,6 @@ $B.str_iterator.tp_methods = ["__length_hint__", "__reduce__", "__setstate__"]
 
 $B.set_func_names($B.str_iterator, 'builtins')
 
-
-
-// Next function used by method .format()
-
-$B.parse_format = function(fmt_string) {
-    // Parse a "format string", as described in the Python documentation
-    // Return a format object. For the format string
-    //     a.x[z]!r:...
-    // the object has attributes :
-    // - name : "a"
-    // - name_ext : [".x", "[z]"]
-    // - conv : r
-    // - spec : rest of string after :
-
-    var elts = fmt_string.split(":"),
-        name,
-        conv,
-        spec,
-        name_ext = []
-    if (elts.length == 1) {
-        // No : in the string : it only contains a name
-        name = fmt_string
-    } else {
-        // name is before the first ":"
-        // spec (the format specification) is after
-        name = elts[0]
-        spec = elts.splice(1).join(":")
-    }
-
-    elts = name.split("!")
-    if (elts.length > 1) {
-        name = elts[0]
-        conv = elts[1] // conversion flag
-    }
-
-    if (name !== undefined) {
-        // "name' may be a subscription or attribute
-        // Put these "extensions" in the list "name_ext"
-        function name_repl(match) {
-            name_ext.push(match)
-            return ""
-        }
-        var name_ext_re = /\.[_a-zA-Z][_a-zA-Z0-9]*|\[[_a-zA-Z][_a-zA-Z0-9]*\]|\[[0-9]+\]/g
-        name = name.replace(name_ext_re, name_repl)
-    }
-
-    return {name: name, name_ext: name_ext,
-        conv: conv, spec: spec || "", string: fmt_string}
-}
-
-$B.split_format = function(s) {
-    // Parse self to detect formatting instructions
-    // Create a list "parts" made of sections of the string :
-    // - elements of even rank are literal text
-    // - elements of odd rank are "format objects", built from the
-    //   format strings in self (of the form {...})
-    var pos = 0,
-        _len = s.length,
-        car,
-        text = "",
-        parts = [],
-        rank = 0
-    while (pos < _len) {
-        car = s.charAt(pos)
-        if (car == "{" && s.charAt(pos + 1) == "{") {
-            // replace {{ by literal {
-            text += "{"
-            pos += 2
-        } else if (car == "}" && s.charAt(pos + 1) == "}") {
-            // replace }} by literal }
-            text += "}"
-            pos += 2
-        } else if (car == "{") {
-            // Start of a format string
-
-            // Store current literal text
-            parts.push(text)
-
-            // Search the end of the format string, ie the } closing the
-            // opening {. Since the string can contain other pairs {} for
-            // nested formatting, an integer nb is incremented for each { and
-            // decremented for each } ; the end of the format string is
-            // reached when nb == 0
-            var end = pos + 1,
-                nb = 1
-            while (end < _len) {
-                if (s.charAt(end) == "{") {nb++; end++} else if (s.charAt(end) == "}") {
-                    nb--; end++
-                    if (nb == 0) {
-                        // End of format string
-                        var fmt_string = s.substring(pos + 1, end - 1)
-
-                        // Create a format object, by function parse_format
-                        var fmt_obj = $B.parse_format(fmt_string)
-                        fmt_obj.raw_name = fmt_obj.name
-                        fmt_obj.raw_spec = fmt_obj.spec
-
-                        // If no name is explicitely provided, use the rank
-                        if (!fmt_obj.name) {
-                            fmt_obj.name = rank + ""
-                            rank++
-                        }
-
-                        if (fmt_obj.spec !== undefined) {
-                            // "spec" may contain "nested replacement fields"
-                            // Replace empty fields by the rank in positional
-                            // arguments
-                            function replace_nested(name, key) {
-                                if (key == "") {
-                                    // Use implicit rank
-                                    return "{" + rank++ + "}"
-                                }
-                                return "{" + key + "}"
-                            }
-                            fmt_obj.spec = fmt_obj.spec.replace(/\{(.*?)\}/g,
-                                replace_nested)
-                        }
-
-                        // Store format object in list "parts"
-                        parts.push(fmt_obj)
-                        text = ""
-                        break
-                    }
-                } else {end++}
-            }
-            if (nb > 0) {
-                $B.RAISE(_b_.ValueError, "wrong format " + s)
-            }
-            pos = end
-        } else {
-            text += car
-            pos++
-        }
-    }
-    if (text) {
-        parts.push(text)
-    }
-    return parts
-}
 
 function unicode_categories_contain_character(categories, cp) {
     for (let cat of categories) {
@@ -1038,18 +888,7 @@ var str_funcs = _b_.str.tp_funcs = {}
 
 str_funcs.__format__ = function(self, format_spec) {
     [self, format_spec] = to_string(self, format_spec)
-    var fmt = new $B.parse_format_spec(format_spec, self)
-
-    if (fmt.sign !== undefined) {
-        $B.RAISE(_b_.ValueError,
-            "Sign not allowed in string format specifier")
-    }
-    if (fmt.precision) {
-        self = self.substr(0, fmt.precision)
-    }
-    // For strings, alignment default to left
-    fmt.align = fmt.align || "<"
-    return $B.String($B.format_width(preformat(self, fmt), fmt))
+    return $B.format_str(self, format_spec)
 }
 
 str_funcs.__getnewargs__ = function(self) {
@@ -1318,94 +1157,17 @@ str_funcs.format = function() {
         for (let i = 0, len = arguments.length - 1; i < len; i++) {
             args.push(arguments[i])
         }
-        $ = $B.args("format", 1, {self: null}, args, null, "$args", null)
+        $ = $B.args("format", 1, {self: null}, args, null, "args", null)
     } else {
-        $ = $B.args("format", 1, {self: null}, arguments, null, "$args", "$kw", 1)
-        mapping = $.$kw, // dictionary
+        $ = $B.args("format", 1, {self: null}, arguments, null, "args", "kw", 1)
+        mapping = $.kw, // dictionary
         getitem = function(key) {
             return _b_.dict.$getitem(mapping, key)
         }
     }
-    var _self = to_string($.self),
-        parts = $B.split_format(_self)
+    var _self = to_string($.self)
 
-    // Apply formatting to the values passed to format()
-    var res = "",
-        fmt
-
-    for (let i = 0; i < parts.length; i++) {
-        // Literal text is added unchanged
-        if (typeof parts[i] == "string") {
-            res += parts[i]
-            continue
-        }
-
-        // Format objects
-        fmt = parts[i]
-
-        if (fmt.spec !== undefined) {
-            // "spec" may contain "nested replacement fields"
-            // In this case, evaluate them using the positional
-            // or keyword arguments passed to format()
-            function replace_nested(name, key) {
-                if (/\d+/.exec(key)) {
-                    // If key is numeric, search in positional
-                    // arguments
-                    return _b_.tuple.mp_subscript($.$args,
-                        parseInt(key))
-                } else {
-                    // Else try in keyword arguments
-                    return _b_.dict.mp_subscript($.$kw, key)
-                }
-            }
-            fmt.spec = fmt.spec.replace(/\{(.*?)\}/g,
-                replace_nested)
-        }
-        var value
-        if (fmt.name.charAt(0).search(/\d/) > -1) {
-            // Numerical reference : use positional arguments
-            let pos = parseInt(fmt.name)
-            value = $B.$getitem($.$args, pos)
-        } else {
-            // Use keyword arguments
-            value = $B.$call(getitem, fmt.name)
-        }
-        // If name has extensions (attributes or subscriptions)
-        for (var j = 0; j < fmt.name_ext.length; j++) {
-            var ext = fmt.name_ext[j]
-            if (ext.charAt(0) == ".") {
-                // Attribute
-                value = $B.$getattr(value, ext.substr(1))
-            } else {
-                // Subscription
-                var key = ext.substr(1, ext.length - 2)
-                // An index made of digits is transformed into an integer
-                if (key.charAt(0).search(/\d/) > -1) {
-                    key = parseInt(key)
-                }
-                value = $B.$call($B.$getattr(value, "__getitem__"), key)
-            }
-        }
-
-        // If the conversion flag is set, first call a function to convert
-        // the value
-        if (fmt.conv == "a") {
-            value = _b_.ascii(value)
-        } else if (fmt.conv == "r") {
-            value = _b_.repr(value)
-        } else if (fmt.conv == "s") {
-            value = _b_.str.$factory(value)
-        }
-
-        // Call attribute __format__ to perform the actual formatting
-        if ($B.is_type(value)) {
-            var format_func = $B.$getattr($B.get_class(value), '__format__')
-            res += $B.$call(format_func, value, fmt.spec)
-        } else {
-            res += $B.$call($B.$getattr(value, "__format__"), fmt.spec)
-        }
-    }
-    return $B.String(res)
+    return $B.str_format(_self, getitem, $.args, $.kw) // in formatters.js
 }
 
 str_funcs.format_map = function(self, mapping) {
