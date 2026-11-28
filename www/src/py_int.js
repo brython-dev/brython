@@ -811,34 +811,7 @@ int_funcs.__floor__ = function(self) {
 }
 
 int_funcs.__format__ = function(self, format_spec) {
-    var fmt = new $B.parse_format_spec(format_spec, self)
-    if (fmt.type && 'eEfFgG%'.indexOf(fmt.type) != -1) {
-        // Call __format__ on float(self). nb_float, not fast_float: an int of
-        // 2**53 or more is held as a BigInt, and fast_float wraps it without
-        // converting, so the arithmetic inside float.__format__ raised
-        // "Cannot convert a BigInt value to a number" for format(2 ** 53, '.2f').
-        // nb_float is the int-to-float conversion, and it raises CPython's own
-        // OverflowError for an int too large to be a float.
-        return _b_.float.tp_funcs.__format__(_b_.int.nb_float(self), format_spec)
-    }
-    fmt.align = fmt.align || ">"
-    var res = preformat(self, fmt)
-    if (fmt.grouping) {
-        // digits are grouped by 4 in bases 2, 8 and 16, after the sign and
-        // the prefix
-        var size = 'boxX'.includes(fmt.type) ? 4 : 3,
-            lead = res.match(/^[-+ ]?(0[bBoOxX])?/)[0],
-            rest = res.substr(lead.length),
-            len = rest.length,
-            nb = Math.ceil(rest.length / size),
-            chunks = []
-        for (var i = 0; i < nb; i++) {
-            chunks.push(rest.substring(len - size * i - size, len - size * i))
-        }
-        chunks.reverse()
-        res = lead + chunks.join(fmt.grouping)
-    }
-    return $B.format_width(res, fmt)
+    return $B.format_int(self, format_spec)
 }
 
 int_funcs.__getnewargs__ = function(self) {

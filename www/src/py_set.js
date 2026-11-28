@@ -387,11 +387,6 @@ function set_gt(self, other) {
     return _b_.NotImplemented
 }
 
-set.__format__ = function(self) {
-    return set.tp_repr(self)
-}
-
-
 var set_iterator = $B.make_builtin_class('set_iterator')
 
 set_iterator.tp_iter = function(self) {

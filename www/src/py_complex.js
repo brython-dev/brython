@@ -711,61 +711,7 @@ complex_funcs.__complex__ = function(self) {
 }
 
 complex_funcs.__format__ = function(self, format_spec) {
-    if (format_spec.length == 0) {
-        return _b_.str.$factory(self)
-    }
-    var fmt = new $B.parse_format_spec(format_spec, self),
-        type = fmt.type
-
-    if (type !== undefined && ! 'eEfFgGn'.includes(type)) {
-        $B.RAISE(_b_.ValueError,
-            `Unknown format code '${type}' for object of type 'complex'`)
-    }
-    if (fmt.precision > max_precision) {
-        $B.RAISE(_b_.ValueError, 'precision too big')
-    }
-    if (fmt.fill == '0') {
-        $B.RAISE(_b_.ValueError,
-            "Zero padding is not allowed in complex format specifier")
-    }
-    if (fmt.align == '=') {
-        $B.RAISE(_b_.ValueError,
-             "'=' alignment flag is not allowed in complex format specifier")
-    }
-    // With no type, as repr writes it: no real part when it is +0, the whole
-    // in parentheses otherwise
-    var re = self.real.value,
-        skip_re = type === undefined && re == 0 && Object.is(re, 0),
-        add_parens = type === undefined && ! skip_re
-
-    // Each part formatted as a float alone, its sign shown as asked, the
-    // imaginary part's always; the width is the whole's
-    function part(value, sign) {
-        let part_fmt = {
-            type: type == 'n' || (type === undefined &&
-                fmt.precision !== undefined) ? 'g' : type,
-            precision: fmt.precision,
-            alternate: fmt.alternate,
-            grouping: fmt.grouping,
-            decimal_grouping: fmt.decimal_grouping,
-            z: fmt.z
-        }
-        var res = $B.format_float(value, part_fmt)
-        if (type === undefined && fmt.precision === undefined &&
-                res.endsWith('.0')) {
-            res = res.substr(0, res.length - 2)
-        }
-        return (sign == '+' || sign == ' ') && ! res.startsWith('-') ? sign + res : res
-    }
-
-    var res = (skip_re ? '' : part(self.real, fmt.sign)) +
-        part(self.imag, skip_re ? fmt.sign : '+') + 'j'
-    if (add_parens) {
-        res = '(' + res + ')'
-    }
-    fmt.align = fmt.align || '>'
-    res = $B.format_width(res, fmt)
-    return res + ''
+    return $B.format_complex(self, format_spec) // in formatter.js
 }
 
 complex_funcs.__getnewargs__ = function(self) {

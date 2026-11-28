@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-28 09:31:59.630572"
-__BRYTHON__.timestamp=1795854719630
+__BRYTHON__.compiled_date="2026-11-28 16:22:29.853036"
+__BRYTHON__.timestamp=1795879349852
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -3911,11 +3911,11 @@ $B.wrapper_descriptor.tp_members=[["__objclass__",$B.TYPES.OBJECT,"d_type",1],["
 $B.wrapper_descriptor.tp_getset=["__qualname__","__text_signature__"]
 $B.set_func_names(wrapper_descriptor,"builtins")})(__BRYTHON__)
 ;
-(function($B){var _b_=$B.builtins
+(function($B){
+var _b_=$B.builtins
 const digits='0123456789'
 const aligns='<>=^'
 const types="bcdeEfFgGnosxX%"
-const LT_NO_LOCALE=0,LT_DEFAULT_LOCALE=',',LT_UNDERSCORE_LOCALE='_',LT_UNDER_FOUR_LOCALE=3,LT_CURRENT_LOCALE=4
 function FormatSpec(str,obj,default_type,default_align){this.str=str
 this.obj=obj
 this.pos=0
@@ -3982,8 +3982,8 @@ if(',_'.includes(next_grouping)){if(next_grouping !=this.decimal_grouping){$B.RA
 FormatSpec.prototype.parse_type=function(){let type=this.str[this.pos]
 if(types.includes(type)){this.type=type
 this.pos++}}
-FormatSpec.prototype.validate=function(type){
-type=type ?? this.type
+FormatSpec.prototype.validate=function(){
+type=this.type
 if(type){for(let grouping of[this.grouping,this.decimal_grouping]){if(grouping==','){if(! 'deEfFgG%'.includes(type)){$B.RAISE(_b_.ValueError,`Cannot specify '${grouping}' with '${type}'.`
 )}}else if(grouping=='_'){if(! 'deEfFgG%boxX'.includes(type)){$B.RAISE(_b_.ValueError,`Cannot specify '${grouping}' with '${type}'.`
 )}}}
@@ -4015,7 +4015,6 @@ let S=new String(res)
 S.fill_left=fill_left
 S.fill_right=fill_right
 return S}
-const DBL_MANT_DIG=53,LONG_MAX=$B.MAX_VALUE,DBL_MAX_EXP=2**10,LONG_MIN=$B.MIN_VALUE,DBL_MIN_EXP=-1021
 var format_sign=function(val,flags){switch(flags.sign){case '+':
 return(val >=0 ||isNaN(val))? '+' :''
 case '-':
@@ -4033,12 +4032,14 @@ let s=floor.toFixed(0)
 if('02468'.includes(s[s.length-1])){return floor}else{
 return ceil}}
 return value}
-function to_decimal(number,precision){let neg=number < 0
+function to_decimal(number,precision){
+let neg=number < 0
 if(neg){number=-number}
 let bin=number.toString(2)
 let[int,fract]=bin.split('.')
 int=BigInt('0b'+int)
-if(precision==0){if(fract && fract[0]==1 && fract.length > 1){int+=1n
+if(precision==0){if(fract && fract[0]==1 && fract.length > 1){
+int+=1n
 return int+''}}
 let res=int+''
 if(fract !==undefined){let pow=10n**BigInt(precision)
@@ -4057,9 +4058,6 @@ if(precision){res+='.'+'0'.repeat(precision)}}}else if(precision > 0){res+='.'+'
 if(neg){res='-'+res}
 return res}
 function preformat(self,fmt){var value=self.value
-if(fmt.empty){return _b_.str.$factory(self)}
-if(fmt.type && 'eEfFgGn%'.indexOf(fmt.type)==-1){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
-"' for object of type 'float'")}
 if(fmt.type=="e" ||fmt.type=="E"){let res
 if(fmt.precision==0 && Math.abs(value)>=1){value=round_half(value)}
 res=value.toExponential(fmt.precision)
@@ -4460,9 +4458,51 @@ if(fmt.type && fmt.type !="s"){$B.RAISE(_b_.ValueError,"Unknown format code '"+f
 if(fmt.precision){self=self.substr(0,fmt.precision)}
 fmt.align=fmt.align ||"<"
 return $B.String($B.format_width(self,fmt))}
+$B.format_int=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
+let fmt=$B.parse_format_spec(format_spec,self)
+if(fmt.type && 'eEfFgG%'.indexOf(fmt.type)!=-1){
+return _b_.float.tp_funcs.__format__(_b_.int.nb_float(self),format_spec)}
+fmt.align=fmt.align ||">"
+if(fmt.type && 'bcdoxXn'.indexOf(fmt.type)==-1){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
+"' for object of type 'int'")}
+var res,value=$B.int_value(self)
+switch(fmt.type){case undefined:
+case "d":
+res=value.toString()
+break
+case "b":
+res=(value < 0 ? "-" :"")+(fmt.alternate ? "0b" :"")+
+(value < 0 ?-value :value).toString(2)
+break
+case "c":
+res=_b_.chr(value)
+break
+case "o":
+res=(value < 0 ? "-" :"")+(fmt.alternate ? "0o" :"")+
+(value < 0 ?-value :value).toString(8)
+break
+case "x":
+res=(value < 0 ? "-" :"")+(fmt.alternate ? "0x" :"")+
+(value < 0 ?-value :value).toString(16)
+break
+case "X":
+res=(value < 0 ? "-" :"")+(fmt.alternate ? "0X" :"")+
+(value < 0 ?-value :value).toString(16).toUpperCase()
+break
+case "n":
+return self }
+if(fmt.sign !==undefined){if((fmt.sign==" " ||fmt.sign=="+" )&& value >=0){res=fmt.sign+res}}
+if(fmt.grouping){
+var size='boxX'.includes(fmt.type)? 4 :3,lead=res.match(/^[-+ ]?(0[bBoOxX])?/)[0],rest=res.substr(lead.length),len=rest.length,nb=Math.ceil(rest.length/size),chunks=[]
+for(var i=0;i < nb;i++){chunks.push(rest.substring(len-size*i-size,len-size*i))}
+chunks.reverse()
+res=lead+chunks.join(fmt.grouping)}
+return $B.format_width(res,fmt)}
 $B.format_float=function(self,format_spec){let fmt
 if($B.is_str(format_spec)){fmt=$B.parse_format_spec(format_spec,self)}else{
 fmt=format_spec}
+if(fmt.type && 'eEfFgGn%'.indexOf(fmt.type)==-1){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
+"' for object of type 'float'")}
 fmt.align=fmt.align ||">"
 if(fmt.precision===undefined && fmt.type !==undefined){fmt.precision=6}
 let value=self.value
@@ -4520,7 +4560,26 @@ for(let i=0,len=fract_end;i <=len;i+=3){chunks.push(grouped.substring(i,i+3))}
 fract=chunks.join(fmt.decimal_grouping)+fract.substr(fract_end+1)}
 _int=sign+_int
 if(fract !==undefined){return[_int,fract].join(".")}
-return _int}})(__BRYTHON__)
+return _int}
+$B.format_complex=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
+var fmt=new $B.parse_format_spec(format_spec,self),type=fmt.type
+if(type !==undefined && ! 'eEfFgGn'.includes(type)){$B.RAISE(_b_.ValueError,`Unknown format code '${type}' for object of type 'complex'`)}
+if(fmt.precision > max_precision){$B.RAISE(_b_.ValueError,'precision too big')}
+if(fmt.fill=='0'){$B.RAISE(_b_.ValueError,"Zero padding is not allowed in complex format specifier")}
+if(fmt.align=='='){$B.RAISE(_b_.ValueError,"'=' alignment flag is not allowed in complex format specifier")}
+var re=self.real.value,skip_re=type===undefined && re==0 && Object.is(re,0),add_parens=type===undefined && ! skip_re
+function part(value,sign){let part_fmt={type:type=='n' ||(type===undefined &&
+fmt.precision !==undefined)? 'g' :type,precision:fmt.precision,alternate:fmt.alternate,grouping:fmt.grouping,decimal_grouping:fmt.decimal_grouping,z:fmt.z}
+var res=$B.format_float(value,part_fmt)
+if(type===undefined && fmt.precision===undefined &&
+res.endsWith('.0')){res=res.substr(0,res.length-2)}
+return(sign=='+' ||sign==' ')&& ! res.startsWith('-')? sign+res :res}
+var res=(skip_re ? '' :part(self.real,fmt.sign))+
+part(self.imag,skip_re ? fmt.sign :'+')+'j'
+if(add_parens){res='('+res+')'}
+fmt.align=fmt.align ||'>'
+res=$B.format_width(res,fmt)
+return res+''}})(__BRYTHON__)
 ;
 "use strict";
 (function($B){var _b_=$B.builtins
@@ -9266,7 +9325,6 @@ function set_ge(self,other){if($B.$isinstance(other,[set,frozenset])){return set
 return _b_.NotImplemented}
 function set_gt(self,other){if($B.$isinstance(other,[set,frozenset])){return set_lt(other,self)}
 return _b_.NotImplemented}
-set.__format__=function(self){return set.tp_repr(self)}
 var set_iterator=$B.make_builtin_class('set_iterator')
 set_iterator.tp_iter=function(self){return self}
 set_iterator.__length_hint__=function(self){return self.so.$used}
@@ -10831,17 +10889,7 @@ int_funcs.__ceil__=function(self){$B.meth_noargs('int.__ceil__',arguments)
 return int_value(self)}
 int_funcs.__floor__=function(self){$B.meth_noargs('int.__floor__',arguments)
 return int_value(self)}
-int_funcs.__format__=function(self,format_spec){var fmt=new $B.parse_format_spec(format_spec,self)
-if(fmt.type && 'eEfFgG%'.indexOf(fmt.type)!=-1){
-return _b_.float.tp_funcs.__format__(_b_.int.nb_float(self),format_spec)}
-fmt.align=fmt.align ||">"
-var res=preformat(self,fmt)
-if(fmt.grouping){
-var size='boxX'.includes(fmt.type)? 4 :3,lead=res.match(/^[-+ ]?(0[bBoOxX])?/)[0],rest=res.substr(lead.length),len=rest.length,nb=Math.ceil(rest.length/size),chunks=[]
-for(var i=0;i < nb;i++){chunks.push(rest.substring(len-size*i-size,len-size*i))}
-chunks.reverse()
-res=lead+chunks.join(fmt.grouping)}
-return $B.format_width(res,fmt)}
+int_funcs.__format__=function(self,format_spec){return $B.format_int(self,format_spec)}
 int_funcs.__getnewargs__=function(self){$B.meth_noargs('int.__getnewargs__',arguments)
 return $B.fast_tuple([int_value(self)])}
 int_funcs.__round__=function(self){var $=$B.args('__round__',2,{self:null,ndigits:null},arguments,{ndigits:_b_.None},null,null)
@@ -11773,25 +11821,7 @@ complex_funcs.__complex__=function(self){
 $B.meth_noargs('complex.__complex__',arguments)
 if($B.exact_type(self,complex)){return self}
 return $B.make_complex(self.real,self.imag)}
-complex_funcs.__format__=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
-var fmt=new $B.parse_format_spec(format_spec,self),type=fmt.type
-if(type !==undefined && ! 'eEfFgGn'.includes(type)){$B.RAISE(_b_.ValueError,`Unknown format code '${type}' for object of type 'complex'`)}
-if(fmt.precision > max_precision){$B.RAISE(_b_.ValueError,'precision too big')}
-if(fmt.fill=='0'){$B.RAISE(_b_.ValueError,"Zero padding is not allowed in complex format specifier")}
-if(fmt.align=='='){$B.RAISE(_b_.ValueError,"'=' alignment flag is not allowed in complex format specifier")}
-var re=self.real.value,skip_re=type===undefined && re==0 && Object.is(re,0),add_parens=type===undefined && ! skip_re
-function part(value,sign){let part_fmt={type:type=='n' ||(type===undefined &&
-fmt.precision !==undefined)? 'g' :type,precision:fmt.precision,alternate:fmt.alternate,grouping:fmt.grouping,decimal_grouping:fmt.decimal_grouping,z:fmt.z}
-var res=$B.format_float(value,part_fmt)
-if(type===undefined && fmt.precision===undefined &&
-res.endsWith('.0')){res=res.substr(0,res.length-2)}
-return(sign=='+' ||sign==' ')&& ! res.startsWith('-')? sign+res :res}
-var res=(skip_re ? '' :part(self.real,fmt.sign))+
-part(self.imag,skip_re ? fmt.sign :'+')+'j'
-if(add_parens){res='('+res+')'}
-fmt.align=fmt.align ||'>'
-res=$B.format_width(res,fmt)
-return res+''}
+complex_funcs.__format__=function(self,format_spec){return $B.format_complex(self,format_spec)}
 complex_funcs.__getnewargs__=function(self){$B.meth_noargs('complex.__getnewargs__',arguments)
 return complex.$getnewargs(self)}
 complex_funcs.conjugate=function(self){$B.meth_noargs('complex.conjugate',arguments)

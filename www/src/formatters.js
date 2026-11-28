@@ -1,8 +1,22 @@
 (function($B) {
 
+/*
+Formatters for strings and numeric types (int, float, complex)
+
+For strings, support the 3 options:
+- printf-style: '%.2f' %8.5
+- 'format()' method: "The sum of {} + {} is {}".format(1, 2, 1+2)
+- '__format__()' method, called by builtin function format(s, format_spec)
+
+For numeric types, support format(obj, format_spec)
+*/
+
 var _b_ = $B.builtins
 
 /*
+Specification of the standard format specifier
+https://docs.python.org/3/library/string.html#formatspec
+
 format_spec:             [options][width_and_precision][type]
 options:                 [[fill]align][sign]["z"]["#"]["0"]
 fill:                    <any character>
@@ -22,12 +36,7 @@ const digits = '0123456789'
 const aligns = '<>=^'
 const types = "bcdeEfFgGnosxX%"
 
-const LT_NO_LOCALE = 0,
-      LT_DEFAULT_LOCALE = ',',
-      LT_UNDERSCORE_LOCALE = '_',
-      LT_UNDER_FOUR_LOCALE = 3,
-      LT_CURRENT_LOCALE = 4
-
+// Parser for "standard format specifier" above
 function FormatSpec(str, obj, default_type, default_align) {
     this.str = str
     this.obj = obj
@@ -175,9 +184,9 @@ FormatSpec.prototype.parse_type = function() {
     }
 }
 
-FormatSpec.prototype.validate = function(type) {
+FormatSpec.prototype.validate = function() {
     // Check format validity for the specified type
-    type = type ?? this.type
+    type = this.type
     if (type) {
         for (let grouping of [this.grouping, this.decimal_grouping]) {
             if (grouping == ',') {
@@ -208,6 +217,7 @@ $B.parse_format_spec = function(spec, obj) {
     return format_spec
 }
 
+// Apply width, fill and align options
 $B.format_width = function(s, fmt) {
     if (fmt.width === undefined) {
         return s
@@ -245,12 +255,6 @@ $B.format_width = function(s, fmt) {
     return S
 }
 
-const DBL_MANT_DIG = 53,
-      LONG_MAX = $B.MAX_VALUE,
-      DBL_MAX_EXP = 2 ** 10,
-      LONG_MIN = $B.MIN_VALUE,
-      DBL_MIN_EXP = -1021
-
 var format_sign = function(val, flags) {
     switch (flags.sign) {
         case '+':
@@ -266,11 +270,13 @@ var format_sign = function(val, flags) {
             // numbers, and a minus sign on negative numbers
             return (val >= 0 || isNaN(val)) ? ' ' : ''
     }
+
     if (flags.space) {
         if (val >= 0) {
             return " "
         }
     }
+
     return ''
 }
 
@@ -294,6 +300,12 @@ function round_half(value) {
 }
 
 function to_decimal(number, precision) {
+    /*
+    Return the string represention of the number with the specified
+    precision.
+    The number is returned with digits, not as exponential.
+    Used for format specifier with type 'f'
+    */
     let neg = number < 0
     if (neg) {
         number = -number
@@ -303,6 +315,7 @@ function to_decimal(number, precision) {
     int = BigInt('0b' + int)
     if (precision == 0) {
         if (fract && fract[0] == 1 && fract.length > 1) {
+            // The fractional part is strictly > 0.5: round to next integer
             int += 1n
             return int + ''
         }
@@ -348,14 +361,6 @@ function to_decimal(number, precision) {
 
 function preformat(self, fmt) {
     var value = self.value
-    if (fmt.empty) {
-        return _b_.str.$factory(self)
-    }
-
-    if (fmt.type && 'eEfFgGn%'.indexOf(fmt.type) == -1) {
-        $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
-            "' for object of type 'float'")
-    }
 
     if (fmt.type == "e" || fmt.type == "E") {
         let res
@@ -1518,14 +1523,98 @@ $B.format_str = function(self, format_spec) {
     return $B.String($B.format_width(self, fmt))
 }
 
+// int
+$B.format_int = function(self, format_spec) {
+    if (format_spec.length == 0) {
+        return _b_.str.$factory(self)
+    }
+
+    let fmt = $B.parse_format_spec(format_spec, self)
+    if (fmt.type && 'eEfFgG%'.indexOf(fmt.type) != -1) {
+        // Call __format__ on float(self). nb_float, not fast_float: an int of
+        // 2**53 or more is held as a BigInt, and fast_float wraps it without
+        // converting, so the arithmetic inside float.__format__ raised
+        // "Cannot convert a BigInt value to a number" for format(2 ** 53, '.2f').
+        // nb_float is the int-to-float conversion, and it raises CPython's own
+        // OverflowError for an int too large to be a float.
+        return _b_.float.tp_funcs.__format__(_b_.int.nb_float(self), format_spec)
+    }
+    fmt.align = fmt.align || ">"
+
+    if (fmt.type && 'bcdoxXn'.indexOf(fmt.type) == -1) {
+        $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
+            "' for object of type 'int'")
+    }
+
+    var res, value = $B.int_value(self)
+    switch (fmt.type) {
+        case undefined:
+        case "d":
+            res = value.toString()
+            break
+        case "b":
+            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0b" : "") +
+                (value < 0 ? -value : value).toString(2)
+            break
+        case "c":
+            res = _b_.chr(value)
+            break
+        case "o":
+            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0o" : "") +
+                (value < 0 ? -value : value).toString(8)
+            break
+        case "x":
+            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0x" : "") +
+                (value < 0 ? -value : value).toString(16)
+            break
+        case "X":
+            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0X" : "") +
+                (value < 0 ? -value : value).toString(16).toUpperCase()
+            break
+        case "n":
+            return self // fix me
+    }
+
+    if (fmt.sign !== undefined) {
+        if ((fmt.sign == " " || fmt.sign == "+" ) && value >= 0) {
+            res = fmt.sign + res
+        }
+    }
+
+    if (fmt.grouping) {
+        // digits are grouped by 4 in bases 2, 8 and 16, after the sign and
+        // the prefix
+        var size = 'boxX'.includes(fmt.type) ? 4 : 3,
+            lead = res.match(/^[-+ ]?(0[bBoOxX])?/)[0],
+            rest = res.substr(lead.length),
+            len = rest.length,
+            nb = Math.ceil(rest.length / size),
+            chunks = []
+        for (var i = 0; i < nb; i++) {
+            chunks.push(rest.substring(len - size * i - size, len - size * i))
+        }
+        chunks.reverse()
+        res = lead + chunks.join(fmt.grouping)
+    }
+    return $B.format_width(res, fmt)
+}
+
+
 // Float formatting
 $B.format_float = function(self, format_spec) {
     let fmt
     if ($B.is_str(format_spec)) {
         fmt = $B.parse_format_spec(format_spec, self)
     } else {
+        // when called from function part() in $B.format_complex
         fmt = format_spec
     }
+
+    if (fmt.type && 'eEfFgGn%'.indexOf(fmt.type) == -1) {
+        $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
+            "' for object of type 'float'")
+    }
+    
     fmt.align = fmt.align || ">"
 
     if (fmt.precision === undefined && fmt.type !== undefined) {
@@ -1654,6 +1743,65 @@ $B.format_float = function(self, format_spec) {
         return [_int, fract].join(".")
     }
     return _int
+}
+
+// complex
+$B.format_complex = function(self, format_spec) {
+    if (format_spec.length == 0) {
+        return _b_.str.$factory(self)
+    }
+    var fmt = new $B.parse_format_spec(format_spec, self),
+        type = fmt.type
+
+    if (type !== undefined && ! 'eEfFgGn'.includes(type)) {
+        $B.RAISE(_b_.ValueError,
+            `Unknown format code '${type}' for object of type 'complex'`)
+    }
+    if (fmt.precision > max_precision) {
+        $B.RAISE(_b_.ValueError, 'precision too big')
+    }
+    if (fmt.fill == '0') {
+        $B.RAISE(_b_.ValueError,
+            "Zero padding is not allowed in complex format specifier")
+    }
+    if (fmt.align == '=') {
+        $B.RAISE(_b_.ValueError,
+             "'=' alignment flag is not allowed in complex format specifier")
+    }
+    // With no type, as repr writes it: no real part when it is +0, the whole
+    // in parentheses otherwise
+    var re = self.real.value,
+        skip_re = type === undefined && re == 0 && Object.is(re, 0),
+        add_parens = type === undefined && ! skip_re
+
+    // Each part formatted as a float alone, its sign shown as asked, the
+    // imaginary part's always; the width is the whole's
+    function part(value, sign) {
+        let part_fmt = {
+            type: type == 'n' || (type === undefined &&
+                fmt.precision !== undefined) ? 'g' : type,
+            precision: fmt.precision,
+            alternate: fmt.alternate,
+            grouping: fmt.grouping,
+            decimal_grouping: fmt.decimal_grouping,
+            z: fmt.z
+        }
+        var res = $B.format_float(value, part_fmt)
+        if (type === undefined && fmt.precision === undefined &&
+                res.endsWith('.0')) {
+            res = res.substr(0, res.length - 2)
+        }
+        return (sign == '+' || sign == ' ') && ! res.startsWith('-') ? sign + res : res
+    }
+
+    var res = (skip_re ? '' : part(self.real, fmt.sign)) +
+        part(self.imag, skip_re ? fmt.sign : '+') + 'j'
+    if (add_parens) {
+        res = '(' + res + ')'
+    }
+    fmt.align = fmt.align || '>'
+    res = $B.format_width(res, fmt)
+    return res + ''
 }
 
 })(__BRYTHON__)
