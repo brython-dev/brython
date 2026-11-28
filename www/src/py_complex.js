@@ -741,7 +741,7 @@ complex_funcs.__format__ = function(self, format_spec) {
     // Each part formatted as a float alone, its sign shown as asked, the
     // imaginary part's always; the width is the whole's
     function part(value, sign) {
-        var res = _b_.float.$format(value, {
+        let part_fmt = {
             type: type == 'n' || (type === undefined &&
                 fmt.precision !== undefined) ? 'g' : type,
             precision: fmt.precision,
@@ -749,7 +749,8 @@ complex_funcs.__format__ = function(self, format_spec) {
             grouping: fmt.grouping,
             decimal_grouping: fmt.decimal_grouping,
             z: fmt.z
-        })
+        }
+        var res = $B.format_float(value, part_fmt)
         if (type === undefined && fmt.precision === undefined &&
                 res.endsWith('.0')) {
             res = res.substr(0, res.length - 2)
@@ -763,7 +764,8 @@ complex_funcs.__format__ = function(self, format_spec) {
         res = '(' + res + ')'
     }
     fmt.align = fmt.align || '>'
-    return $B.format_width(res, fmt)
+    res = $B.format_width(res, fmt)
+    return res + ''
 }
 
 complex_funcs.__getnewargs__ = function(self) {
@@ -778,7 +780,7 @@ complex_funcs.conjugate = function(self) {
 
 complex_funcs.from_number = function(cls, obj) {
     var complex_func = $B.$getattr(obj, '__complex__', $B.NULL)
-    if (complex_func !== _b_.NULL) {
+    if (complex_func !== $B.NULL) {
         return $B.$call(complex_func)
     }
     var float_func = $B.$getattr(obj, '__float__', $B.NULL)
@@ -789,7 +791,7 @@ complex_funcs.from_number = function(cls, obj) {
     if (index_func !== $B.NULL) {
         return $B.make_complex($B.$call(index_func), 0)
     }
-    $R.RAISE(_b_.TypeError, `must be real number, not ${$B.class_name(obj)}`)
+    $B.RAISE(_b_.TypeError, `must be real number, not ${$B.class_name(obj)}`)
 }
 
 _b_.complex.classmethods = ["from_number"]

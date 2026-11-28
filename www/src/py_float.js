@@ -95,346 +95,85 @@ function _float_div_mod(vx, wx) {
     return {floordiv, mod}
 }
 
-const DBL_MANT_DIG = 53,
-      LONG_MAX = $B.MAX_VALUE,
-      DBL_MAX_EXP = 2 ** 10,
-      LONG_MIN = $B.MIN_VALUE,
-      DBL_MIN_EXP = -1021
-
-var format_sign = function(val, flags) {
-    switch (flags.sign) {
-        case '+':
-            // indicates that a sign should be used for both positive as well
-            // as negative numbers
-            return (val >= 0 || isNaN(val)) ? '+' : ''
-        case '-':
-            // indicates that a sign should be used only for negative numbers
-            // (this is the default behavior)
-            return ''
-        case ' ':
-            // indicates that a leading space should be used on positive
-            // numbers, and a minus sign on negative numbers
-            return (val >= 0 || isNaN(val)) ? ' ' : ''
+function float_round(x, ndigits) {
+    function overflow() {
+        $B.RAISE(_b_.OverflowError,
+            "cannot convert float infinity to integer")
     }
-    if (flags.space) {
-        if (val >= 0) {
-            return " "
+
+    var no_digits = ndigits === _b_.None
+    if (! no_digits) {
+        ndigits = Number($B.PyNumber_Index(ndigits))
+    }
+    if (_b_.float.$funcs.isnan(x)) {
+        if (ndigits === _b_.None) {
+            $B.RAISE(_b_.ValueError,
+                "cannot convert float NaN to integer")
         }
+        return NAN
+    } else if (_b_.float.$funcs.isninf(x)) {
+        return ndigits === _b_.None ? overflow() : NINF
+    } else if (_b_.float.$funcs.isinf(x)) {
+        return ndigits === _b_.None ? overflow() : INF
     }
-    return ''
-}
-
-function round_half(value) {
-    let floor = Math.floor(value)
-    let ceil = Math.ceil(value)
-    if (floor == ceil) {
-        return value
-    }
-    let decimal = value - floor
-    if (decimal != 0 && decimal == ceil - value) {
-        // exact halves
-        let s = floor.toFixed(0)
-        if ('02468'.includes(s[s.length - 1])) {
-            return floor
-        } else {
-            return ceil
+    x = $B.float_value(x).value
+    if (no_digits) {
+        // the nearest int, a tie going to the even one
+        var res = Math.round(x)
+        if (Math.abs(x - res) == 0.5 && res % 2) {
+            res -= 1
         }
+        return _b_.int.$int_or_long(BigInt(res))
     }
-    return value
-}
-
-function preformat(self, fmt) {
-    var value = self.value
-    if (fmt.empty) {
-        return _b_.str.$factory(self)
+    if (ndigits > 323 || x == 0) {
+        // x has fewer digits than that
+        return $B.fast_float(x)
     }
-    if (fmt.type && 'eEfFgGn%'.indexOf(fmt.type) == -1) {
-        $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
-            "' for object of type 'float'")
+    if (ndigits < -308) {
+        return $B.fast_float(0 * x)
     }
-    var special
-    if (isNaN(value)) {
-        special = "nan"
-    } else if (value == Number.POSITIVE_INFINITY) {
-        special = "inf"
-    } else if (value == Number.NEGATIVE_INFINITY) {
-        special = "-inf"
-    }
-    if (special) {
-        // in capitals for the capital types only, and followed by % for %
-        return format_sign(value, fmt) +
-            ("EFG".includes(fmt.type ?? "-") ? special.toUpperCase() : special) +
-            (fmt.type == "%" ? "%" : "")
-    }
-
-    if (fmt.precision === undefined && fmt.type !== undefined) {
-        fmt.precision = 6
-    }
-    if (fmt.type == "%") {
-        value *= 100
-    }
-
-    if (fmt.type == "e" || fmt.type == "E") {
-        let res
-        if (fmt.precision == 0 && Math.abs(value) >= 1) {
-            value = round_half(value)
-        }
-
-        res = value.toExponential(fmt.precision)
-
-        if (res.includes('e')) {
-            let exp = parseInt(res.substr(res.search("e") + 1))
-            if (Math.abs(exp) < 10) {
-                res = res.substr(0, res.length - 1) + "0" +
-                    res.charAt(res.length - 1)
-            }
-        } else {
-            res += 'e+00'
-        }
-        let [i, f] = res.split('e')
-        if (fmt.alternate && ! i.includes('.')) {
-            i += '.'
-            res = [i, f].join('e')
-        }
-        res = fmt.type == "E" ? res.toUpperCase() : res
-        res = fmt.sign == '+' && value !== 0 ? '+' + res : res
-        return res
-    }
-
-    var res
-    if (fmt.precision !== undefined) {
-        // Use Javascript toFixed to get the correct result
-        // The argument of toFixed is the number of digits after "."
-        let prec = fmt.precision
-        if (prec == 0) {
-            if (Math.abs(value) > 1) {
-                value = round_half(value)
-            }
-            if ('fF'.includes(fmt.type)) {
-                let res = $B.roundDownToFixed(value, 0)
-                if (fmt.alternate && ! res.endsWith('.')) {
-                    res += '.'
-                }
-                return res
-            }
-        }
-        // apply float_round to a fake float with correct value
-        res = float_round({value}, prec).value + ''
-
-        if (value < 0 && ! res.startsWith('-')) {
-            // might happen eg if -0.001 is rounded to 0
-            res = '-' + res
-        }
-
-        let pt_pos = res.indexOf(".")
-        if(fmt.type !== undefined &&
-                (fmt.type == "%" || fmt.type.toLowerCase() == "f")){
-            if (pt_pos == -1) {
-                if (fmt.alternate || fmt.precision > 0) {
-                    res += '.'
-                }
-                res += "0".repeat(fmt.precision)
-            } else {
-                var missing = fmt.precision - res.length + pt_pos + 1
-                if (missing > 0) {
-                    res += "0".repeat(missing)
-                }
-            }
-        } else if (fmt.type && fmt.type.toLowerCase() == "g") {
-            let exp_fmt = preformat(self, {type: "e"}).split("e"),
-                exp = parseInt(exp_fmt[1])
-            let precision = fmt.precision
-            if (precision == 0) {
-                precision = 1
-            }
-            if (-4 <= exp && exp < precision) {
-                res = preformat(self,
-                        {type: "f", precision: precision - 1 - exp})
-            } else {
-                res = preformat(self,
-                    {type: "e", precision: precision - 1})
-            }
-            let parts = res.split("e")
-            if (fmt.alternate) {
-                if (parts[0].search(/\./) == -1) {
-                    parts[0] += '.'
-                }
-            } else {
-                let signif = parts[0]
-                if (signif.indexOf('.') > 0) {
-                    while (signif.endsWith("0")) {
-                        signif = signif.substr(0, signif.length - 1)
-                    }
-                }
-                if (signif.endsWith(".")) {
-                    signif = signif.substr(0, signif.length - 1)
-                }
-                parts[0] = signif
-            }
-            res = parts.join("e")
-            if (fmt.type == "G") {
-                res = res.toUpperCase()
-            }
-            return res
-        } else if (fmt.type === undefined) {
-            /*
-            For float this is like 'g', except that when fixed-point notation
-            is used to format the result, it always includes at least one
-            digit past the decimal point, and that scientific notation is used
-            from an exponent of the precision minus one.
-            */
-            let precision = Math.max(prec, 1),
-                exp = parseInt(value.toExponential(precision - 1).split('e')[1])
-            if (exp < -4 || exp >= precision - 1) {
-                let [mantissa, exponent] = preformat(self,
-                    {type: 'e', precision: precision - 1}).split('e')
-                if (! fmt.alternate && mantissa.includes('.')) {
-                    mantissa = mantissa.replace(/\.?0+$/, '')
-                }
-                res = mantissa + 'e' + exponent
-            } else {
-                res = preformat(self, {type: 'f', precision: precision - 1 - exp})
-            }
-        } else {
-            let res1 = value.toExponential(fmt.precision - 1),
-                exp = parseInt(res1.substr(res1.search("e") + 1))
-            if (exp < -4 || exp >= fmt.precision - 1) {
-                var elts = res1.split("e")
-                // Remove trailing 0 from mantissa
-                while (elts[0].endsWith("0")) {
-                    elts[0] = elts[0].substr(0, elts[0].length - 1)
-                }
-                res = elts.join("e")
-            }
-        }
+    // x is exactly mant * 2 ** exp: round mant * 2 ** exp * 10 ** ndigits
+    // to the nearest integer q, a tie going to the even one, and read
+    // q * 10 ** -ndigits as a float
+    var view = new DataView(new ArrayBuffer(8))
+    view.setFloat64(0, Math.abs(x))
+    var high = view.getUint32(0),
+        exp = high >>> 20,
+        mant = (BigInt(high & 0xfffff) << 32n) | BigInt(view.getUint32(4))
+    if (exp == 0) {
+        exp = 1
     } else {
-        res = _b_.str.$factory(self)
+        mant |= 1n << 52n
     }
-
-    if ((fmt.type === undefined && ! fmt.alternate) ||
-            "gGn".indexOf(fmt.type) != -1) {
-        // remove trailing 0 for non-exponential formats
-        if (res.search("e") == -1) {
-            while (res.charAt(res.length - 1) == "0") {
-                res = res.substr(0, res.length - 1)
-            }
-        }
-        if (res.charAt(res.length - 1) == ".") {
-            if (fmt.type === undefined) {
-                res += "0"
-            } else {
-                res = res.substr(0, res.length - 1)
-            }
-        }
+    exp -= 1075
+    var num = mant * 10n ** BigInt(Math.max(ndigits, 0)) *
+            2n ** BigInt(Math.max(exp, 0)),
+        den = 10n ** BigInt(Math.max(-ndigits, 0)) *
+            2n ** BigInt(Math.max(-exp, 0)),
+        q = num / den,
+        r = num % den
+    if (2n * r > den || (2n * r == den && q % 2n == 1n)) {
+        q += 1n
     }
-    if (fmt.sign !== undefined) {
-        if ((fmt.sign == " " || fmt.sign == "+" ) && value > 0) {
-            res = fmt.sign + res
-        }
+    var digits = q.toString()
+    if (ndigits > 0) {
+        digits = digits.padStart(ndigits + 1, '0')
+        digits = digits.slice(0, -ndigits) + '.' + digits.slice(-ndigits)
+    } else {
+        digits += '0'.repeat(-ndigits)
     }
-    if (fmt.type == "%") {
-        res += "%"
+    var z = Number(digits)
+    if (! isFinite(z)) {
+        $B.RAISE(_b_.OverflowError, "rounded value too large to represent")
     }
-    return res
+    if (z == 0 && x < 0) {
+        // negative zero
+        return $B.fast_float(-0.0)
+    }
+    return $B.fast_float(x < 0 ? -z : z)
 }
 
-float.$format = function(self, fmt) {
-    // fmt is the object parsed from a format_spec
-    fmt.align = fmt.align || ">"
-    var pf = preformat(self, fmt)
-    if (Object.is(self.value, -0) && ! pf.startsWith('-')) {
-        // Javascript toFixed and toExponential drop the sign of -0
-        pf = '-' + pf
-    }
-    if (fmt.z && Object.is(parseFloat(pf), -0)) {
-        // if 'z' option is set, remove minus sign for negative zero
-        pf = pf.substr(1)
-    }
-
-    let sign = ''
-    if ('+-'.includes(pf[0])) {
-        sign = pf[0]
-        pf = pf.substr(1)
-    }
-
-    let raw = pf.split('.'),
-        _int = raw[0],
-        fract = raw[1],
-        nb_seps = 0,
-        exp_pos,
-        fract_end,
-        fract_width
-
-    let int_digits = _int
-
-    if (fract && fmt.decimal_grouping) {
-        // position of exponential mark 'e' or 'E'
-        exp_pos = Math.max(fract.indexOf('e'), fract.indexOf('E'))
-        if (exp_pos > -1) {
-            // position of last char in fractional before e or E
-            fract_end = exp_pos - 1
-        } else {
-            fract_end = fract.length - 1
-        }
-        // number of thousands separators in fractional part
-        nb_seps += Math.floor(fract_end / 3)
-        // length of fractional part including separators
-        fract_width = fract.length + nb_seps
-    }
-
-    if (fmt.width && fmt.fill == '0' && fmt.align == '=' && fmt.grouping) {
-        // the zeros for padding are taken into acount in grouping
-        let N = fmt.width - fract_width - sign.length - 1 // target width
-        while (Math.floor((_int.length - 1) / 3) + _int.length < N) {
-            _int = '0' + _int
-        }
-        raw[0] = _int
-        int_digits = _int
-        pf = raw.join('.')
-    }
-
-    // add number of thousands separators in integer part
-    if (fmt.grouping) {
-        nb_seps += Math.floor((int_digits.length - 1) / 3)
-    }
-
-    let save_width = fmt.width
-    // exclude separators and sign from width count
-    fmt.width -= nb_seps + sign.length
-    pf = $B.format_width(pf, fmt) // in py_string.js
-    fmt.width = save_width
-
-    raw = pf.split('.')
-    _int = raw[0]
-    fract = raw[1]
-
-    if (fmt.grouping) {
-        // ignore leading padding chars for thousands separators
-        let padding_left = _int.length - int_digits.length
-        let len = int_digits.length,
-            nb = Math.ceil(int_digits.length / 3),
-            chunks = []
-        for (var i = 0; i < nb; i++) {
-            chunks.push(int_digits.substring(len - 3 * i - 3, len - 3 * i))
-        }
-        chunks.reverse()
-        _int = _int.substr(0, padding_left) + chunks.join(fmt.grouping)
-    }
-    if (fract && fmt.decimal_grouping) {
-        // add thousands separators to fractional part
-        let chunks = []
-        let grouped = fract.substr(0, fract_end + 1)
-        for (let i = 0, len = fract_end; i <= len; i += 3) {
-            chunks.push(grouped.substring(i, i + 3))
-        }
-        fract = chunks.join(fmt.decimal_grouping) + fract.substr(fract_end + 1)
-    }
-    _int = sign + _int
-    if (fract !== undefined) {
-        return [_int, fract].join(".")
-    }
-    return _int
-}
+$B.float_round = float_round
 
 float.$getnewargs = function(self) {
     return $B.fast_tuple([float_value(self)])
@@ -611,84 +350,6 @@ function ldexp(mantissa, exponent) {
 }
 
 float.$funcs = {isinf, isninf, isnan, fabs, frexp, ldexp}
-
-function float_round(x, ndigits) {
-    function overflow() {
-        $B.RAISE(_b_.OverflowError,
-            "cannot convert float infinity to integer")
-    }
-
-    var no_digits = ndigits === _b_.None
-    if (! no_digits) {
-        ndigits = Number($B.PyNumber_Index(ndigits))
-    }
-    if (isnan(x)) {
-        if (ndigits === _b_.None) {
-            $B.RAISE(_b_.ValueError,
-                "cannot convert float NaN to integer")
-        }
-        return NAN
-    } else if (isninf(x)) {
-        return ndigits === _b_.None ? overflow() : NINF
-    } else if (isinf(x)) {
-        return ndigits === _b_.None ? overflow() : INF
-    }
-    x = float_value(x).value
-    if (no_digits) {
-        // the nearest int, a tie going to the even one
-        var res = Math.round(x)
-        if (Math.abs(x - res) == 0.5 && res % 2) {
-            res -= 1
-        }
-        return _b_.int.$int_or_long(BigInt(res))
-    }
-    if (ndigits > 323 || x == 0) {
-        // x has fewer digits than that
-        return fast_float(x)
-    }
-    if (ndigits < -308) {
-        return fast_float(0 * x)
-    }
-    // x is exactly mant * 2 ** exp: round mant * 2 ** exp * 10 ** ndigits
-    // to the nearest integer q, a tie going to the even one, and read
-    // q * 10 ** -ndigits as a float
-    var view = new DataView(new ArrayBuffer(8))
-    view.setFloat64(0, Math.abs(x))
-    var high = view.getUint32(0),
-        exp = high >>> 20,
-        mant = (BigInt(high & 0xfffff) << 32n) | BigInt(view.getUint32(4))
-    if (exp == 0) {
-        exp = 1
-    } else {
-        mant |= 1n << 52n
-    }
-    exp -= 1075
-    var num = mant * 10n ** BigInt(Math.max(ndigits, 0)) *
-            2n ** BigInt(Math.max(exp, 0)),
-        den = 10n ** BigInt(Math.max(-ndigits, 0)) *
-            2n ** BigInt(Math.max(-exp, 0)),
-        q = num / den,
-        r = num % den
-    if (2n * r > den || (2n * r == den && q % 2n == 1n)) {
-        q += 1n
-    }
-    var digits = q.toString()
-    if (ndigits > 0) {
-        digits = digits.padStart(ndigits + 1, '0')
-        digits = digits.slice(0, -ndigits) + '.' + digits.slice(-ndigits)
-    } else {
-        digits += '0'.repeat(-ndigits)
-    }
-    var z = Number(digits)
-    if (! isFinite(z)) {
-        $B.RAISE(_b_.OverflowError, "rounded value too large to represent")
-    }
-    if (z == 0 && x < 0) {
-        // negative zero
-        return fast_float(-0.0)
-    }
-    return fast_float(x < 0 ? -z : z)
-}
 
 function to_digits(s) {
     // Transform a string to another string where all arabic-indic digits
@@ -1250,8 +911,11 @@ float_funcs.__floor__ = function(self) {
 
 float_funcs.__format__ = function(self, format_spec) {
     check_self_is_float(self, '__format__')
+    if (format_spec.length == 0) {
+        return _b_.str.$factory(self)
+    }
     var fmt = new $B.parse_format_spec(format_spec, self)
-    return float.$format(self, fmt)
+    return $B.format_float(self, fmt)
 }
 
 float_funcs.__getformat__ = function(cls, arg) {

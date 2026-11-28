@@ -11,6 +11,7 @@ core_scripts = [
     'py_object',
     'py_type',
     'descriptors',
+    'formatters',
     'py_functions',
     'py_io',
     'py_builtin_functions',
