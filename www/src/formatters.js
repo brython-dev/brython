@@ -1,3 +1,4 @@
+"use strict";
 (function($B) {
 
 /*
@@ -158,14 +159,17 @@ FormatSpec.prototype.parse_precision_with_grouping = function() {
     }
     if (consumed) {
         this.precision = parseInt(this.str.substring(pos, this.pos))
-    } else {
-        $B.RAISE(_b_.ValueError, "Format specifier missing precision")
     }
     let grouping = this.str[this.pos]
     if (',_'.includes(grouping)) {
         this.decimal_grouping = grouping
+        consumed++
         this.pos++
     }
+    if (consumed == 0) {
+        $B.RAISE(_b_.ValueError, "Format specifier missing precision")
+    }
+
     if (this.decimal_grouping) {
         let next_grouping = this.str[this.pos]
         if (',_'.includes(next_grouping)) {
@@ -186,7 +190,7 @@ FormatSpec.prototype.parse_type = function() {
 
 FormatSpec.prototype.validate = function() {
     // Check format validity for the specified type
-    type = this.type
+    let type = this.type
     if (type) {
         for (let grouping of [this.grouping, this.decimal_grouping]) {
             if (grouping == ',') {
@@ -1614,7 +1618,7 @@ $B.format_float = function(self, format_spec) {
         $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
             "' for object of type 'float'")
     }
-    
+
     fmt.align = fmt.align || ">"
 
     if (fmt.precision === undefined && fmt.type !== undefined) {

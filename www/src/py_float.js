@@ -3,8 +3,13 @@
 
 var _b_ = $B.builtins
 
-$B.DBL_MAX_EXP = 1024
 $B.SIGN = Symbol('SIGN') // used for negative NaN, used in math.copysign
+
+const DBL_MANT_DIG = 53,
+      LONG_MAX = $B.MAX_VALUE,
+      DBL_MAX_EXP = 2 ** 10,
+      LONG_MIN = $B.MIN_VALUE,
+      DBL_MIN_EXP = -1021
 
 function conv_num(x) {
     if (typeof x == 'number') {
@@ -515,7 +520,7 @@ float.$factory = function(value) {
             index_klass = $B.get_class(index)
 
         if (index_klass === _b_.int) {
-            if(index.toString(2).length > $B.DBL_MAX_EXP) {
+            if(index.toString(2).length > DBL_MAX_EXP) {
                 $B.RAISE(_b_.OverflowError,
                     'int too large to convert to float'
                 )

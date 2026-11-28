@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-28 16:22:29.853036"
-__BRYTHON__.timestamp=1795879349852
+__BRYTHON__.compiled_date="2026-11-28 17:00:18.444603"
+__BRYTHON__.timestamp=1795881618444
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -3911,6 +3911,7 @@ $B.wrapper_descriptor.tp_members=[["__objclass__",$B.TYPES.OBJECT,"d_type",1],["
 $B.wrapper_descriptor.tp_getset=["__qualname__","__text_signature__"]
 $B.set_func_names(wrapper_descriptor,"builtins")})(__BRYTHON__)
 ;
+"use strict";
 (function($B){
 var _b_=$B.builtins
 const digits='0123456789'
@@ -3972,18 +3973,19 @@ let consumed=0
 while(this.pos < this.str.length &&
 digits.includes(this.str[this.pos])){this.pos++
 consumed++}
-if(consumed){this.precision=parseInt(this.str.substring(pos,this.pos))}else{
-$B.RAISE(_b_.ValueError,"Format specifier missing precision")}
+if(consumed){this.precision=parseInt(this.str.substring(pos,this.pos))}
 let grouping=this.str[this.pos]
 if(',_'.includes(grouping)){this.decimal_grouping=grouping
+consumed++
 this.pos++}
+if(consumed==0){$B.RAISE(_b_.ValueError,"Format specifier missing precision")}
 if(this.decimal_grouping){let next_grouping=this.str[this.pos]
 if(',_'.includes(next_grouping)){if(next_grouping !=this.decimal_grouping){$B.RAISE(_b_.ValueError,`cannot specify both ',' and '_'`)}}}}
 FormatSpec.prototype.parse_type=function(){let type=this.str[this.pos]
 if(types.includes(type)){this.type=type
 this.pos++}}
 FormatSpec.prototype.validate=function(){
-type=this.type
+let type=this.type
 if(type){for(let grouping of[this.grouping,this.decimal_grouping]){if(grouping==','){if(! 'deEfFgG%'.includes(type)){$B.RAISE(_b_.ValueError,`Cannot specify '${grouping}' with '${type}'.`
 )}}else if(grouping=='_'){if(! 'deEfFgG%boxX'.includes(type)){$B.RAISE(_b_.ValueError,`Cannot specify '${grouping}' with '${type}'.`
 )}}}
@@ -6877,7 +6879,7 @@ $B.$AlphabeticalCompare=alphabeticalCompare})(__BRYTHON__);
 (function($B){var _b_=$B.builtins
 $B.del_exc=function(frame){delete frame.$current_exception}
 $B.set_exc=function(exc,frame){exc.__traceback__=exc.__traceback__===_b_.None ? make_tb():exc.__traceback__
-if(exc.ob_type===undefined){}
+if(exc.ob_type===undefined){console.log('no class',exc)}
 exc.ob_type=exc.ob_type ?? _b_.JavascriptError
 exc.suppress_context=exc.suppress_context ?? false
 exc.args=exc.args ??[exc.message]
@@ -11018,8 +11020,8 @@ $B.set_func_names(bool,"builtins")})(__BRYTHON__);
 ;
 "use strict";
 (function($B){var _b_=$B.builtins
-$B.DBL_MAX_EXP=1024
 $B.SIGN=Symbol('SIGN')
+const DBL_MANT_DIG=53,LONG_MAX=$B.MAX_VALUE,DBL_MAX_EXP=2**10,LONG_MIN=$B.MIN_VALUE,DBL_MIN_EXP=-1021
 function conv_num(x){if(typeof x=='number'){return x}else if(typeof x=='bigint'){return Number(x)}else if($B.is_int(x)){
 return conv_num($B.int_value(x))}else if(x.ob_type===_b_.float){return x.value}else if($B.$isinstance(x,_b_.float)){return x.value}
 return $B.NULL}
@@ -11220,7 +11222,7 @@ if(index_method===null){if($B.is_str(value)){return float.$factory(_b_.str.$to_s
 $B.RAISE(_b_.TypeError,"float() argument must be a string or a "+
 "real number, not '"+$B.class_name(value)+"'")}
 let index=$B.$call(index_method,value),index_klass=$B.get_class(index)
-if(index_klass===_b_.int){if(index.toString(2).length > $B.DBL_MAX_EXP){$B.RAISE(_b_.OverflowError,'int too large to convert to float'
+if(index_klass===_b_.int){if(index.toString(2).length > DBL_MAX_EXP){$B.RAISE(_b_.OverflowError,'int too large to convert to float'
 )}
 return fast_float(Number(index))}else if($B.get_mro(index_klass).indexOf(_b_.int)>-1){let msg=`${$B.class_name(value)}.__index__ returned `+
 `non-int (type ${$B.class_name(index)}).  The `+
