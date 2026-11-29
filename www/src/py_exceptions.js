@@ -495,7 +495,11 @@ $B.is_recursion_error = function(js_exc) {
 }
 
 $B.RAISE = function(error_type, message) {
-    throw message == null ? $B.$call(error_type) : $B.$call(error_type, message)
+    let exc = message == null
+        ? $B.$call(error_type) 
+        : $B.$call(error_type, message)
+    exc.stack = Error().stack
+    throw exc
 }
 
 $B.RAISE_IF_NOT = function(exc, exc_type) {
@@ -1849,7 +1853,7 @@ $B.error_trace = function(err) {
     var debug = $B.get_option('debug', err)
     if (debug > 1) {
         console.log("handle error", $B.get_class(err), err.args, err.__traceback__)
-        console.log(Error().stack)
+        console.log(err)
     }
 
     if (has_stack) {
