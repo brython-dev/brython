@@ -167,21 +167,11 @@ int.$factory = function(value, base) {
                 }
             }
             // booleans, bigints, objects with method __index__
-            for (let special_method of ['__int__', '__index__', '__trunc__']) {
+            for (let special_method of ['__int__', '__index__']) {
                 let num_value = $B.$getattr($B.get_class(value),
                                             special_method, _b_.None)
                 if (num_value !== _b_.None) {
                     let res = $B.$call(num_value, value)
-                    if (special_method == '__trunc__') {
-                        $B.warn(_b_.DeprecationWarning,
-                        'The delegation of int() to __trunc__ is deprecated.')
-                        let index_method = $B.$getattr($B.get_class(res), '__index__', null)
-                        if (index_method === null) {
-                            $B.RAISE(_b_.TypeError, '__trunc__ returned' +
-                                ` non-Integral (type ${$B.class_name(res)})`)
-                        }
-                        res = $B.$call(index_method, res)
-                    }
                     if ($B.is_int(res)) {
                         if (typeof res !== "number" && typeof res != 'bigint') {
                             $B.warn(_b_.DeprecationWarning, special_method +

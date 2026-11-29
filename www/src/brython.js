@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-29 08:36:37.051127"
-__BRYTHON__.timestamp=1795937797050
+__BRYTHON__.compiled_date="2026-11-29 08:48:09.168079"
+__BRYTHON__.timestamp=1795938489167
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -10612,13 +10612,8 @@ if($B.$isinstance(value,_b_.float)){
 var _fv=typeof value=='number' ? value :value.value
 if(isNaN(_fv)){$B.RAISE(_b_.ValueError,'cannot convert float NaN to integer')}
 if(! isFinite(_fv)){$B.RAISE(_b_.OverflowError,'cannot convert float infinity to integer')}}
-for(let special_method of['__int__','__index__','__trunc__']){let num_value=$B.$getattr($B.get_class(value),special_method,_b_.None)
+for(let special_method of['__int__','__index__']){let num_value=$B.$getattr($B.get_class(value),special_method,_b_.None)
 if(num_value !==_b_.None){let res=$B.$call(num_value,value)
-if(special_method=='__trunc__'){$B.warn(_b_.DeprecationWarning,'The delegation of int() to __trunc__ is deprecated.')
-let index_method=$B.$getattr($B.get_class(res),'__index__',null)
-if(index_method===null){$B.RAISE(_b_.TypeError,'__trunc__ returned'+
-` non-Integral (type ${$B.class_name(res)})`)}
-res=$B.$call(index_method,res)}
 if($B.is_int(res)){if(typeof res !=="number" && typeof res !='bigint'){$B.warn(_b_.DeprecationWarning,special_method+
 ' returned non-int (type '+$B.class_name(res)+
 ').  The ability to return an instance of a '+
