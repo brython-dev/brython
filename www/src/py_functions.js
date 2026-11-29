@@ -787,7 +787,8 @@ function make_arguments_parser(f) {
                         add_to_kwargs(locals[kwarg], kw_key, value)
                         return
                     } else {
-                        $B.RAISE(_b_.TypeError, name +
+                        let qualname = infos[$B.func_attrs.__qualname__]
+                        $B.RAISE(_b_.TypeError, qualname +
                             `() got an unexpected keyword argument '${key}'`)
                     }
                 }

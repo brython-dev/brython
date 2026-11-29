@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-29 08:48:09.168079"
-__BRYTHON__.timestamp=1795938489167
+__BRYTHON__.compiled_date="2026-11-29 09:14:17.397584"
+__BRYTHON__.timestamp=1795940057397
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -4891,7 +4891,8 @@ $B.RAISE(_b_.TypeError,'keywords must be strings')}}
 var index=arg_names.indexOf(key)
 if(index==-1){if(kwarg){add_to_kwargs(locals[kwarg],kw_key,value)
 return}else{
-$B.RAISE(_b_.TypeError,name+
+let qualname=infos[$B.func_attrs.__qualname__]
+$B.RAISE(_b_.TypeError,qualname+
 `() got an unexpected keyword argument '${key}'`)}}
 if(locals.hasOwnProperty(key)){if(kwarg && index < posonly_length){$B.str_dict_set(locals[kwarg],key,value)
 return}
