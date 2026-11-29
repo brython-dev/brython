@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-29 08:23:36.458146"
-__BRYTHON__.timestamp=1795937016457
+__BRYTHON__.compiled_date="2026-11-29 08:36:37.051127"
+__BRYTHON__.timestamp=1795937797050
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -10570,37 +10570,6 @@ obj=$B.int_value(obj)
 if(typeof obj=="number"){return obj}else if(typeof obj=="bigint"){return Number(obj)}
 return null}
 int.$to_bigint=bigint_value
-function preformat(self,fmt){if(fmt.empty){return _b_.str.$factory(self)}
-if(fmt.type && 'bcdoxXn'.indexOf(fmt.type)==-1){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
-"' for object of type 'int'")}
-var res,value=$B.int_value(self)
-switch(fmt.type){case undefined:
-case "d":
-res=value.toString()
-break
-case "b":
-res=(value < 0 ? "-" :"")+(fmt.alternate ? "0b" :"")+
-(value < 0 ?-value :value).toString(2)
-break
-case "c":
-res=_b_.chr(value)
-break
-case "o":
-res=(value < 0 ? "-" :"")+(fmt.alternate ? "0o" :"")+
-(value < 0 ?-value :value).toString(8)
-break
-case "x":
-res=(value < 0 ? "-" :"")+(fmt.alternate ? "0x" :"")+
-(value < 0 ?-value :value).toString(16)
-break
-case "X":
-res=(value < 0 ? "-" :"")+(fmt.alternate ? "0X" :"")+
-(value < 0 ?-value :value).toString(16).toUpperCase()
-break
-case "n":
-return self }
-if(fmt.sign !==undefined){if((fmt.sign==" " ||fmt.sign=="+" )&& value >=0){res=fmt.sign+res}}
-return res}
 function extended_euclidean(a,b){
 var d,u,v
 if(b==0){return[a,1n,0n]}else{
@@ -10670,8 +10639,10 @@ function invalid(base){$B.RAISE(_b_.ValueError,"invalid literal for int() with b
 base+": "+_b_.repr(initial_value))}
 if(typeof value !="string"){
 value=_b_.str.$to_string(value)}
-var _value=value.trim(),
-sign=''
+let _value=value.trim()
+if(_value.length==0){$B.RAISE(_b_.ValueError,` invalid literal for int() with base 10: '${value}'`
+)}
+let sign=''
 if(_value.startsWith('+')||_value.startsWith('-')){sign=_value[0]
 _value=_value.substr(1)
 if(_value.length==0 ||'+-'.includes(_value[0])){$B.RAISE(_b_.ValueError,` invalid literal for int() with base 10: '${value}'`

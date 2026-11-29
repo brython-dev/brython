@@ -73,53 +73,6 @@ int.$to_js_number = function(obj) {
 
 int.$to_bigint = bigint_value
 
-function preformat(self, fmt) {
-    if (fmt.empty) {
-        return _b_.str.$factory(self)
-    }
-    if (fmt.type && 'bcdoxXn'.indexOf(fmt.type) == -1) {
-        $B.RAISE(_b_.ValueError, "Unknown format code '" + fmt.type +
-            "' for object of type 'int'")
-    }
-    var res, value = $B.int_value(self)
-    switch (fmt.type) {
-        case undefined:
-        case "d":
-            res = value.toString()
-            break
-        case "b":
-            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0b" : "") +
-                (value < 0 ? -value : value).toString(2)
-            break
-        case "c":
-            res = _b_.chr(value)
-            break
-        case "o":
-            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0o" : "") +
-                (value < 0 ? -value : value).toString(8)
-            break
-        case "x":
-            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0x" : "") +
-                (value < 0 ? -value : value).toString(16)
-            break
-        case "X":
-            res = (value < 0 ? "-" : "") + (fmt.alternate ? "0X" : "") +
-                (value < 0 ? -value : value).toString(16).toUpperCase()
-            break
-        case "n":
-            return self // fix me
-    }
-
-    if (fmt.sign !== undefined) {
-        if ((fmt.sign == " " || fmt.sign == "+" ) && value >= 0) {
-            res = fmt.sign + res
-        }
-    }
-    return res
-}
-
-
-
 function extended_euclidean(a, b) {
     // arguments are big ints
     var d, u, v
@@ -277,8 +230,15 @@ int.$factory = function(value, base) {
         value = _b_.str.$to_string(value)
     }
 
-    var _value = value.trim(),    // remove leading/trailing whitespace
-        sign = ''
+    let _value = value.trim()    // remove leading/trailing whitespace
+
+    if (_value.length == 0) {
+        $B.RAISE(_b_.ValueError,
+            ` invalid literal for int() with base 10: '${value}'`
+        )
+    }
+
+    let sign = ''
 
     if (_value.startsWith('+') || _value.startsWith('-')) {
         sign = _value[0]
