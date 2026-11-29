@@ -404,9 +404,13 @@ function conv_float(...objs) {
 
 // constructor for built-in class 'float'
 float.$factory = function(value) {
-    if (value === undefined) {
+
+    if (arguments.length == 0) {
         return fast_float(0)
     }
+
+    $B.check_nb_args_no_kw('float', 1, arguments)
+
     switch (value) {
         case true:
             return fast_float(1)
@@ -479,14 +483,21 @@ float.$factory = function(value) {
                    }
                }
                if (value.indexOf('__') > -1) {
-                       $B.RAISE(_b_.ValueError, 'invalid float literal ' +
-                           value)
+                   $B.RAISE(_b_.ValueError, 'invalid float literal ' +
+                       value)
                }
                value = value.charAt(0) + value.substr(1).replace(/_/g, "") // PEP 515
                value = to_digits(value) // convert arabic-indic digits to latin
+
                if (isFinite(value)) {
-                   value = sign + value
-                   return fast_float(parseFloat(value))
+                   let res = parseFloat(sign + value)
+                   if (isNaN(res)) {
+                       $B.RAISE(_b_.ValueError,
+                           `could not convert string to float: ` +
+                           `'${original_value}'`
+                       )
+                   }
+                   return fast_float(res)
                } else {
                    // Number(value) is NaN (not a valid float literal) or
                    // ±Infinity (a valid literal that overflows the double

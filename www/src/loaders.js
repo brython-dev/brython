@@ -433,6 +433,7 @@ var loop = $B.loop = function() {
             // instance of a Python exception
             if ($B.get_option('debug') > 2){
                 console.log('error in loaders', err)
+                console.log(err.stack)
                 console.log('frame obj', $B.frame_obj)
             }
             if (err.ob_type === undefined) {

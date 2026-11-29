@@ -317,15 +317,22 @@ function to_decimal(number, precision) {
     let bin = number.toString(2)
     let [int, fract] = bin.split('.')
     int = BigInt('0b' + int)
-    if (precision == 0) {
-        if (fract && fract[0] == 1 && fract.length > 1) {
-            // The fractional part is strictly > 0.5: round to next integer
+    if (precision == 0 && fract && fract[0] == 1) {
+        // If the fractional part of the binary representation starts with 1,
+        // it means that the number is just between int and int + 1 if fract
+        // is just 1, or closer to int + 1 if fract has more than 1 bit
+        if (fract.length > 1) {
+            // closer to int + 1 : round to int + 1
             int += 1n
-            return int + ''
+        } else {
+            // exactly between int and int + 1 : round to even
+            if (int % 2n == 1) {
+                int += 1n
+            }
         }
     }
     let res = int + ''
-    if (fract !== undefined) {
+    if (precision > 0 && fract !== undefined) {
         let pow = 10n ** BigInt(precision)
         let denom = 2n ** BigInt(fract.length)
         let fract10 = BigInt('0b' + fract) * pow
@@ -334,12 +341,9 @@ function to_decimal(number, precision) {
         if (2n * rest > denom) {
             quot += 1n
         } else if (2n * rest == denom) {
-            if (precision == 0) {
-                // round to even
-                if ('13579'.includes(res[res.length - 1])) {
-                    res = (int + 1n) + ''
-                }
-                quot = 0n
+            // round to even
+            if (quot % 2n == 1) {
+                quot += 1n
             }
         }
         if (quot) {

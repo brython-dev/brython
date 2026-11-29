@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-28 17:00:18.444603"
-__BRYTHON__.timestamp=1795881618444
+__BRYTHON__.compiled_date="2026-11-29 08:23:36.458146"
+__BRYTHON__.timestamp=1795937016457
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1509,6 +1509,7 @@ for(var key in modobj){if(! key.startsWith('$')){try{
 $B.module.tp_setattro(module,key,modobj[key])}catch(err){}}}
 $B.dispatch_load_event(script.script_element)}catch(err){
 if($B.get_option('debug')> 2){console.log('error in loaders',err)
+console.log(err.stack)
 console.log('frame obj',$B.frame_obj)}
 if(err.ob_type===undefined){err.filename=script.filename
 if(err.$py_exc){err=err.$py_exc}else{
@@ -4040,18 +4041,18 @@ if(neg){number=-number}
 let bin=number.toString(2)
 let[int,fract]=bin.split('.')
 int=BigInt('0b'+int)
-if(precision==0){if(fract && fract[0]==1 && fract.length > 1){
-int+=1n
-return int+''}}
+if(precision==0 && fract && fract[0]==1){
+if(fract.length > 1){
+int+=1n}else{
+if(int % 2n==1){int+=1n}}}
 let res=int+''
-if(fract !==undefined){let pow=10n**BigInt(precision)
+if(precision > 0 && fract !==undefined){let pow=10n**BigInt(precision)
 let denom=2n**BigInt(fract.length)
 let fract10=BigInt('0b'+fract)*pow
 let quot=fract10/denom
 let rest=fract10-quot*denom
-if(2n*rest > denom){quot+=1n}else if(2n*rest==denom){if(precision==0){
-if('13579'.includes(res[res.length-1])){res=(int+1n)+''}
-quot=0n}}
+if(2n*rest > denom){quot+=1n}else if(2n*rest==denom){
+if(quot % 2n==1){quot+=1n}}
 if(quot){let quot_length=(quot+'').length
 if(quot_length < precision){quot='0'.repeat(precision-quot_length)+quot
 quot_length=quot.length}
@@ -7075,7 +7076,11 @@ var err_type=parts[0].trim(),err_msg=parts[1].trim()
 return(err_type=='InternalError' && err_msg=='too much recursion')||
 (err_type=='Error' && err_msg=='Out of stack space')||
 (err_type=='RangeError' && err_msg=='Maximum call stack size exceeded')}
-$B.RAISE=function(error_type,message){throw message==null ? $B.$call(error_type):$B.$call(error_type,message)}
+$B.RAISE=function(error_type,message){let exc=message==null
+? $B.$call(error_type)
+:$B.$call(error_type,message)
+exc.stack=Error().stack
+throw exc}
 $B.RAISE_IF_NOT=function(exc,exc_type){if(! $B.$isinstance(exc,exc_type)){throw exc}}
 $B.RAISE_ATTRIBUTE_ERROR=function(message,obj,name){var exc=$B.EXC(_b_.AttributeError,message)
 exc.obj=obj
@@ -7609,7 +7614,7 @@ return}}}}}
 $B.error_trace=function(err){var trace='',has_stack=err.__traceback__ !==_b_.None
 var debug=$B.get_option('debug',err)
 if(debug > 1){console.log("handle error",$B.get_class(err),err.args,err.__traceback__)
-console.log(Error().stack)}
+console.log(err)}
 if(has_stack){trace='Traceback (most recent call last):\n'}
 if($B.is_exc(err,[_b_.SyntaxError,_b_.IndentationError])){trace+=trace_from_stack(err)
 if(err.args.length > 0){var filename=err.filename,line=err.text
@@ -11168,7 +11173,8 @@ for(var obj of objs){var x=$B.NULL
 if($B.$isinstance(obj,_b_.float)){x=obj}else if($B.is_int(obj)){x=_b_.int.nb_float(obj)}
 res.push(x)}
 return res}
-float.$factory=function(value){if(value===undefined){return fast_float(0)}
+float.$factory=function(value){if(arguments.length==0){return fast_float(0)}
+$B.check_nb_args_no_kw('float',1,arguments)
 switch(value){case true:
 return fast_float(1)
 case false:
@@ -11210,8 +11216,11 @@ if(value.indexOf('__')>-1){$B.RAISE(_b_.ValueError,'invalid float literal '+
 value)}
 value=value.charAt(0)+value.substr(1).replace(/_/g,"")
 value=to_digits(value)
-if(isFinite(value)){value=sign+value
-return fast_float(parseFloat(value))}else{
+if(isFinite(value)){let res=parseFloat(sign+value)
+if(isNaN(res)){$B.RAISE(_b_.ValueError,`could not convert string to float: `+
+`'${original_value}'`
+)}
+return fast_float(res)}else{
 var num=Number(value)
 if(num===Infinity ||num===-Infinity){return fast_float(num)}
 $B.RAISE(_b_.ValueError,"could not convert string to float: "+
@@ -11670,7 +11679,7 @@ $B.warn(_b_.DeprecationWarning,`${class_name}.__complex__() must return a comple
 return res}
 return $B.NULL}
 var make_complex=$B.make_complex=function(real,imag){return{
-ob_type:complex,real:_b_.float.$factory(real),imag:_b_.float.$factory(imag)}}
+ob_type:complex,real:_b_.float.$factory(real),imag:_b_.float.$factory(imag ?? 0)}}
 var c_1=make_complex(1,0)
 _b_.complex.nb_absolute=function(self){var _rf=isFinite(self.real.value),_if=isFinite(self.imag.value)
 if((_rf && isNaN(self.imag.value))||(_if && isNaN(self.real.value))||

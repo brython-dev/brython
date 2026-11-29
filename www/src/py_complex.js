@@ -330,7 +330,7 @@ var make_complex = $B.make_complex = function(real, imag) {
     return {
         ob_type: complex,
         real: _b_.float.$factory(real),
-        imag: _b_.float.$factory(imag)
+        imag: _b_.float.$factory(imag ?? 0)
     }
 }
 

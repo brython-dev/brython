@@ -456,7 +456,8 @@ $B.check_no_kw = function(name, x, y) {
     // Throw error if one of x, y is a keyword argument
     if((x[$B.KW] && x[$B.KW][0] && Object.keys(x[$B.KW][0]).length > 0) ||
             (y !== undefined && y[$B.KW])){
-        $B.RAISE(_b_.TypeError, name + "() takes no keyword arguments")}
+        $B.RAISE(_b_.TypeError, name + "() takes no keyword arguments")
+    }
 }
 
 $B.keyword_is_empty = function(kw) {
@@ -1918,7 +1919,7 @@ $B.rich_op1 = function(op, x, y) {
     }
 
     var test = false // op == '__floordiv__'
-    
+
     if (test) {
         console.log(op, x, y)
     }
