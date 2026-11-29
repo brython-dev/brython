@@ -444,7 +444,7 @@ CLOCK_THREAD_CPUTIME_ID = _clock_msg % "https://docs.python.org/3/library/time.h
 
 class ClockInfo:
 
-    def __init__(self, *kw):
+    def __init__(self, **kw):
         for key, value in kw.items():
             setattr(self, key, value)
 

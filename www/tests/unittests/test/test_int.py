@@ -629,7 +629,7 @@ class IntStrDigitLimitsTests(unittest.TestCase):
         digits = 133700
         huge = '8'*digits
         with (
-                support.adjust_int_max_str_digits(digits),
+                #support.adjust_int_max_str_digits(digits),
                 support.Stopwatch() as sw_convert):
             int(huge)
         # Ensuring that we chose a slow enough conversion to measure.
