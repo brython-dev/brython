@@ -1160,10 +1160,13 @@ _b_.input = function(msg) {
 
 _b_.isinstance = function(obj, cls) {
     check_nb_args_no_kw('isinstance', 2, arguments)
-    return $B.$isinstance(obj, cls)
+    return $B.$isinstance(obj, cls, true)
 }
 
-$B.$isinstance = function(obj, cls) {
+// `with_reported`: whether the __class__ an object reports is taken, as
+// isinstance() takes it, and not the checks of the builtin types, which read
+// its type
+$B.$isinstance = function(obj, cls, with_reported) {
     var kls
     if (Array.isArray(cls)) {
         // a tuple, or a Javascript array of classes passed by Brython itself;
@@ -1173,7 +1176,7 @@ $B.$isinstance = function(obj, cls) {
                 "a tuple of types, or a union")
         }
         for (kls of cls) {
-            if ($B.$isinstance(obj, kls)) {
+            if ($B.$isinstance(obj, kls, with_reported)) {
                 return true
             }
         }
@@ -1182,7 +1185,7 @@ $B.$isinstance = function(obj, cls) {
     var klass = $B.get_class(cls)
     if (klass === $B.UnionType) {
         for (kls of cls.args) {
-            if ($B.$isinstance(obj, kls)) {
+            if ($B.$isinstance(obj, kls, with_reported)) {
                 return true
             }
         }
@@ -1229,7 +1232,7 @@ $B.$isinstance = function(obj, cls) {
         }
     }
     // an object may report another class than its type, as a proxy does
-    if ($B.search_in_mro(obj_class, '__class__', $B.NULL) !==
+    if (with_reported && $B.search_in_mro(obj_class, '__class__', $B.NULL) !==
             $B.search_in_dict(_b_.object, '__class__', $B.NULL)) {
         var reported = $B.$getattr(obj, '__class__', $B.NULL)
         if (reported !== $B.NULL && reported !== obj_class &&
