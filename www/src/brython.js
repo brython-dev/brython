@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-01 08:37:02.057731"
-__BRYTHON__.timestamp=1796110622045
+__BRYTHON__.compiled_date="2026-12-01 08:41:30.517491"
+__BRYTHON__.timestamp=1796110890517
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -5925,15 +5925,15 @@ var ps1=$B.module_getattr($B.imported["sys"],'ps1'),ps2=$B.module_getattr($B.imp
 if(msg==ps1 ||msg==ps2){console.log(msg,res)}}
 return res}
 _b_.isinstance=function(obj,cls){check_nb_args_no_kw('isinstance',2,arguments)
-return $B.$isinstance(obj,cls)}
-$B.$isinstance=function(obj,cls){var kls
+return $B.$isinstance(obj,cls,true)}
+$B.$isinstance=function(obj,cls,with_reported){var kls
 if(Array.isArray(cls)){
 if(cls.ob_type !==undefined && ! $B.is_tuple(cls)){$B.RAISE(_b_.TypeError,"isinstance() arg 2 must be a type, "+
 "a tuple of types, or a union")}
-for(kls of cls){if($B.$isinstance(obj,kls)){return true}}
+for(kls of cls){if($B.$isinstance(obj,kls,with_reported)){return true}}
 return false}
 var klass=$B.get_class(cls)
-if(klass===$B.UnionType){for(kls of cls.args){if($B.$isinstance(obj,kls)){return true}}
+if(klass===$B.UnionType){for(kls of cls.args){if($B.$isinstance(obj,kls,with_reported)){return true}}
 return false}
 if(klass===$B.GenericAlias){
 $B.RAISE(_b_.TypeError,'isinstance() arg 2 cannot be a parameterized generic')}
@@ -5948,7 +5948,7 @@ if(klass !==_b_.type){var instancecheck=$B.type_getattribute(klass,'__instancech
 if(instancecheck !==$B.NULL){if(instancecheck.method !==_b_.type.tp_funcs.__instancecheck__){if(instancecheck.im_self !==undefined){
 return $B.$call(instancecheck,obj)}
 return $B.$call(instancecheck,cls,obj)}}}
-if($B.search_in_mro(obj_class,'__class__',$B.NULL)!==
+if(with_reported && $B.search_in_mro(obj_class,'__class__',$B.NULL)!==
 $B.search_in_dict(_b_.object,'__class__',$B.NULL)){var reported=$B.$getattr(obj,'__class__',$B.NULL)
 if(reported !==$B.NULL && reported !==obj_class &&
 $B.is_type(reported)){return $B.get_mro(reported).includes(cls)}}
