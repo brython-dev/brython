@@ -353,17 +353,19 @@ def show_method(ev):
     tr <= html.TD() <= html.PRE('\n'.join(map(str, range(start + 1, end))))
     tr <= html.TD() <= html.PRE(code)
 
+@bind('#test', 'input')
+def select_file(ev):
+    document["btn_test"].disabled = False
+    document["btn_show"].disabled = False
 
 def message(ev):
     if ev.data == 'ready':
         del document["msgbox"]
         document["test"].disabled = False
-        document["btn_test"].disabled = False
         return
     elif ev.data == 'end':
         row = html.TR(
-            html.TD('Done', colspan=5),
-            Class="method")
+            html.TD('Done', colspan=5), Class="method")
     elif isinstance(ev.data, list) and len(ev.data) == 2:
         document['test_name'].text = ev.data[1]
         return
@@ -405,10 +407,10 @@ def show_test(event):
     if module == '':
        return
 
-    mod = __import__(module)
+    test = __import__('test', fromlist=[module])
+    mod = getattr(test, module)
     tab = window.open('show.html?file=%s' %mod.__file__)
-
-
+    
 worker = worker.create_worker('test_runner', onready=ready,
     onmessage=message)
 
@@ -479,6 +481,8 @@ UnitTests:
   <!-- option value="test_with">test_with</option -->
 </select>
 <button id="btn_test" disabled>Run test</button>
+<button id="btn_show" disabled>Show test</button>
+
 
 &nbsp;Report tests longer than <input id="duration" size=2 value="3"> seconds
 
