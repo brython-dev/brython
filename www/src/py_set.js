@@ -387,14 +387,10 @@ function set_gt(self, other) {
     return _b_.NotImplemented
 }
 
-var set_iterator = $B.make_builtin_class('set_iterator')
+let set_iterator = $B.set_iterator
 
 set_iterator.tp_iter = function(self) {
     return self
-}
-
-set_iterator.__length_hint__ = function(self) {
-    return self.so.$used
 }
 
 set_iterator.tp_iternext = function*(self){
@@ -406,10 +402,18 @@ set_iterator.tp_iternext = function*(self){
     }
 }
 
-set_iterator.__reduce_ex__ = function(self) {
+var set_iterator_funcs = $B.set_iterator.tp_funcs = {}
+
+set_iterator_funcs.__length_hint__ = function(self) {
+    return self.so.$used
+}
+
+set_iterator_funcs.__reduce__ = function(self) {
     return $B.fast_tuple([_b_.iter,
                           $B.fast_tuple([set_make_items(self.so)])])
 }
+
+$B.set_iterator.tp_methods = ["__length_hint__", "__reduce__"]
 
 $B.set_func_names(set_iterator, 'builtins')
 
@@ -571,7 +575,7 @@ _b_.set.tp_init = function(self, iterable) {
     }
     $B.check_nb_args_no_kw('set', 1, arguments, true)
     if (Object.keys(self.$store).length > 0) {
-        set.clear(self)
+        set.tp_funcs.clear(self)
     }
     set_funcs.update(self, iterable)
     return _b_.None
@@ -769,10 +773,7 @@ set_funcs.issuperset = function(self, other) {
 
 set_funcs.pop = function(self) {
     $B.meth_noargs('set.pop', arguments)
-    if (arguments.length > 1) {
-        $B.RAISE(_b_.TypeError, `set.pop() takes no arguments` +
-            ` (${arguments.length - 1} given)`)
-    }
+
     for (var hash in self.$store) {
         break
     }

@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-01 12:06:57.289395"
-__BRYTHON__.timestamp=1796123217289
+__BRYTHON__.compiled_date="2026-12-01 14:55:27.497858"
+__BRYTHON__.timestamp=1796133327497
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -9337,12 +9337,14 @@ function set_ge(self,other){if($B.$isinstance(other,[set,frozenset])){return set
 return _b_.NotImplemented}
 function set_gt(self,other){if($B.$isinstance(other,[set,frozenset])){return set_lt(other,self)}
 return _b_.NotImplemented}
-var set_iterator=$B.make_builtin_class('set_iterator')
+let set_iterator=$B.set_iterator
 set_iterator.tp_iter=function(self){return self}
-set_iterator.__length_hint__=function(self){return self.so.$used}
 set_iterator.tp_iternext=function*(self){for(var item of self.it){if(self.so.$version !=self.version){$B.RAISE(_b_.RuntimeError,"Set changed size during iteration")}
 yield item}}
-set_iterator.__reduce_ex__=function(self){return $B.fast_tuple([_b_.iter,$B.fast_tuple([set_make_items(self.so)])])}
+var set_iterator_funcs=$B.set_iterator.tp_funcs={}
+set_iterator_funcs.__length_hint__=function(self){return self.so.$used}
+set_iterator_funcs.__reduce__=function(self){return $B.fast_tuple([_b_.iter,$B.fast_tuple([set_make_items(self.so)])])}
+$B.set_iterator.tp_methods=["__length_hint__","__reduce__"]
 $B.set_func_names(set_iterator,'builtins')
 function set_make_items(so){
 var items=[]
@@ -9418,7 +9420,7 @@ _b_.set.tp_iter=function(self){return{
 ob_type:set_iterator,so:self,it:set_iter(self),version:self.$version}}
 _b_.set.tp_init=function(self,iterable){if(iterable===_b_.None){return _b_.None}
 $B.check_nb_args_no_kw('set',1,arguments,true)
-if(Object.keys(self.$store).length > 0){set.clear(self)}
+if(Object.keys(self.$store).length > 0){set.tp_funcs.clear(self)}
 set_funcs.update(self,iterable)
 return _b_.None}
 _b_.set.tp_new=function(cls,args,kw){var[iterable]=$B.unpack_args('set',args,['iterable'],{iterable:_b_.None})
@@ -9501,8 +9503,6 @@ $B.check_nb_args_no_kw('set.issuperset',1,arguments,true)
 if($B.$isinstance(other,[set,frozenset])){return set_funcs.issubset(other,self)}else{
 return set_funcs.issubset(set.$factory(other),self)}}
 set_funcs.pop=function(self){$B.meth_noargs('set.pop',arguments)
-if(arguments.length > 1){$B.RAISE(_b_.TypeError,`set.pop() takes no arguments`+
-` (${arguments.length - 1} given)`)}
 for(var hash in self.$store){break}
 if(hash===undefined){$B.RAISE(_b_.KeyError,'pop from an empty set')}
 var item
