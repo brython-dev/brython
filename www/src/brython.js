@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-11-29 09:14:17.397584"
-__BRYTHON__.timestamp=1795940057397
+__BRYTHON__.compiled_date="2026-12-01 08:37:02.057731"
+__BRYTHON__.timestamp=1796110622045
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -3995,8 +3995,8 @@ if(this.sign && type=='s'){$B.RAISE(_b_.ValueError,'Sign not allowed in string f
 $B.parse_format_spec=function(spec,obj){let format_spec=new FormatSpec(spec,obj)
 format_spec.parse()
 return format_spec}
-$B.format_width=function(s,fmt){if(fmt.width===undefined){return s}
-if(s.length >=fmt.width){return s}
+function format_width(s,fmt){if(fmt.width===undefined){return{string:s}}
+if(s.length >=fmt.width){return{string:s}}
 let fill=fmt.fill ||" ",align=fmt.align ||"<",missing=fmt.width-s.length,fill_left=0,fill_right=0
 switch(align){case "<":
 fill_right=missing
@@ -4007,17 +4007,16 @@ break
 case "=":
 var lead=s.match(fmt.alternate ?/^[+\-]?(0[xXoObB])?/:
 /^[+\-]?/)[0]
-return lead+fill.repeat(missing)+s.substr(lead.length)
+return{
+string:lead+fill.repeat(missing)+s.substr(lead.length)}
 case "^":
 var left=parseInt(missing/2)
 fill_left=left
 fill_right=missing-left
 break}
-let res=fill.repeat(fill_left)+s+fill.repeat(fill_right)
-let S=new String(res)
-S.fill_left=fill_left
-S.fill_right=fill_right
-return S}
+let string=fill.repeat(fill_left)+s+fill.repeat(fill_right)
+return{
+string,fill_left}}
 var format_sign=function(val,flags){switch(flags.sign){case '+':
 return(val >=0 ||isNaN(val))? '+' :''
 case '-':
@@ -4451,7 +4450,8 @@ value=$B.$call($B.$getattr(value,"__getitem__"),key)}}
 if(fmt.conv=="a"){value=_b_.ascii(value)}else if(fmt.conv=="r"){value=_b_.repr(value)}else if(fmt.conv=="s"){value=_b_.str.$factory(value)}
 if($B.is_type(value)){var format_func=$B.$getattr($B.get_class(value),'__format__')
 res+=$B.$call(format_func,value,fmt.spec)}else{
-res+=$B.$call($B.$getattr(value,"__format__"),fmt.spec)}}
+res+=$B.$call($B.$getattr(value,"__format__"),fmt.spec)
+console.log(value,$B.get_class(value),'res',res)}}
 return $B.String(res)}
 $B.format_str=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
 var fmt=$B.parse_format_spec(format_spec,self)
@@ -4459,10 +4459,13 @@ if(fmt.sign !==undefined){$B.RAISE(_b_.ValueError,"Sign not allowed in string fo
 if(fmt.type && fmt.type !="s"){$B.RAISE(_b_.ValueError,"Unknown format code '"+fmt.type+
 "' for object of type 'str'")}
 if(fmt.precision){self=self.substr(0,fmt.precision)}
+if(fmt.fill=='0' && fmt.align=='=' && !/^.?[<>=^]/.test(format_spec)){fmt.align="<"}
 fmt.align=fmt.align ||"<"
-return $B.String($B.format_width(self,fmt))}
-$B.format_int=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
+return $B.String(format_width(self,fmt).string)}
+$B.format_int=function(self,format_spec){console.log('format int',self,format_spec)
+if(format_spec.length==0){return _b_.str.$factory(self)}
 let fmt=$B.parse_format_spec(format_spec,self)
+console.log('fmt',fmt)
 if(fmt.type && 'eEfFgG%'.indexOf(fmt.type)!=-1){
 return _b_.float.tp_funcs.__format__(_b_.int.nb_float(self),format_spec)}
 fmt.align=fmt.align ||">"
@@ -4495,12 +4498,14 @@ break
 case "n":
 return self }
 if(fmt.sign !==undefined){if((fmt.sign==" " ||fmt.sign=="+" )&& value >=0){res=fmt.sign+res}}
+console.log('res',res)
 if(fmt.grouping){
 var size='boxX'.includes(fmt.type)? 4 :3,lead=res.match(/^[-+ ]?(0[bBoOxX])?/)[0],rest=res.substr(lead.length),len=rest.length,nb=Math.ceil(rest.length/size),chunks=[]
 for(var i=0;i < nb;i++){chunks.push(rest.substring(len-size*i-size,len-size*i))}
 chunks.reverse()
 res=lead+chunks.join(fmt.grouping)}
-return $B.format_width(res,fmt)}
+console.log('res;;;',res,format_width(res,fmt))
+return format_width(res,fmt).string}
 $B.format_float=function(self,format_spec){let fmt
 if($B.is_str(format_spec)){fmt=$B.parse_format_spec(format_spec,self)}else{
 fmt=format_spec}
@@ -4541,16 +4546,18 @@ raw[0]=_int
 int_digits=_int
 pf=raw.join('.')}
 if(fmt.grouping){nb_seps+=Math.floor((int_digits.length-1)/3)}
+let padded
 if(fmt.width){let save_width=fmt.width
 fmt.width-=nb_seps+sign.length
-pf=$B.format_width(pf,fmt)
+let padded=format_width(pf,fmt)
+pf=padded.string
 fmt.width=save_width}
 raw=pf.split('.')
 _int=raw[0]
 fract=raw[1]
 if(fmt.grouping){
-let padding_left=pf instanceof String
-? pf.fill_left
+let padding_left=padded
+? padded.fill_left
 :_int.length-int_digits.length
 let len=int_digits.length,nb=Math.ceil(int_digits.length/3),chunks=[]
 for(var i=0;i < nb;i++){chunks.push(int_digits.substring(len-3*i-3,len-3*i))}
@@ -4581,8 +4588,7 @@ var res=(skip_re ? '' :part(self.real,fmt.sign))+
 part(self.imag,skip_re ? fmt.sign :'+')+'j'
 if(add_parens){res='('+res+')'}
 fmt.align=fmt.align ||'>'
-res=$B.format_width(res,fmt)
-return res+''}})(__BRYTHON__)
+return format_width(res,fmt).string}})(__BRYTHON__)
 ;
 "use strict";
 (function($B){var _b_=$B.builtins
@@ -15205,7 +15211,7 @@ PathEntryFinder.$factory=function(path_entry,hint){return{
 ob_type:PathEntryFinder,path_entry:path_entry,hint:hint}}
 var PathEntryFinder_funcs=PathEntryFinder.tp_funcs={}
 PathEntryFinder_funcs.find_spec=function(self,fullname){
-var test=false 
+var test=fullname==='unittests.test'
 if(test){console.log('PathEntryFinder.find_spec',self,fullname)
 console.log('self.path_entry',self.path_entry)
 console.log(fullname.match(/[^.]+$/g)[0])}
@@ -15315,7 +15321,7 @@ function import_error(mod_name){var exc=$B.EXC(_b_.ImportError,mod_name)
 exc.name=mod_name
 throw exc}
 $B.$__import__=function(mod_name,globals,locals,fromlist){if(typeof mod_name !=='string' && ! $B.is_str(mod_name)){$B.RAISE(_b_.TypeError,'module name must be a string')}
-var $test=false 
+var $test=mod_name=='unittests.test'
 if($test){console.log("__import__",mod_name,'fromlist',fromlist)}
 var from_stdlib=false
 if(globals !==_b_.None){var file=$B.str_dict_get(globals,'__file__',$B.NULL)
@@ -15381,7 +15387,7 @@ $B.module_setattr($B.imported[package_name],module,$B.imported[mod_name])
 mod_name=module}}
 return $B.imported[package_name]}}
 $B.import=function(mod_name,fromlist,aliases,locals,inum){
-var test=mod_name=='_bootstrap' 
+var test=mod_name=='unittests.test' 
 if(test){console.log('import',mod_name,fromlist,aliases)
 console.log('loals',locals)}
 if(mod_name=='_frozen_importlib_external'){
@@ -15489,7 +15495,7 @@ $B.RAISE(_b_.ImportError,"cannot import name '"+name+"'")}}}}
 if(test){console.log('$B.import returns locals',locals)}
 return locals}}
 $B.$import_from=function(module,name,aliases,level,locals,inum){
-var test=module=='unittest' 
+var test=false 
 if(test){console.log('import from',module,name)}
 var current_module_name=$B.frame_obj.frame[2],parts=current_module_name.split('.'),relative=level > 0,current_module
 if(relative){

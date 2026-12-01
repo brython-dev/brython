@@ -222,12 +222,14 @@ $B.parse_format_spec = function(spec, obj) {
 }
 
 // Apply width, fill and align options
-$B.format_width = function(s, fmt) {
+// Returns an objet with attributes 'string' (the formatted result) and
+// 'fill_left', the number of fills added left, used for float formatting
+function format_width(s, fmt) {
     if (fmt.width === undefined) {
-        return s
+        return {string: s}
     }
     if (s.length >= fmt.width) {
-        return s
+        return {string: s}
     }
     let fill = fmt.fill || " ",
         align = fmt.align || "<",
@@ -245,18 +247,20 @@ $B.format_width = function(s, fmt) {
             // the padding goes after the sign and the prefix of the base
             var lead = s.match(fmt.alternate ? /^[+\- ]?(0[xXoObB])?/ :
                 /^[+\- ]?/)[0]
-            return lead + fill.repeat(missing) + s.substr(lead.length)
+            return {
+                string: lead + fill.repeat(missing) + s.substr(lead.length)
+            }
         case "^":
             var left = parseInt(missing / 2)
             fill_left = left
             fill_right = missing - left
             break
     }
-    let res = fill.repeat(fill_left) + s + fill.repeat(fill_right)
-    let S = new String(res)
-    S.fill_left = fill_left
-    S.fill_right = fill_right
-    return S
+    let string = fill.repeat(fill_left) + s + fill.repeat(fill_right)
+    return {
+        string,
+        fill_left
+    }
 }
 
 var format_sign = function(val, flags) {
@@ -1498,6 +1502,7 @@ $B.str_format = function(_self, getitem, args, kw) {
             res += $B.$call(format_func, value, fmt.spec)
         } else {
             res += $B.$call($B.$getattr(value, "__format__"), fmt.spec)
+            console.log(value, $B.get_class(value), 'res', res)
         }
     }
     return $B.String(res)
@@ -1525,19 +1530,24 @@ $B.format_str = function(self, format_spec) {
         self = self.substr(0, fmt.precision)
     }
 
-    // For strings, alignment default to left
+    // For strings, alignment default to left, a 0 before the width included
+    if (fmt.fill == '0' && fmt.align == '=' && ! /^.?[<>=^]/.test(format_spec)) {
+        fmt.align = "<"
+    }
     fmt.align = fmt.align || "<"
 
-    return $B.String($B.format_width(self, fmt))
+    return $B.String(format_width(self, fmt).string)
 }
 
 // int
 $B.format_int = function(self, format_spec) {
+    console.log('format int', self, format_spec)
     if (format_spec.length == 0) {
         return _b_.str.$factory(self)
     }
 
     let fmt = $B.parse_format_spec(format_spec, self)
+    console.log('fmt', fmt)
     if (fmt.type && 'eEfFgG%'.indexOf(fmt.type) != -1) {
         // Call __format__ on float(self). nb_float, not fast_float: an int of
         // 2**53 or more is held as a BigInt, and fast_float wraps it without
@@ -1588,7 +1598,7 @@ $B.format_int = function(self, format_spec) {
             res = fmt.sign + res
         }
     }
-
+    console.log('res', res)
     if (fmt.grouping) {
         // digits are grouped by 4 in bases 2, 8 and 16, after the sign and
         // the prefix
@@ -1604,7 +1614,8 @@ $B.format_int = function(self, format_spec) {
         chunks.reverse()
         res = lead + chunks.join(fmt.grouping)
     }
-    return $B.format_width(res, fmt)
+    console.log('res;;;', res, format_width(res, fmt))
+    return format_width(res, fmt).string
 }
 
 
@@ -1711,11 +1722,13 @@ $B.format_float = function(self, format_spec) {
         nb_seps += Math.floor((int_digits.length - 1) / 3)
     }
 
+    let padded
     if (fmt.width) {
         let save_width = fmt.width
         // exclude separators and sign from width count
         fmt.width -= nb_seps + sign.length
-        pf = $B.format_width(pf, fmt) // in py_string.js
+        let padded = format_width(pf, fmt)
+        pf = padded.string
         fmt.width = save_width
     }
 
@@ -1725,8 +1738,8 @@ $B.format_float = function(self, format_spec) {
 
     if (fmt.grouping) {
         // ignore leading padding chars for thousands separators
-        let padding_left = pf instanceof String
-            ? pf.fill_left
+        let padding_left = padded
+            ? padded.fill_left
             : _int.length - int_digits.length
         let len = int_digits.length,
             nb = Math.ceil(int_digits.length / 3),
@@ -1804,12 +1817,13 @@ $B.format_complex = function(self, format_spec) {
 
     var res = (skip_re ? '' : part(self.real, fmt.sign)) +
         part(self.imag, skip_re ? fmt.sign : '+') + 'j'
+
     if (add_parens) {
         res = '(' + res + ')'
     }
+
     fmt.align = fmt.align || '>'
-    res = $B.format_width(res, fmt)
-    return res + ''
+    return format_width(res, fmt).string
 }
 
 })(__BRYTHON__)

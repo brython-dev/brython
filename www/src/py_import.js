@@ -899,7 +899,7 @@ PathEntryFinder_funcs.find_spec = function(self, fullname) {
     // modules should be searched.
     // The finder executes Ajax calls at urls <path_entry>/<fullname>.py
     // and <path_entry>/<fullname>/__init__.py
-    var test = false // fullname === 'from_import_test.relimport'
+    var test = fullname === 'unittests.test'
     if (test) {
         console.log('PathEntryFinder.find_spec', self, fullname)
         console.log('self.path_entry', self.path_entry)
@@ -1200,7 +1200,7 @@ $B.$__import__ = function(mod_name, globals, locals, fromlist) {
     if(typeof mod_name !== 'string' && ! $B.is_str(mod_name)){
         $B.RAISE(_b_.TypeError, 'module name must be a string')
     }
-    var $test = false // fromlist && fromlist.includes("ForwardRef")
+    var $test = mod_name == 'unittests.test'
     if ($test) {
         console.log("__import__", mod_name, 'fromlist', fromlist)
     }
@@ -1406,7 +1406,7 @@ $B.import = function(mod_name, fromlist, aliases, locals, inum) {
     locals: local namespace import bindings will be applied upon
     inum: instruction number
     */
-    var test = mod_name == '_bootstrap' // && fromlist.length == 1 && fromlist[0] == "timer"
+    var test = mod_name == 'unittests.test' // && fromlist.length == 1 && fromlist[0] == "timer"
     if (test) {
         console.log('import', mod_name, fromlist, aliases)
         console.log('loals', locals)
@@ -1662,7 +1662,7 @@ $B.import = function(mod_name, fromlist, aliases, locals, inum) {
 $B.$import_from = function(module, name, aliases, level, locals, inum) {
     // Import names from modules; level is 0 for absolute import, > 0
     // for relative import (number of dots before module name)
-    var test = module == 'unittest' //&& names[0] == '_path_normpath'
+    var test = false // module == 'unittests.test' //&& names[0] == '_path_normpath'
     if (test) {
         console.log('import from', module, name)
     }

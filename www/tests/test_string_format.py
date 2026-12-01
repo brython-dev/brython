@@ -295,4 +295,10 @@ for s in ('é', '😀a', '😀é'):
     assert len(Name(s)) == len(s) and Name(s) == s
     assert repr(s) == "'" + s + "'" and len(repr(s)) == len(s) + 2
 
+# PR 3298
+assert format("abc", "08") == "abc00000"
+assert "{:06}".format("é") == "é00000"
+assert format("ab", "0>5") == "000ab"
+assert format("ab", "0^6") == "00ab00"
+
 print("passed all tests...")
