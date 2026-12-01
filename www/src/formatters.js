@@ -1502,7 +1502,6 @@ $B.str_format = function(_self, getitem, args, kw) {
             res += $B.$call(format_func, value, fmt.spec)
         } else {
             res += $B.$call($B.$getattr(value, "__format__"), fmt.spec)
-            console.log(value, $B.get_class(value), 'res', res)
         }
     }
     return $B.String(res)
@@ -1541,7 +1540,6 @@ $B.format_str = function(self, format_spec) {
 
 // int
 $B.format_int = function(self, format_spec) {
-    console.log('format int', self, format_spec)
     if (format_spec.length == 0) {
         return _b_.str.$factory(self)
     }
