@@ -395,6 +395,28 @@ class Proxy:
 assert isinstance(Proxy(), int) and isinstance(Proxy(), Proxy)
 assert not isinstance(Proxy(), str)
 
+# the builtin types read the type of an object, not the __class__ it reports
+class Reported:
+    def __init__(self, target):
+        self.target = target
+
+    @property
+    def __class__(self):
+        return type(self.target)
+
+    def __eq__(self, other):
+        return self.target == other
+
+for target in ([1], (1,), {1}, frozenset({1})):
+    assert target == Reported(target)
+    assert not target != Reported(target)
+for target in ([1], (1,), {1}):
+    try:
+        target + Reported(target) if type(target) is not set else target | Reported(target)
+        raise AssertionError('should have raised TypeError')
+    except TypeError:
+        pass
+
 # metaclass with multiple inheritance
 class Meta(type):
     pass
