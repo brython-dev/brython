@@ -262,6 +262,7 @@ $B.make_str = function(arg) {
     switch (typeof arg) {
         case "int":
         case "bigint":
+            return _b_.int.tp_repr(arg)
         case "string":
         case "number":
             return arg.toString()

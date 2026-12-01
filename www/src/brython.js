@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-01 08:41:30.517491"
-__BRYTHON__.timestamp=1796110890517
+__BRYTHON__.compiled_date="2026-12-01 12:06:57.289395"
+__BRYTHON__.timestamp=1796123217289
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -4450,8 +4450,7 @@ value=$B.$call($B.$getattr(value,"__getitem__"),key)}}
 if(fmt.conv=="a"){value=_b_.ascii(value)}else if(fmt.conv=="r"){value=_b_.repr(value)}else if(fmt.conv=="s"){value=_b_.str.$factory(value)}
 if($B.is_type(value)){var format_func=$B.$getattr($B.get_class(value),'__format__')
 res+=$B.$call(format_func,value,fmt.spec)}else{
-res+=$B.$call($B.$getattr(value,"__format__"),fmt.spec)
-console.log(value,$B.get_class(value),'res',res)}}
+res+=$B.$call($B.$getattr(value,"__format__"),fmt.spec)}}
 return $B.String(res)}
 $B.format_str=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
 var fmt=$B.parse_format_spec(format_spec,self)
@@ -4462,8 +4461,7 @@ if(fmt.precision){self=self.substr(0,fmt.precision)}
 if(fmt.fill=='0' && fmt.align=='=' && !/^.?[<>=^]/.test(format_spec)){fmt.align="<"}
 fmt.align=fmt.align ||"<"
 return $B.String(format_width(self,fmt).string)}
-$B.format_int=function(self,format_spec){console.log('format int',self,format_spec)
-if(format_spec.length==0){return _b_.str.$factory(self)}
+$B.format_int=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
 let fmt=$B.parse_format_spec(format_spec,self)
 console.log('fmt',fmt)
 if(fmt.type && 'eEfFgG%'.indexOf(fmt.type)!=-1){
@@ -9688,6 +9686,7 @@ const unprintable_re=/\p{Cc}|\p{Cf}|\p{Co}|\p{Cs}|\p{Zl}|\p{Zp}|\p{Zs}/u
 $B.make_str=function(arg){
 switch(typeof arg){case "int":
 case "bigint":
+return _b_.int.tp_repr(arg)
 case "string":
 case "number":
 return arg.toString()
@@ -10781,7 +10780,7 @@ if(x===$B.NULL ||y===$B.NULL){return _b_.NotImplemented}
 return int_or_long(x |y)}
 _b_.int.tp_repr=function(self){$B.builtins_repr_check(int,arguments)
 var value=int_value(self)
-if(false && $B.int_max_str_digits !=0 &&
+if($B.int_max_str_digits !=0 &&
 value >=$B.max_printable){$B.RAISE(_b_.ValueError,`Exceeds the limit `+
 `(${$B.int_max_str_digits}) for integer string conversion`)}
 return value.toString()}

@@ -556,7 +556,7 @@ _b_.int.nb_or = function(self, other) {
 _b_.int.tp_repr = function(self) {
     $B.builtins_repr_check(int, arguments) // in brython_builtins.js
     var value = int_value(self)
-    if(false && $B.int_max_str_digits != 0 &&
+    if($B.int_max_str_digits != 0 &&
             value >= $B.max_printable){
         $B.RAISE(_b_.ValueError, `Exceeds the limit ` +
             `(${$B.int_max_str_digits}) for integer string conversion`)
