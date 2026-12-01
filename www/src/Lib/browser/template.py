@@ -301,8 +301,12 @@ class Template:
 
         # Bindings are specified with the attribute b-on. Its value has the
         # form "event1:callback1;event2:callback2".
-        for element in self.element.select("*[b-on]"):
+
+        for element in [self.element] + self.element.select("*[b-on]"):
             bindings = element.getAttribute("b-on")
+            print(element, bindings)
+            if bindings is None:
+                continue
             bindings = bindings.split(";")
             for binding in bindings:
                 parts = binding.split(":")
