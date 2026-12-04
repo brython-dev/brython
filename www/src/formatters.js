@@ -1545,7 +1545,6 @@ $B.format_int = function(self, format_spec) {
     }
 
     let fmt = $B.parse_format_spec(format_spec, self)
-    console.log('fmt', fmt)
     if (fmt.type && 'eEfFgG%'.indexOf(fmt.type) != -1) {
         // Call __format__ on float(self). nb_float, not fast_float: an int of
         // 2**53 or more is held as a BigInt, and fast_float wraps it without
@@ -1596,7 +1595,6 @@ $B.format_int = function(self, format_spec) {
             res = fmt.sign + res
         }
     }
-    console.log('res', res)
     if (fmt.grouping) {
         // digits are grouped by 4 in bases 2, 8 and 16, after the sign and
         // the prefix
@@ -1612,7 +1610,6 @@ $B.format_int = function(self, format_spec) {
         chunks.reverse()
         res = lead + chunks.join(fmt.grouping)
     }
-    console.log('res;;;', res, format_width(res, fmt))
     return format_width(res, fmt).string
 }
 
