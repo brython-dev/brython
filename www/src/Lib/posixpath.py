@@ -61,7 +61,11 @@ def isabs(s):
     """Test whether a path is absolute"""
     s = os.fspath(s)
     sep = _get_sep(s)
-    return s.startswith(sep)
+    if s.startswith(sep):
+        return True
+    if s.startswith('http://') or s.startswith('https://'):
+        return True
+    return False
 
 
 # Join pathnames.
@@ -432,8 +436,8 @@ def realpath(filename, *, strict=False):
     """Return the canonical path of the specified filename, eliminating any
 symbolic links encountered in the path."""
     filename = os.fspath(filename)
-    path, ok = _joinrealpath(filename[:0], filename, strict, {})
-    return abspath(path)
+    #path, ok = _joinrealpath(filename[:0], filename, strict, {})
+    return abspath(filename)
 
 # Join two paths, normalizing and eliminating any symbolic links
 # encountered in the second path.
