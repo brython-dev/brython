@@ -13,6 +13,33 @@ function _randint(a, b) {
     return parseInt(Math.random() * (b - a + 1) + a)
 }
 
+function get_file(name) {
+    try {
+        return _b_.open(name, 'rb')
+    } catch(err) {
+        return $B.NULL
+    }
+}
+
+function has_listdir(dirpath) {
+    try {
+        let f = _b_.open(dirpath + '/__directory__.json')
+        return true
+    } catch(err) {
+        return false
+    }
+}
+
+function get_info(dirpath) {
+    try {
+        let f = _b_.open(dirpath + '/__directory__.json')
+        let content = $B.$call($B.$getattr($B.get_class(f), 'read'), f)
+        return JSON.parse(content)
+    } catch(err) {
+        return $B.NULL
+    }
+}
+
 var stat_result = $B.make_type("stat_result")
 $B.set_to_dict(stat_result, "__module__", "os")
 
@@ -27,7 +54,7 @@ stat_result.$factory = function(filename) {
                 st_uid: -1,
                 st_gid: -1,
                 st_ino: -1,
-                st_mode: 0,
+                st_mode: 0o100000,
                 st_size: f.length
         }
         for (let item of ["mtime", "ctime", "atime_ns", "mtime_ns", "ctime_ns"]) {
@@ -60,8 +87,18 @@ stat_result.$factory = function(filename) {
         $B.init_dict(res)
         $B.assign_dict(res, infos)
         return res
-
     } else {
+        if (has_listdir(filename)) {
+            return {
+                st_mode: 0o40777
+            }
+        }
+        let file = get_file(filename)
+        if (filename !== $B.NULL) {
+            return {
+                st_mode: 0o100666
+            }
+        }
         $B.RAISE(_b_.OSError, 'no information available for file ' +
             filename)
     }
@@ -96,6 +133,9 @@ var module = {
     W_OK: 2,
     X_OK: 1,
     _have_functions: $B.$list(['MS_WINDOWS']),
+    _path_normpath: function(p) {
+        return p
+    },
     environ: _b_.dict.$from_array(
         [['PYTHONPATH', $B.brython_path],
          ['PYTHONUSERBASE', ' ']]),
@@ -108,6 +148,13 @@ var module = {
     },
     getpid: function() {
         return 0
+    },
+    listdir: function(dir) {
+        let info = get_info(dir)
+        if (info === $B.NULL) {
+            $B.RAISE(_b_.NotImplementedError, 'listdir not available')
+        }
+        return info.dirs.concat(info.files.map(x => x[0]))
     },
     lstat: function(filename) {
         return stat_result.$factory(filename)
@@ -162,7 +209,7 @@ var module = {
     }
 }
 
-for (let funcname of ["WCOREDUMP", "WIFCONTINUED", "WIFSTOPPED", 
+for (let funcname of ["WCOREDUMP", "WIFCONTINUED", "WIFSTOPPED",
         "WIFSIGNALED", "WIFEXITED"]) {
         module[funcname] = () => false
 }
@@ -175,7 +222,7 @@ for (let funcname of ["_exit", "_getdiskusage", "_getfileinformation", "_getfina
     "_getfullpathname", "_isdir", "abort", "access", "chdir", "chmod",
     "close", "closerange", "device_encoding", "dup", "dup2",
     "execv", "execve", "fsat", "fsync", "get_terminal_size", "getcwdb",
-    "getlogin", "getppid", "kill", "link", "listdir", "lseek",
+    "getlogin", "getppid", "kill", "link", "lseek",
     "mkdir", "pipe", "read", "readlink", "rename",
     "replace", "rmdir", "spawnv", "spawnve", "startfile", "stat_float_times",
     "statvfs_result", "strerror", "symlink", "system", "terminal_size",
