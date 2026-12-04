@@ -448,6 +448,16 @@ function dimension_set(self, attr, value) {
     }
 }
 
+// class for method of Web Component classes
+var webcomp_method = $B.make_type('webcomp_method')
+
+webcomp_method.tp_richcompare = function(self, other, op) {
+    return self.m_self === other.m_self &&
+        self.m_func === other.m_func
+}
+
+$B.set_func_names(webcomp_method, 'builtins')
+
 // Class for DOM nodes
 var DOMNode = $B.make_builtin_class('DOMNode')
 
@@ -584,11 +594,13 @@ DOMNode.tp_getattro = function(self, attr) {
     }
 
     var klass = $B.get_class(self)
-    var test = false // attr == 'long_int'
+    var test = false // attr == '_init_resize'
 
     var property = self[attr]
     if (test) {
-        console.log('attr', attr, 'of', self, 'property', property)
+        console.log('attr', attr, 'of', self)
+        console.log('property', property,
+            'klass', klass)
     }
 
     if(property !== undefined && self.ob_type &&
@@ -652,16 +664,32 @@ DOMNode.tp_getattro = function(self, attr) {
             return res
         }
         if (typeof res === "function") {
+            if (test) {
+                console.log('property is function')
+            }
             if ($B.PYOBJ_MAP.has(res)) {
+                if (test) {
+                    console.log('return from PYOBJ_MAP')
+                }
                 return $B.PYOBJ_MAP.get(res)
             }
             if (self.ob_type && self.ob_type.$webcomponent) {
-                var method = $B.$getattr($B.get_class(self), attr, null)
-                if (method !== null) {
-                    // element is a web component, function is a method of the
+                var class_func = $B.$getattr($B.get_class(self), attr, null)
+                if (test) {
+                    console.log('web component, method', class_func)
+                }
+                if (class_func !== null) {
+                    // self is a web component, function is a method of the
                     // webcomp class: call it with Python arguments, bind to
                     // self. Cf. issue #2190
-                    return res.bind(self)
+                    // Set type to webcomp_method so that all references to
+                    // self.attr compare equal (required for binding /
+                    // unbinding)
+                    let method = res.bind(self)
+                    method.ob_type = webcomp_method
+                    method.m_func = class_func
+                    method.m_self = self
+                    return method
                 }
             }
             if (res.$function_infos) {

@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-04 14:21:48.131753"
-__BRYTHON__.timestamp=1796390508130
+__BRYTHON__.compiled_date="2026-12-04 20:37:45.252828"
+__BRYTHON__.timestamp=1796413065252
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -9693,10 +9693,8 @@ case "boolean":
 return arg ? 'True' :'False'
 default:
 var klass=$B.get_class(arg)
-let test=klass.tp_name=='SyntaxWarning'
-if(test){console.log('str of SyntaxWarning',klass)}
+let test=false 
 if(!(klass.tp_flags & $B.TPFLAGS.HEAPTYPE)){var tp_str=$B.builtin_slot(klass,'tp_str',$B.NULL)
-if(test){console.log('use tp str',tp_str)}
 return tp_str(arg)}
 var res
 var method=$B.search_in_mro(klass,'__str__',$B.NULL)
@@ -14143,6 +14141,10 @@ function dimension_set(self,attr,value){if($B.$isinstance(value,[_b_.int,_b_.flo
 return _b_.None}else{
 $B.RAISE(_b_.ValueError,attr+" value should be"+
 " an integer or float, not "+$B.class_name(value))}}
+var webcomp_method=$B.make_type('webcomp_method')
+webcomp_method.tp_richcompare=function(self,other,op){return self.m_self===other.m_self &&
+self.m_func===other.m_func}
+$B.set_func_names(webcomp_method,'builtins')
 var DOMNode=$B.make_builtin_class('DOMNode')
 DOMNode.$factory=(elt)=> elt
 DOMNode.nb_add=function(self,other){
@@ -14203,7 +14205,8 @@ return res}
 var klass=$B.get_class(self)
 var test=false 
 var property=self[attr]
-if(test){console.log('attr',attr,'of',self,'property',property)}
+if(test){console.log('attr',attr,'of',self)
+console.log('property',property,'klass',klass)}
 if(property !==undefined && self.ob_type &&
 klass.__module__ !="browser.html" &&
 klass.__module__ !="browser.svg" &&
@@ -14231,10 +14234,17 @@ if(res !==$B.NULL){return res}}}
 return _b_.object.tp_getattro(self,attr)}
 var res=property
 if(res !==undefined){if(res===null){return res}
-if(typeof res==="function"){if($B.PYOBJ_MAP.has(res)){return $B.PYOBJ_MAP.get(res)}
-if(self.ob_type && self.ob_type.$webcomponent){var method=$B.$getattr($B.get_class(self),attr,null)
-if(method !==null){
-return res.bind(self)}}
+if(typeof res==="function"){if(test){console.log('property is function')}
+if($B.PYOBJ_MAP.has(res)){if(test){console.log('return from PYOBJ_MAP')}
+return $B.PYOBJ_MAP.get(res)}
+if(self.ob_type && self.ob_type.$webcomponent){var class_func=$B.$getattr($B.get_class(self),attr,null)
+if(test){console.log('web component, method',class_func)}
+if(class_func !==null){
+let method=res.bind(self)
+method.ob_type=webcomp_method
+method.m_func=class_func
+method.m_self=self
+return method}}
 if(res.$function_infos){
 return res}
 var func=(function(f,elt){return function(){var args=[]
