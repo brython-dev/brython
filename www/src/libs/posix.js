@@ -40,6 +40,15 @@ function get_info(dirpath) {
     }
 }
 
+function make_stat_result(infos) {
+    let res = {
+        ob_type: stat_result
+    }
+    $B.init_dict(res)
+    $B.assign_dict(res, infos)
+    return res
+}
+
 var stat_result = $B.make_type("stat_result")
 $B.set_to_dict(stat_result, "__module__", "os")
 
@@ -60,12 +69,7 @@ stat_result.$factory = function(filename) {
         for (let item of ["mtime", "ctime", "atime_ns", "mtime_ns", "ctime_ns"]) {
             infos["st_" + item] = infos.st_atime
         }
-        var res = {
-            ob_type: stat_result
-        }
-        $B.init_dict(res)
-        $B.assign_dict(res, infos)
-        return res
+        return make_stat_result(infos)
     } else if ($B.files && $B.files.hasOwnProperty(filename)) {
         var f = $B.files[filename],
             infos = {
@@ -81,23 +85,15 @@ stat_result.$factory = function(filename) {
         for (let item of ["mtime", "ctime", "atime_ns", "mtime_ns", "ctime_ns"]) {
             infos["st_" + item] = infos.st_atime
         }
-        let res = {
-            ob_type: stat_result
-        }
-        $B.init_dict(res)
-        $B.assign_dict(res, infos)
-        return res
+        return make_stat_result(infos)
     } else {
         if (has_listdir(filename)) {
-            return {
-                st_mode: 0o40777
-            }
+            return make_stat_result({st_mode: 0o40777})
         }
         let file = get_file(filename)
-        if (filename !== $B.NULL) {
-            return {
-                st_mode: 0o100666
-            }
+        console.log('os.stat', filename, file)
+        if (file !== $B.NULL) {
+            return make_stat_result({st_mode: 0o100666})
         }
         $B.RAISE(_b_.OSError, 'no information available for file ' +
             filename)
