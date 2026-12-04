@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,0,'dev',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-01 14:55:27.497858"
-__BRYTHON__.timestamp=1796133327497
+__BRYTHON__.compiled_date="2026-12-04 07:38:20.482275"
+__BRYTHON__.timestamp=1796366300482
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -4463,7 +4463,6 @@ fmt.align=fmt.align ||"<"
 return $B.String(format_width(self,fmt).string)}
 $B.format_int=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
 let fmt=$B.parse_format_spec(format_spec,self)
-console.log('fmt',fmt)
 if(fmt.type && 'eEfFgG%'.indexOf(fmt.type)!=-1){
 return _b_.float.tp_funcs.__format__(_b_.int.nb_float(self),format_spec)}
 fmt.align=fmt.align ||">"
@@ -4496,13 +4495,11 @@ break
 case "n":
 return self }
 if(fmt.sign !==undefined){if((fmt.sign==" " ||fmt.sign=="+" )&& value >=0){res=fmt.sign+res}}
-console.log('res',res)
 if(fmt.grouping){
 var size='boxX'.includes(fmt.type)? 4 :3,lead=res.match(/^[-+ ]?(0[bBoOxX])?/)[0],rest=res.substr(lead.length),len=rest.length,nb=Math.ceil(rest.length/size),chunks=[]
 for(var i=0;i < nb;i++){chunks.push(rest.substring(len-size*i-size,len-size*i))}
 chunks.reverse()
 res=lead+chunks.join(fmt.grouping)}
-console.log('res;;;',res,format_width(res,fmt))
 return format_width(res,fmt).string}
 $B.format_float=function(self,format_spec){let fmt
 if($B.is_str(format_spec)){fmt=$B.parse_format_spec(format_spec,self)}else{
@@ -15205,16 +15202,19 @@ if(!$B.is_none(spec)){return spec}}
 return _b_.None}
 PathFinder.classmethods=["find_spec"]
 $B.set_func_names(PathFinder,"<import>")
+function is_abs(path){return path.startsWith('http://')||path.startsWith('https://')}
 var PathEntryFinder=$B.make_builtin_class("PathEntryFinder")
 PathEntryFinder.$factory=function(path_entry,hint){return{
 ob_type:PathEntryFinder,path_entry:path_entry,hint:hint}}
 var PathEntryFinder_funcs=PathEntryFinder.tp_funcs={}
 PathEntryFinder_funcs.find_spec=function(self,fullname){
-var test=fullname==='unittests.test'
+var test=false 
 if(test){console.log('PathEntryFinder.find_spec',self,fullname)
 console.log('self.path_entry',self.path_entry)
-console.log(fullname.match(/[^.]+$/g)[0])}
-var loader_data={},notfound=true,hint=self.hint,base_path=self.path_entry+fullname.match(/[^.]+$/g)[0],modpaths=[],py_ext=$B.get_option('python_extension')
+console.log('fullname',fullname,fullname.match(/[^.]+$/g)[0])}
+var loader_data={},notfound=true,hint=self.hint,base_path=is_abs(fullname)
+? fullname
+:self.path_entry+fullname.match(/[^.]+$/g)[0],modpaths=[],py_ext=$B.get_option('python_extension')
 if(test){console.log('basepath',base_path)}
 var tryall=hint===undefined
 if(tryall ||hint=='py'){
@@ -15873,7 +15873,7 @@ while(frame_obj !==null){frame=frame_obj.frame
 exc=frame.$current_exception
 if(exc !==undefined){return exc}
 frame_obj=frame_obj.prev}
-return _b_.None},executable:$B.strip_host($B.brython_path+'brython.js'),float_repr_style:'short',getdefaultencoding:function(){return 'utf-8'},getsizeof:function(obj,dflt){
+return _b_.None},executable:$B.brython_path+'brython.js',float_repr_style:'short',getdefaultencoding:function(){return 'utf-8'},getsizeof:function(obj,dflt){
 try{
 var res=$B.$call($B.$getattr(obj,'__sizeof__'))
 if(typeof res=='number' ||typeof res=='bigint'){return res}}catch(err){}

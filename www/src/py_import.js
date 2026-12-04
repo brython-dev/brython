@@ -880,6 +880,10 @@ for (let method in PathFinder) {
 }
 */
 
+function is_abs(path) {
+    return path.startsWith('http://') || path.startsWith('https://')
+}
+
 // Find modules deployed in a hierarchy under a given base URL
 var PathEntryFinder = $B.make_builtin_class("PathEntryFinder")
 
@@ -899,16 +903,18 @@ PathEntryFinder_funcs.find_spec = function(self, fullname) {
     // modules should be searched.
     // The finder executes Ajax calls at urls <path_entry>/<fullname>.py
     // and <path_entry>/<fullname>/__init__.py
-    var test = fullname === 'unittests.test'
+    var test = false //fullname === 'unittests.test'
     if (test) {
         console.log('PathEntryFinder.find_spec', self, fullname)
         console.log('self.path_entry', self.path_entry)
-        console.log(fullname.match(/[^.]+$/g)[0])
+        console.log('fullname', fullname, fullname.match(/[^.]+$/g)[0])
     }
     var loader_data = {},
         notfound = true,
         hint = self.hint,
-        base_path = self.path_entry + fullname.match(/[^.]+$/g)[0],
+        base_path = is_abs(fullname)
+            ? fullname
+            : self.path_entry + fullname.match(/[^.]+$/g)[0],
         modpaths = [],
         py_ext = $B.get_option('python_extension') // defaults to .py (issue #1748)
     if (test) {
