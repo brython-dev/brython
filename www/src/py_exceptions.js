@@ -496,7 +496,7 @@ $B.is_recursion_error = function(js_exc) {
 
 $B.RAISE = function(error_type, message) {
     let exc = message == null
-        ? $B.$call(error_type) 
+        ? $B.$call(error_type)
         : $B.$call(error_type, message)
     exc.stack = Error().stack
     throw exc

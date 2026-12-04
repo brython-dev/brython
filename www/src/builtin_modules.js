@@ -1012,11 +1012,20 @@
                         {category: _b_.UserWarning, stacklevel: 1, source: _b_.None})
             var message = $.message,
                 category = $.category,
-                stacklevel = $.stacklevel
+                stacklevel = $.stacklevel,
+                message_text,
+                filename = _b_.None,
+                lineno = _b_.None,
+                module = _b_.None
             if ($B.$isinstance(message, _b_.str)) {
+                message_text = message
                 message = $B.$call(category, message)
             } else if ($B.$isinstance(message, _b_.Warning)) {
+                message_text = _b_.str.$factory(message)
                 category = $B.get_class(message)
+                filename = $B.$getattr(message, 'filename', _b_.None)
+                lineno = $B.$getattr(message, 'lineno', _b_.None)
+                module = $B.$getattr(message, 'module', _b_.None)
             }
 
             var filters
@@ -1031,39 +1040,37 @@
             }
 
             if (filters.length && filters[0][0] == 'error') {
-                var syntax_error = $B.EXC(_b_.SyntaxError, message.args[0])
-                syntax_error.args[1] = [message.filename, message.lineno,
-                    message.offset, message.line]
-                syntax_error.filename = message.filename
-                syntax_error.lineno = message.lineno
-                syntax_error.offset = message.offset
-                syntax_error.line = message.line
+                let syntax_error = $B.EXC(_b_.SyntaxError, message.args[0])
+                syntax_error.args[1] = [filename, lineno, offset, line]
+                $B.assign_to_dict(syntax_error,
+                    {
+                        filename,
+                        lineno,
+                        offset: $B.$getattr(message, 'offset', _b_.None),
+                        line: $B.$getattr(message, 'line', _b_.None)
+                    }
+                )
                 throw syntax_error
             }
             var warning_message,
-                filename,
-                file,
-                lineno,
+                file = $B.get_stderr(),
                 line
             if (category === _b_.SyntaxWarning) {
-                filename = $B.get_from_dict(message, 'filename'),
-                lineno = $B.get_from_dict(message, 'lineno'),
-                line = $B.get_from_dict(message, 'text', '')
-                var src = $B.file_cache[file]
+                line = $B.get_from_dict(message, 'text', _b_.None)
+                let src = $B.file_cache[filename]
                 if (src) {
-                    var lines = src.split('\n'),
-                        line = lines[lineno - 1]
+                    line = src.split('\n')[lineno - 1]
                 }
                 warning_message = {
                     ob_type: WarningMessage
                 }
                 $B.assign_dict(warning_message,
                     {
-                        message: message,
+                        message,
                         category,
                         filename,
                         lineno,
-                        file: _b_.None,
+                        file,
                         line,
                         module: filename, // XXX
                         source: _b_.None,
@@ -1073,29 +1080,29 @@
             } else {
                 let frame_rank = Math.max(0, $B.count_frames() - stacklevel)
                 var frame = $B.get_frame_at(frame_rank)
-                file = frame.__file__
                 let f_code = $B.$getattr(frame, 'f_code'),
-                    src = $B.file_cache[file]
+                    src = $B.file_cache[filename]
                 var co_filename = $B.$getattr(f_code, 'co_filename')
                 lineno = message.lineno || frame.$lineno
-                line = src ? src.split('\n')[lineno - 1] : null
+                line = src ? src.split('\n')[lineno - 1] : _b_.None
                 warning_message = {
                     ob_type: WarningMessage
                 }
                 $B.assign_dict(warning_message,
                     {
-                        message: message,
+                        message: message_text,
                         category,
-                        filename: message.filename || co_filename,
+                        filename: co_filename,
                         lineno,
-                        file: _b_.None,
-                        line: line || _b_.None,
-                        module: message.filename || co_filename, // XXX
+                        file,
+                        line,
+                        module: co_filename, // XXX
                         source: _b_.None,
                         _category_name: category.__name__
                     }
                 )
             }
+
             if ($B.imported.warnings) {
                 var showwarn = $B.module_getattr($B.imported.warnings,
                     '_showwarnmsg_impl')
@@ -1103,15 +1110,17 @@
             } else {
                 var trace = ''
                 if (file && lineno) {
-                    trace += `${file}:${lineno}: `
+                    if (filename === undefined) {
+                        console.log('filename undef, message', message)
+                    }
+                    trace += `${filename}:${lineno}: `
                 }
                 trace += $B.class_name(message) + ': ' + message.args[0]
-                if (line) {
+                if (line && line !== _b_.None) {
                     trace += '\n    ' + line.trim()
                 }
-                var stderr = $B.get_stderr()
-                $B.$call($B.$getattr(stderr, 'write'), trace + '\n')
-                var flush = $B.$getattr(stderr, 'flush', _b_.None)
+                $B.$call($B.$getattr(file, 'write'), trace + '\n')
+                var flush = $B.$getattr(file, 'flush', _b_.None)
                 if (flush !== _b_.None) {
                     $B.$call(flush)
                 }

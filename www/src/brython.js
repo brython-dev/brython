@@ -1,6 +1,6 @@
 // brython.js brython.info
 // version [3, 15, 0, 'final', 0]
-// implementation [3, 15, 0, 'dev', 0]
+// implementation [3, 15, 0, 'final', 0]
 // version compiled from commented, indented source files at
 // github.com/brython-dev/brython
 "use strict";
@@ -747,10 +747,10 @@ $B.unicode_bidi_whitespace=[9,10,11,12,13,28,29,30,31,32,133,5760,8192,8193,8194
 $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8":"\u01c8","\u01c9":"\u01c8","\u01c7":"\u01c8","\u01cb":"\u01cb","\u01cc":"\u01cb","\u01ca":"\u01cb","\u01f2":"\u01f2","\u01f3":"\u01f2","\u01f1":"\u01f2","\u1f88":"\u1f88","\u1f80":"\u1f88","\u1f08\u0399":"\u1f88","\u1f89":"\u1f89","\u1f81":"\u1f89","\u1f09\u0399":"\u1f89","\u1f8a":"\u1f8a","\u1f82":"\u1f8a","\u1f0a\u0399":"\u1f8a","\u1f8b":"\u1f8b","\u1f83":"\u1f8b","\u1f0b\u0399":"\u1f8b","\u1f8c":"\u1f8c","\u1f84":"\u1f8c","\u1f0c\u0399":"\u1f8c","\u1f8d":"\u1f8d","\u1f85":"\u1f8d","\u1f0d\u0399":"\u1f8d","\u1f8e":"\u1f8e","\u1f86":"\u1f8e","\u1f0e\u0399":"\u1f8e","\u1f8f":"\u1f8f","\u1f87":"\u1f8f","\u1f0f\u0399":"\u1f8f","\u1f98":"\u1f98","\u1f90":"\u1f98","\u1f28\u0399":"\u1f98","\u1f99":"\u1f99","\u1f91":"\u1f99","\u1f29\u0399":"\u1f99","\u1f9a":"\u1f9a","\u1f92":"\u1f9a","\u1f2a\u0399":"\u1f9a","\u1f9b":"\u1f9b","\u1f93":"\u1f9b","\u1f2b\u0399":"\u1f9b","\u1f9c":"\u1f9c","\u1f94":"\u1f9c","\u1f2c\u0399":"\u1f9c","\u1f9d":"\u1f9d","\u1f95":"\u1f9d","\u1f2d\u0399":"\u1f9d","\u1f9e":"\u1f9e","\u1f96":"\u1f9e","\u1f2e\u0399":"\u1f9e","\u1f9f":"\u1f9f","\u1f97":"\u1f9f","\u1f2f\u0399":"\u1f9f","\u1fa8":"\u1fa8","\u1fa0":"\u1fa8","\u1f68\u0399":"\u1fa8","\u1fa9":"\u1fa9","\u1fa1":"\u1fa9","\u1f69\u0399":"\u1fa9","\u1faa":"\u1faa","\u1fa2":"\u1faa","\u1f6a\u0399":"\u1faa","\u1fab":"\u1fab","\u1fa3":"\u1fab","\u1f6b\u0399":"\u1fab","\u1fac":"\u1fac","\u1fa4":"\u1fac","\u1f6c\u0399":"\u1fac","\u1fad":"\u1fad","\u1fa5":"\u1fad","\u1f6d\u0399":"\u1fad","\u1fae":"\u1fae","\u1fa6":"\u1fae","\u1f6e\u0399":"\u1fae","\u1faf":"\u1faf","\u1fa7":"\u1faf","\u1f6f\u0399":"\u1faf","\u1fbc":"\u1fbc","\u1fb3":"\u1fbc","\u0391\u0399":"\u1fbc","\u1fcc":"\u1fcc","\u1fc3":"\u1fcc","\u0397\u0399":"\u1fcc","\u1ffc":"\u1ffc","\u1ff3":"\u1ffc","\u03a9\u0399":"\u1ffc"}
 ;
 "use strict";
-__BRYTHON__.implementation=[3,15,0,'dev',0]
+__BRYTHON__.implementation=[3,15,0,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-04 07:38:20.482275"
-__BRYTHON__.timestamp=1796366300482
+__BRYTHON__.compiled_date="2026-12-04 14:21:48.131753"
+__BRYTHON__.timestamp=1796390508130
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1852,10 +1852,12 @@ return cls}
 klass=klass[ref]}
 return klass}
 $B.warn=function(klass,message,filename,token){var warning=$B.EXC(klass,message)
-$B.set_to_dict(warning,'filename',filename)
-if(klass===_b_.SyntaxWarning){$B.assign_dict(warning,{lineno:token.lineno,offset:token.col_offset,end_lineno:token.end_lineno,end_offset:token.end_coloffset,text:token.line}
+if(filename===undefined && $B.frame_obj){filename=$B.frame_obj.frame.__file__}
+if(filename){$B.set_to_dict(warning,'filename',filename)}
+if(klass===_b_.SyntaxWarning){let line=token.line ?? _b_.None
+$B.assign_dict(warning,{lineno:token.lineno,offset:token.col_offset,end_lineno:token.end_lineno,end_offset:token.end_coloffset,text:line}
 )
-warning.args[1]=$B.fast_tuple([filename,warning.lineno,warning.offset,warning.text,warning.end_lineno,warning.end_offset])}
+warning.args=$B.fast_tuple([message])}
 $B.$call($B.module_getattr($B.imported._warnings,'warn'),warning)}
 $B.assert=function(test,msg,inum){if(! $B.$bool(test)){var exc=$B.EXC(_b_.AssertionError,msg)
 $B.set_inum(inum)
@@ -9691,10 +9693,12 @@ case "boolean":
 return arg ? 'True' :'False'
 default:
 var klass=$B.get_class(arg)
+let test=klass.tp_name=='SyntaxWarning'
+if(test){console.log('str of SyntaxWarning',klass)}
 if(!(klass.tp_flags & $B.TPFLAGS.HEAPTYPE)){var tp_str=$B.builtin_slot(klass,'tp_str',$B.NULL)
+if(test){console.log('use tp str',tp_str)}
 return tp_str(arg)}
 var res
-var test=klass.tp_name=='int'
 var method=$B.search_in_mro(klass,'__str__',$B.NULL)
 if(test){console.log('method',method)}
 var getter=$B.NULL
@@ -15902,47 +15906,49 @@ $B.$getattr($.category,"__name__"):_b_.None}
 modules._warnings={_acquire_lock:function(){},_defaultaction:"default",_filters_mutated:function(){},_filters_mutated_lock_held:function(){},_onceregistry:$B.empty_dict(),_release_lock:function(){},_warnings_context:{},filters:$B.$list([$B.fast_tuple(['default',_b_.None,_b_.DeprecationWarning,'__main__',0]),$B.fast_tuple(['ignore',_b_.None,_b_.DeprecationWarning,_b_.None,0]),$B.fast_tuple(['ignore',_b_.None,_b_.PendingDeprecationWarning,_b_.None,0]),$B.fast_tuple(['ignore',_b_.None,_b_.ImportWarning,_b_.None,0]),$B.fast_tuple(['ignore',_b_.None,_b_.ResourceWarning,_b_.None,0])
 ]),warn:function(){
 var $=$B.args('warn',4,{message:null,category:null,stacklevel:null,source:null},arguments,{category:_b_.UserWarning,stacklevel:1,source:_b_.None})
-var message=$.message,category=$.category,stacklevel=$.stacklevel
-if($B.$isinstance(message,_b_.str)){message=$B.$call(category,message)}else if($B.$isinstance(message,_b_.Warning)){category=$B.get_class(message)}
+var message=$.message,category=$.category,stacklevel=$.stacklevel,message_text,filename=_b_.None,lineno=_b_.None,module=_b_.None
+if($B.$isinstance(message,_b_.str)){message_text=message
+message=$B.$call(category,message)}else if($B.$isinstance(message,_b_.Warning)){message_text=_b_.str.$factory(message)
+category=$B.get_class(message)
+filename=$B.$getattr(message,'filename',_b_.None)
+lineno=$B.$getattr(message,'lineno',_b_.None)
+module=$B.$getattr(message,'module',_b_.None)}
 var filters
 if($B.imported.warnings){filters=$B.module_getattr($B.imported.warnings,'filters')}else{
 filters=$B.module_getattr(modules._warnings,'filters')}
 if(filters.length && filters[0][0]=='ignore'){return}
-if(filters.length && filters[0][0]=='error'){var syntax_error=$B.EXC(_b_.SyntaxError,message.args[0])
-syntax_error.args[1]=[message.filename,message.lineno,message.offset,message.line]
-syntax_error.filename=message.filename
-syntax_error.lineno=message.lineno
-syntax_error.offset=message.offset
-syntax_error.line=message.line
+if(filters.length && filters[0][0]=='error'){let syntax_error=$B.EXC(_b_.SyntaxError,message.args[0])
+syntax_error.args[1]=[filename,lineno,offset,line]
+$B.assign_to_dict(syntax_error,{filename,lineno,offset:$B.$getattr(message,'offset',_b_.None),line:$B.$getattr(message,'line',_b_.None)}
+)
 throw syntax_error}
-var warning_message,filename,file,lineno,line
-if(category===_b_.SyntaxWarning){filename=$B.get_from_dict(message,'filename'),lineno=$B.get_from_dict(message,'lineno'),line=$B.get_from_dict(message,'text','')
-var src=$B.file_cache[file]
-if(src){var lines=src.split('\n'),line=lines[lineno-1]}
+var warning_message,file=$B.get_stderr(),line
+if(category===_b_.SyntaxWarning){line=$B.get_from_dict(message,'text',_b_.None)
+let src=$B.file_cache[filename]
+if(src){line=src.split('\n')[lineno-1]}
 warning_message={ob_type:WarningMessage}
-$B.assign_dict(warning_message,{message:message,category,filename,lineno,file:_b_.None,line,module:filename,
+$B.assign_dict(warning_message,{message,category,filename,lineno,file,line,module:filename,
 source:_b_.None,_category_name:category.__name__}
 )}else{
 let frame_rank=Math.max(0,$B.count_frames()-stacklevel)
 var frame=$B.get_frame_at(frame_rank)
-file=frame.__file__
-let f_code=$B.$getattr(frame,'f_code'),src=$B.file_cache[file]
+let f_code=$B.$getattr(frame,'f_code'),src=$B.file_cache[filename]
 var co_filename=$B.$getattr(f_code,'co_filename')
 lineno=message.lineno ||frame.$lineno
-line=src ? src.split('\n')[lineno-1]:null
+line=src ? src.split('\n')[lineno-1]:_b_.None
 warning_message={ob_type:WarningMessage}
-$B.assign_dict(warning_message,{message:message,category,filename:message.filename ||co_filename,lineno,file:_b_.None,line:line ||_b_.None,module:message.filename ||co_filename,
+$B.assign_dict(warning_message,{message:message_text,category,filename:co_filename,lineno,file,line,module:co_filename,
 source:_b_.None,_category_name:category.__name__}
 )}
 if($B.imported.warnings){var showwarn=$B.module_getattr($B.imported.warnings,'_showwarnmsg_impl')
 $B.$call(showwarn,warning_message)}else{
 var trace=''
-if(file && lineno){trace+=`${file}:${lineno}: `}
+if(file && lineno){if(filename===undefined){console.log('filename undef, message',message)}
+trace+=`${filename}:${lineno}: `}
 trace+=$B.class_name(message)+': '+message.args[0]
-if(line){trace+='\n    '+line.trim()}
-var stderr=$B.get_stderr()
-$B.$call($B.$getattr(stderr,'write'),trace+'\n')
-var flush=$B.$getattr(stderr,'flush',_b_.None)
+if(line && line !==_b_.None){trace+='\n    '+line.trim()}
+$B.$call($B.$getattr(file,'write'),trace+'\n')
+var flush=$B.$getattr(file,'flush',_b_.None)
 if(flush !==_b_.None){$B.$call(flush)}}
 return _b_.None},warn_explicit:function(){
 let $=$B.args('warn_explicit',8,{message:null,category:null,filename:null,lineno:null,module:null,registry:null,module_globals:null,source:null},arguments,{module:_b_.None,registry:_b_.None,module_globals:_b_.None,source:_b_.None})

@@ -865,22 +865,24 @@ $B.get_method_class = function(method, ns, qualname, refs) {
 // warning
 $B.warn = function(klass, message, filename, token) {
     var warning = $B.EXC(klass, message)
-    $B.set_to_dict(warning, 'filename', filename)
+    if (filename === undefined && $B.frame_obj) {
+        filename = $B.frame_obj.frame.__file__
+    }
+    if (filename) {
+        $B.set_to_dict(warning, 'filename', filename)
+    }
     if (klass === _b_.SyntaxWarning) {
+        let line = token.line ?? _b_.None
         $B.assign_dict(warning,
             {
                 lineno: token.lineno,
                 offset: token.col_offset,
                 end_lineno: token.end_lineno,
                 end_offset: token.end_coloffset,
-                text: token.line
+                text: line
             }
         )
-        warning.args[1] = $B.fast_tuple([filename,
-                                         warning.lineno, warning.offset,
-                                         warning.text,
-                                         warning.end_lineno,
-                                         warning.end_offset])
+        warning.args = $B.fast_tuple([message])
     }
     $B.$call($B.module_getattr($B.imported._warnings, 'warn'), warning)
 }
