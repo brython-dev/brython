@@ -270,12 +270,12 @@ $B.make_str = function(arg) {
             return arg ? 'True' : 'False'
         default:
             var klass = $B.get_class(arg)
+            let test = false // klass.tp_name == 'SyntaxWarning'
             if (! (klass.tp_flags & $B.TPFLAGS.HEAPTYPE)) {
                 var tp_str = $B.builtin_slot(klass, 'tp_str', $B.NULL)
                 return tp_str(arg)
             }
             var res
-            var test = klass.tp_name == 'int'
             var method = $B.search_in_mro(klass, '__str__', $B.NULL)
             if (test) {
                 console.log('method', method)

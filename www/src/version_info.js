@@ -1,8 +1,8 @@
 "use strict";
-__BRYTHON__.implementation = [3, 15, 0, 'dev', 0]
+__BRYTHON__.implementation = [3, 15, 0, 'final', 0]
 __BRYTHON__.version_info = [3, 15, 0, 'final', 0]
-__BRYTHON__.compiled_date = "2026-12-04 07:38:20.482275"
-__BRYTHON__.timestamp = 1796366300482
+__BRYTHON__.compiled_date = "2026-12-04 20:37:45.252828"
+__BRYTHON__.timestamp = 1796413065252
 __BRYTHON__.builtin_module_names = ["_ajax",
     "_ast",
     "_base64",
