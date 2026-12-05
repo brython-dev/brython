@@ -341,7 +341,7 @@ $B.is_builtin_type = function(cls) {
 }
 
 $B.is_big_int = function(obj) {
-    return typeof $B.int_value(obj) === 'bigint'
+    return obj != null && typeof $B.int_value(obj) === 'bigint'
 }
 
 $B.is_sequence = function(obj) {

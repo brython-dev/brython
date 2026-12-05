@@ -34,6 +34,8 @@ $B.pyobj2structuredclone = function(obj, strict) {
     if(typeof obj == "boolean" || typeof obj == "number" ||
             typeof obj == "string" || obj instanceof String){
         return obj
+    } else if (obj === undefined || obj === null) {
+        return null
     } else if ($B.exact_type(obj, _b_.float)) {
         return obj.value
     } else if (obj === _b_.None) {
