@@ -632,4 +632,16 @@ window.L = L
 window.eval(js_src)
 assert type(window.A) is list
 
+# A structured-clone message may contain None / undefined, for example
+# worker.send(("Type", None)).  These values used to reach $B.is_big_int()
+# before the type checks and raise "Cannot read properties of undefined".
+for value in (javascript.UNDEFINED, javascript.NULL):
+    assert __BRYTHON__.pyobj2structuredclone(value) is javascript.NULL
+    assert not __BRYTHON__.is_big_int(value)
+
+cloned = __BRYTHON__.pyobj2structuredclone(("Type", None))
+assert len(cloned) == 2
+assert cloned[0] == "Type"
+assert cloned[1] is javascript.NULL
+
 print("all tests ok...")
