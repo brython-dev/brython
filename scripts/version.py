@@ -2,4 +2,4 @@
 version = [3, 15, 0, "final", 0]
 
 # Brython version
-implementation = [3, 15, 0, "final", 0]
+implementation = [3, 15, 1, "final", 0]

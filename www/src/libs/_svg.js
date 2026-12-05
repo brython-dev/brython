@@ -45,7 +45,7 @@ function makeTagDict(tagName) {
                                 arg.toLowerCase().substr(2),
                                 value)
             } else if (arg.toLowerCase() == "style") {
-                $B.$setattr(self, 'style', value)
+                $B.$setattr(self, 'style', v) // pass original Python value
             } else if (arg.toLowerCase().indexOf("href") !== -1) { // xlink:href
                 self.setAttributeNS( "http://www.w3.org/1999/xlink",
                     "href", value)
