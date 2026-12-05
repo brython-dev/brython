@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-05 07:39:59.791920"
-__BRYTHON__.timestamp=1796452799791
+__BRYTHON__.compiled_date="2026-12-05 15:21:46.273408"
+__BRYTHON__.timestamp=1796480506273
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -2925,9 +2925,7 @@ return $B.NULL}
 try{
 return $B.$call(getattr,klass,attr)}catch(err){if($B.is_exc(err,_b_.AttributeError)){return $B.NULL}
 throw err}}
-$B.subclasses=function(){var refs=[]
-return{
-push:cls=> refs=refs.filter(ref=> ref.deref()).concat(new WeakRef(cls)),remove:cls=> refs=refs.filter(ref=> ![cls,undefined].includes(ref.deref())),[Symbol.iterator]:()=> refs.map(ref=> ref.deref()).filter(cls=> cls).values()}}
+$B.subclasses=function(){return[]}
 function update_subclasses(kls,name,alias,value){
 for(var subclass of kls.tp_subclasses){if(! subclass.hasOwnProperty(name)){subclass[alias]=value
 update_subclasses(subclass,name,alias,value)}}}
@@ -3321,7 +3319,8 @@ for(var base of bases){if(! $B.is_type(base)){$B.RAISE(_b_.TypeError,`${$B.get_n
 if($B.get_mro(base).includes(cls)){$B.RAISE(_b_.TypeError,'a __bases__ item causes an inheritance cycle')}}
 cls.tp_base=best_base(bases)
 var old_bases=cls.tp_bases
-for(var base of old_bases){base.tp_subclasses.remove(cls)}
+for(var base of old_bases){let ix=base.tp_subclasses.indexOf(cls)
+if(ix >-1){base.tp_subclasses.splice(ix,1)}}
 cls.tp_bases=bases
 cls.tp_mro=$B.make_mro(cls)
 cls.tp_base=best_base(bases)

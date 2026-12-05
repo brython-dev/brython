@@ -781,14 +781,8 @@ $B.type_getattribute = function(klass, attr) {
     }
 }
 
-// The subclasses of a class, held weakly: iterating yields the live ones
 $B.subclasses = function() {
-    var refs = []
-    return {
-        push: cls => refs = refs.filter(ref => ref.deref()).concat(new WeakRef(cls)),
-        remove: cls => refs = refs.filter(ref => ! [cls, undefined].includes(ref.deref())),
-        [Symbol.iterator]: () => refs.map(ref => ref.deref()).filter(cls => cls).values()
-    }
+    return []
 }
 
 function update_subclasses(kls, name, alias, value) {
@@ -1775,7 +1769,10 @@ type_funcs.__bases___set = function() {
     // Remove cls from subclasses of previous bases
     var old_bases = cls.tp_bases
     for (var base of old_bases) {
-        base.tp_subclasses.remove(cls)
+        let ix = base.tp_subclasses.indexOf(cls)
+        if (ix > -1) {
+            base.tp_subclasses.splice(ix, 1)
+        }
     }
     // Reset bases and mro
     cls.tp_bases = bases
