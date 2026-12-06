@@ -154,6 +154,9 @@ def unicode_internal_decode(*args,**kw):
 def unicode_internal_encode(*args,**kw):
     pass
 
+def unregister(*args, **kw):
+    pass
+    
 def _reader(b, nb, endian):
     pos = 0
     while pos < len(b):
