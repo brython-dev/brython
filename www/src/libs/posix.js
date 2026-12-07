@@ -91,7 +91,6 @@ stat_result.$factory = function(filename) {
             return make_stat_result({st_mode: 0o40777})
         }
         let file = get_file(filename)
-        console.log('os.stat', filename, file)
         if (file !== $B.NULL) {
             return make_stat_result({st_mode: 0o100666})
         }
