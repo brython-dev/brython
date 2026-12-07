@@ -4219,7 +4219,8 @@ $B.ast.TemplateStr.prototype.to_js = function(scopes) {
     return js + `${items.join(', ')})\n`
 }
 
-function handler_to_js(handler, scopes, try_scope, err) {
+function handler_to_js(handler, scopes, err) {
+    let try_scope = last_scope(scopes)
     if ($B.is_none(handler.name)) {
         return add_body(handler.body, scopes) + '\n'
     }
@@ -4261,9 +4262,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
         js += prefix + `var failed${id} = false\n`
     }
 
-    var try_scope = copy_scope($B.last(scopes))
-    try_scope.type = 'try'
-    scopes.push(try_scope)
+    // scopes.push(try_scope)
     js += add_body(this.body, scopes) + '\n'
     dedent()
     if (has_except_handlers) {
@@ -4298,7 +4297,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
                 js += '){\n'
             }
             indent()
-            js += handler_to_js(handler, scopes, try_scope, err)
+            js += handler_to_js(handler, scopes, err)
             if (! ($B.last(handler.body) instanceof $B.ast.Return)) {
                 // delete current exception
                 js += prefix + '$B.del_exc(frame)\n'
@@ -4363,7 +4362,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
     } else {
         js += prefix + '}\n' // close catch
     }
-    scopes.pop()
+    // scopes.pop()
     return js
 }
 
@@ -4429,7 +4428,7 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
                 indent()
                 js += prefix + 'for (var err of matching.excs) {\n'
                 indent()
-                js += handler_to_js(handler, scopes, try_scope, err)
+                js += handler_to_js(handler, scopes, err)
                 if (! ($B.last(handler.body) instanceof $B.ast.Return)) {
                     // delete current exception
                     js += prefix + '$B.del_exc(frame)\n'
