@@ -811,6 +811,28 @@ $B.resolve_in_scopes = function(name, inum) {
     return res
 }
 
+$B.RSL = function(name, inum) {
+    // version used to resolve a Name object at local level.
+    var test = false // name == 'xjq'
+    if (test) {
+        console.log('resolve', name)
+    }
+    let frame_obj = $B.frame_obj
+    if (frame_obj === null) {
+        throw Error('frame obj is null')
+    }
+    let locals = frame_obj.frame[1]
+    if (locals.hasOwnProperty(name)) {
+        return locals[name]
+    }
+    let exc = $B.EXC(_b_.UnboundLocalError,
+        `cannot access local variable '${name}' ` +
+        `where it is not associated with a value`
+    )
+    $B.set_inum(exc, inum)
+    throw exc
+}
+
 $B.RS = function(name, ns, inum) {
     // version used to resolve a Name object at module level. Search in
     // namespace and in _b_
@@ -876,6 +898,23 @@ $B.resolve_global = function(name, frame_obj, inum) {
     }
     $B.set_inum(inum)
     throw $B.name_error(name)
+}
+
+function incr_loop(scopes) {
+    // increment loop counter
+    let scope = last_scope(scopes)
+    scope.$loops = scope.$loops ?? 0
+    scope.$loops++
+}
+
+function decr_loop(scopes) {
+    // decrement loop counter
+    let scope = last_scope(scopes)
+    if (! scope.$loops) {
+        console.log(Error().stack)
+        throw Error('no loop')
+    }
+    scope.$loops--
 }
 
 $B.own_class_name = function(name, inum) {
@@ -1867,6 +1906,8 @@ $B.ast.BoolOp.prototype.to_js = function(scopes) {
 }
 
 function in_loop(scopes) {
+    return last_scope(scopes).$loops
+    /*
     for (var scope of scopes.slice().reverse()) {
         if(scope.ast instanceof $B.ast.For ||
                 scope.ast instanceof $B.ast.While){
@@ -1874,10 +1915,12 @@ function in_loop(scopes) {
         }
     }
     return false
+    */
 }
 
 $B.ast.Break.prototype.to_js = function(scopes) {
     if (! in_loop(scopes)) {
+        console.log('scopes', scopes.slice())
         compiler_error(this, "'break' outside loop")
     }
     var js = ''
@@ -2465,8 +2508,8 @@ $B.ast.For.prototype.to_js = function(scopes) {
     // scope.
     var scope = $B.last(scopes),
         new_scope = copy_scope(scope, this, id)
+    incr_loop(scopes)
     scopes.push(new_scope)
-
     var inum = add_to_positions(scopes, this.iter)
 
     if (this instanceof $B.ast.AsyncFor) {
@@ -2516,6 +2559,7 @@ $B.ast.For.prototype.to_js = function(scopes) {
     js += '\n' + prefix + '}\n' // close 'while' loop
 
     scopes.pop()
+    decr_loop(scopes)
 
     if (this.orelse.length > 0) {
         js += prefix + `if (no_break_${id}) {\n`
@@ -3396,8 +3440,6 @@ $B.ast.Global.prototype.to_js = function(scopes) {
 }
 
 $B.ast.If.prototype.to_js = function(scopes) {
-    var scope = $B.last(scopes),
-        new_scope = copy_scope(scope, this)
     // Create a new scope with the same name to avoid binding in the enclosing
     // scope.
     var js = prefix + `if($B.set_lineno(frame, ${this.lineno}) && `
@@ -3407,12 +3449,10 @@ $B.ast.If.prototype.to_js = function(scopes) {
     } else {
         js += `$B.$bool(${$B.js_from_ast(this.test, scopes)})){\n`
     }
-    scopes.push(new_scope)
     indent()
     js += add_body(this.body, scopes) + '\n'
     dedent()
     js += prefix +'}'
-    scopes.pop()
     if (this.orelse.length > 0) {
         if (this.orelse[0] instanceof $B.ast.If && this.orelse.length == 1) {
             js += 'else ' + $B.js_from_ast(this.orelse[0], scopes).trimLeft()
@@ -3421,11 +3461,9 @@ $B.ast.If.prototype.to_js = function(scopes) {
             dedent()
         } else {
             js += 'else{\n'
-            scopes.push(copy_scope(scope, this))
             indent()
             js += add_body(this.orelse, scopes)
             dedent()
-            scopes.pop()
             js += '\n' + prefix + '}'
         }
     }
@@ -4021,7 +4059,8 @@ $B.ast.Name.prototype.to_js = function(scopes) {
         }
         var scope = name_scope(this.id, scopes)
         if (scope.found === $B.last(scopes) && scope.found.type != 'module') {
-            return 'locals.' + mangle(scopes, scope.found, this.id)
+            let ref = mangle(scopes, scope.found, this.id)
+            return `locals.${ref} ?? $B.RSL('${ref}')`
         }
         var res = name_reference(this.id, scopes, this)
         if (this.id == '__debugger__' && res.startsWith('$B.resolve_in_scopes')) {
@@ -4576,6 +4615,7 @@ $B.ast.While.prototype.to_js = function(scopes) {
     var scope = $B.last(scopes),
         new_scope = copy_scope(scope, this, id)
 
+    incr_loop(scopes)
     scopes.push(new_scope)
 
     // Set a variable to detect a "break"
@@ -4594,6 +4634,7 @@ $B.ast.While.prototype.to_js = function(scopes) {
     js += '\n' + prefix + '}\n'
 
     scopes.pop()
+    decr_loop(scopes)
 
     if (this.orelse.length > 0) {
         js += prefix + `if (no_break_${id}) {\n`
