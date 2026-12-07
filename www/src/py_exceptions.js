@@ -263,10 +263,13 @@ frame_funcs.f_back_get = function(self) {
 frame_funcs.f_back_set = _b_.None
 
 frame_funcs.f_builtins_get = function(self) {
+    let res
     if (self[3].hasOwnProperty('__builtins__')) {
-        return $B.get_dict(self[3].__builtins__)
+        res = self[3].__builtins__
+    } else {
+        res = $B.obj_dict(_b_)
     }
-    return $B.obj_dict(_b_)
+    return res
 }
 
 frame_funcs.f_builtins_set = _b_.None
