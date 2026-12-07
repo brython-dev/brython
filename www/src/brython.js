@@ -136,7 +136,7 @@ $B.is_str=function(obj){return typeof obj=='string' ||
 obj?.ob_type?.tp_flags & $B.TPFLAGS.UNICODE_SUBCLASS}
 $B.is_tuple=function(obj){return obj?.ob_type?.tp_flags & $B.TPFLAGS.TUPLE_SUBCLASS}
 $B.is_builtin_type=function(cls){return !(cls.tp_flags & $B.TPFLAGS.HEAPTYPE)}
-$B.is_big_int=function(obj){return typeof $B.int_value(obj)==='bigint'}
+$B.is_big_int=function(obj){return obj !=null && typeof $B.int_value(obj)==='bigint'}
 $B.is_sequence=function(obj){var type=$B.get_class(obj)
 var flags=$B.search_slot(type,'tp_flags',$B.NULL)
 if(flags !==$B.NULL){return flags & $B.TPFLAGS.SEQUENCE}
@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-07 07:42:31.067436"
-__BRYTHON__.timestamp=1796625751054
+__BRYTHON__.compiled_date="2026-12-07 08:06:37.144894"
+__BRYTHON__.timestamp=1796627197144
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -3370,8 +3370,7 @@ $B.RAISE(_b_.TypeError,`cannot set attribute '__qualname__' of `+
 type_funcs.__sizeof__=function(self){$B.meth_noargs('type.__sizeof__',arguments)
 return _b_.NotImplemented}
 type_funcs.__subclasscheck__=function(self,subclass){
-if(! $B.$isinstance(subclass,$B.UnionType)&& ! $B.is_type(subclass)){console.log('subclass',subclass)
-$B.RAISE(_b_.TypeError,"issubclass() arg 2 must be a class,"+
+if(! $B.$isinstance(subclass,$B.UnionType)&& ! $B.is_type(subclass)){$B.RAISE(_b_.TypeError,"issubclass() arg 2 must be a class,"+
 " a tuple of classes, or a union")}
 if(self===subclass){return true}
 if(subclass.tp_bases===undefined){return self===_b_.object}
@@ -6990,9 +6989,6 @@ frame_funcs.f_back_set=_b_.None
 frame_funcs.f_builtins_get=function(self){let res
 if(self[3].hasOwnProperty('__builtins__')){res=self[3].__builtins__}else{
 res=$B.obj_dict(_b_)}
-if(res===undefined){console.log('no f_builtins',self,res)
-console.log('self[3] has own ?',self[3].hasOwnProperty('__builtins__'))
-console.log(self[3].__builtins__)}
 return res}
 frame_funcs.f_builtins_set=_b_.None
 frame_funcs.f_code_get=function(self){var res
@@ -13135,7 +13131,7 @@ $B.RAISE(_b_.TypeError,"keys must be str, int, "+
 $B.pyobj2structuredclone=function(obj,strict){
 strict=strict===undefined ? true :strict
 if(typeof obj=="boolean" ||typeof obj=="number" ||
-typeof obj=="string" ||obj instanceof String){return obj}else if($B.exact_type(obj,_b_.float)){return obj.value}else if(obj===_b_.None){return null }else if(Array.isArray(obj)||$B.exact_type(obj,_b_.list)||
+typeof obj=="string" ||obj instanceof String){return obj}else if(obj===undefined ||obj===null){return null}else if($B.exact_type(obj,_b_.float)){return obj.value}else if(obj===_b_.None){return null }else if(Array.isArray(obj)||$B.exact_type(obj,_b_.list)||
 $B.exact_type(obj,_b_.tuple)||
 $B.exact_type(obj,js_array)){let res=new Array(obj.length)
 for(var i=0,len=obj.length;i < len;++i){res[i]=$B.pyobj2structuredclone(obj[i],strict)}
@@ -15422,7 +15418,6 @@ $B.module_setattr(_bootstrap,'_bootstap_external',_bootstrap_external)
 let _frozen_importlib=$B.imported._frozen_importlib
 if(_frozen_importlib){$B.module_setattr(_frozen_importlib,'_bootstrap_external',_bootstrap_external)}
 return}
-if($B.frame_obj===null){console.log('frameobj is null')}
 var level=0,frame=$B.frame_obj.frame,current_module=frame[2],parts=current_module.split('.')
 while(mod_name.length > 0 && mod_name.startsWith('.')){level++
 mod_name=mod_name.substr(1)
