@@ -19,8 +19,8 @@ special_cases = "exit", "quit", "help"
 for func in funcs:
     if func in special_cases:
         continue
-    assert str(getattr(__builtins__, func)) == f"<built-in function {func}>"
+    assert str(__builtins__[func]) == f"<built-in function {func}>"
 
 for kl in classes:
-    obj = getattr(__builtins__, kl)
+    obj = __builtins__[kl]
     assert str(obj) == f"<class '{kl}'>", f"erreur pour {kl} : {obj}"

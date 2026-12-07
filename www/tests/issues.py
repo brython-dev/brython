@@ -664,7 +664,7 @@ eval = A()
 assert [c for c in range(10) if eval.b[c] == 0] == [3]
 
 # restore original "eval"
-eval = __builtins__.eval
+eval = __builtins__['eval']
 
 # issue 412
 assert not True and not False or True
@@ -2422,7 +2422,7 @@ for i in range(10):
 assert t == ['a', 'b', 'c']
 
 # reset range to builtins
-range = __builtins__.range
+range = __builtins__['range']
 
 assert list(range(3)) == [0, 1, 2]
 

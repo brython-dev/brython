@@ -353,7 +353,7 @@ for i in range(10):
 assert res == ['a', 'b', 'c']
 
 # restore built-in range
-range = __builtins__.range
+range = __builtins__['range']
 assert list(range(2)) == [0, 1]
 
 # __setattr__ defined in a class
