@@ -69,6 +69,7 @@ var $$eval = _b_.eval = function() {
 
     var local_name = ('locals_' + __name__).replace(/\./g, '_'),
         global_name = ('globals_' + __name__).replace(/\./g, '_'),
+        frame_name = ('frame_' + __name__).replace(/\./g, '_'),
         exec_locals = {},
         exec_globals = {}
 
@@ -110,9 +111,10 @@ var $$eval = _b_.eval = function() {
         // set module associated with __name__
         $B.imported[__name__] = $B.module.$factory(__name__)
         $B.set_dict($B.imported[__name__], exec_globals)
-        if (exec_globals.__builtins__ === undefined) {
-            exec_globals.__builtins__ = _b_.__builtins__
-        }
+
+        _b_.dict.tp_funcs.setdefault(exec_globals, '__builtins__',
+            $B.$getattr(_b_.__builtins__, '__dict__'))
+
         if (_locals === _b_.None) {
             exec_locals = exec_globals
         } else {
@@ -136,7 +138,8 @@ var $$eval = _b_.eval = function() {
                         try {
                             return $B.$call(getitem, target, prop)
                         } catch (err) {
-                            return undefined
+                            $B.RAISE_IF_NOT(err, _b_.KeyError)
+                            return $B.NULL
                         }
                     },
                     set(target, prop, value){
@@ -193,6 +196,7 @@ var $$eval = _b_.eval = function() {
                                       namespaces: {local_name,
                                                    exec_locals,
                                                    global_name,
+                                                   frame_name,
                                                    exec_globals}
                                       }),
             js = js_obj.js
@@ -217,6 +221,7 @@ var $$eval = _b_.eval = function() {
         } else {
             js = `var __file__ = '${filename}'\n` +
                  `var locals = ${local_name};\n` +
+                 `var frame = ${frame_name}\n` +
                  'return ' + js
         }
     } else if (src.single_expression) {
@@ -238,7 +243,7 @@ var $$eval = _b_.eval = function() {
     try {
         var exec_func = new Function('$B', '_b_', 'locals',
                                      local_name, global_name,
-                                     'frame', '_frame_obj', js)
+                                     frame_name, '_frame_obj', js)
     } catch (err) {
         if (true) { //$B.get_option('debug') > 1){
             console.log('eval() error\n', js)
