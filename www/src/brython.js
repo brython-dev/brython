@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-05 15:21:46.273408"
-__BRYTHON__.timestamp=1796480506273
+__BRYTHON__.compiled_date="2026-12-07 07:42:31.067436"
+__BRYTHON__.timestamp=1796625751054
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -2824,8 +2824,9 @@ $B.make_module_annotate=function(locals){Object.defineProperty(locals,'__annotat
 if(locals.__annotate__){return locals.__annotate__(1)}
 return locals.__annotate_func__(1)},set(value){locals.$set_annotations=value}}
 )
-Object.defineProperty(locals,'__annotate__',{get(){if(locals.$annotate){return locals.$annotate}
-return locals.__annotate_func__},set(value){locals.$annotate=value}}
+Object.defineProperty(locals,'__annotate__',{get(){let ann=locals.$annotate ?? locals.__annotate_func__
+$B.set_type(ann,$B.function)
+return ann},set(value){locals.$annotate=value}}
 )
 locals.__annotate_func__=function(format){switch(format){case 1:
 var ann_dict=$B.empty_dict()
@@ -3369,7 +3370,8 @@ $B.RAISE(_b_.TypeError,`cannot set attribute '__qualname__' of `+
 type_funcs.__sizeof__=function(self){$B.meth_noargs('type.__sizeof__',arguments)
 return _b_.NotImplemented}
 type_funcs.__subclasscheck__=function(self,subclass){
-if(! $B.$isinstance(subclass,$B.UnionType)&& ! $B.is_type(subclass)){$B.RAISE(_b_.TypeError,"issubclass() arg 2 must be a class,"+
+if(! $B.$isinstance(subclass,$B.UnionType)&& ! $B.is_type(subclass)){console.log('subclass',subclass)
+$B.RAISE(_b_.TypeError,"issubclass() arg 2 must be a class,"+
 " a tuple of classes, or a union")}
 if(self===subclass){return true}
 if(subclass.tp_bases===undefined){return self===_b_.object}
@@ -3620,7 +3622,6 @@ return $B.UnionType.$factory([$.self,$.other])}
 function ga_repr_item(p){
 if(p===_b_.Ellipsis){return '...'}
 if(_b_.hasattr(p,'__origin__')&& _b_.hasattr(p,'__args__')){
-console.log('p',p,'looks like GA')
 return _b_.repr(p)}
 var qualname=$B.$getattr(p,'__qualname__',$B.NULL),module=$B.$getattr(p,'__module__',$B.NULL)
 if(qualname===$B.NULL ||module===$B.NULL ||module===_b_.None){return _b_.repr(p)}
@@ -6498,7 +6499,7 @@ exc.args=['unexpected EOF while parsing',[filename,lines.length-1,1,line]]
 exc.filename=filename
 exc.text=line
 throw exc}
-var local_name=('locals_'+__name__).replace(/\./g,'_'),global_name=('globals_'+__name__).replace(/\./g,'_'),exec_locals={},exec_globals={}
+var local_name=('locals_'+__name__).replace(/\./g,'_'),global_name=('globals_'+__name__).replace(/\./g,'_'),frame_name=('frame_'+__name__).replace(/\./g,'_'),exec_locals={},exec_globals={}
 if(_globals===_b_.None){
 if(frame[1]===frame[3]){
 global_name+='_globals'
@@ -6514,7 +6515,7 @@ if($B.get_class(_globals)!==_b_.dict){$B.RAISE(_b_.TypeError,`${mode}() globals 
 exec_globals=$B.dict_as_jsobj(_globals)
 $B.imported[__name__]=$B.module.$factory(__name__)
 $B.set_dict($B.imported[__name__],exec_globals)
-if(exec_globals.__builtins__===undefined){exec_globals.__builtins__=_b_.__builtins__}
+_b_.dict.tp_funcs.setdefault(exec_globals,'__builtins__',$B.$getattr(_b_.__builtins__,'__dict__'))
 if(_locals===_b_.None){exec_locals=exec_globals}else{
 if(_locals===_globals){
 global_name+='_globals'
@@ -6522,7 +6523,8 @@ exec_locals=exec_globals}else if($B.exact_type(_locals,_b_.dict)){exec_locals=$B
 var klass=$B.get_class(_locals),getitem=$B.$getattr(klass,'__getitem__'),setitem=$B.$getattr(klass,'__setitem__')
 exec_locals=new Proxy(_locals,{get(target,prop){if(prop=='$target'){return target}else if(prop==$B.LOCALS_PROXY){return true}
 try{
-return $B.$call(getitem,target,prop)}catch(err){return undefined}},set(target,prop,value){return $B.$call(setitem,target,prop,value)}})}}}
+return $B.$call(getitem,target,prop)}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
+return $B.NULL}},set(target,prop,value){return $B.$call(setitem,target,prop,value)}})}}}
 var save_frame_obj=$B.frame_obj
 var _ast
 frame=[__name__,exec_locals,__name__,exec_globals]
@@ -6544,7 +6546,7 @@ try{
 if(! _ast){var _mode=mode=='eval' ? 'eval' :'file'
 var parser=new $B.Parser(src,filename,_mode)
 _ast=$B._PyPegen.run_parser(parser)}
-var future=$B.future_features(_ast,filename),symtable=$B._PySymtable_Build(_ast,filename,future),js_obj=$B.js_from_root({ast:_ast,symtable,filename,src,namespaces:{local_name,exec_locals,global_name,exec_globals}}),js=js_obj.js}catch(err){if(err.args){if(err.args[1]){exec_locals.$lineno=err.args[1][1]}}else{
+var future=$B.future_features(_ast,filename),symtable=$B._PySymtable_Build(_ast,filename,future),js_obj=$B.js_from_root({ast:_ast,symtable,filename,src,namespaces:{local_name,exec_locals,global_name,frame_name,exec_globals}}),js=js_obj.js}catch(err){if(err.args){if(err.args[1]){exec_locals.$lineno=err.args[1][1]}}else{
 console.log('JS Error',err.message)
 console.log(err)}
 $B.frame_obj=save_frame_obj
@@ -6553,6 +6555,7 @@ if(mode=='eval'){
 if($B.get_class(src)===$B.code){js+=`\nreturn locals.${expr_name}`}else{
 js=`var __file__ = '${filename}'\n`+
 `var locals = ${local_name};\n`+
+`var frame = ${frame_name}\n`+
 'return '+js}}else if(src.single_expression){if($B.get_class(src)===$B.code){js+=`var result = locals.${expr_name}\n`+
 `if (result !== _b_.None) {\n`+
 `_b_.print(result)\n`+
@@ -6563,7 +6566,7 @@ js=`var __file__ = '${filename}'\n`+
 `_b_.print(result)\n`+
 `}`}}
 try{
-var exec_func=new Function('$B','_b_','locals',local_name,global_name,'frame','_frame_obj',js)}catch(err){if(true){
+var exec_func=new Function('$B','_b_','locals',local_name,global_name,frame_name,'_frame_obj',js)}catch(err){if(true){
 console.log('eval() error\n',js)}
 $B.frame_obj=save_frame_obj
 throw err}
@@ -6984,8 +6987,13 @@ frame_obj=frame_obj.prev}
 if(frame_obj.prev !==null){return frame_obj.prev.frame}
 return _b_.None}
 frame_funcs.f_back_set=_b_.None
-frame_funcs.f_builtins_get=function(self){if(self[3].hasOwnProperty('__builtins__')){return $B.get_dict(self[3].__builtins__)}
-return $B.obj_dict(_b_)}
+frame_funcs.f_builtins_get=function(self){let res
+if(self[3].hasOwnProperty('__builtins__')){res=self[3].__builtins__}else{
+res=$B.obj_dict(_b_)}
+if(res===undefined){console.log('no f_builtins',self,res)
+console.log('self[3] has own ?',self[3].hasOwnProperty('__builtins__'))
+console.log(self[3].__builtins__)}
+return res}
 frame_funcs.f_builtins_set=_b_.None
 frame_funcs.f_code_get=function(self){var res
 var positions=[[0,0,0,0]]
@@ -15414,6 +15422,7 @@ $B.module_setattr(_bootstrap,'_bootstap_external',_bootstrap_external)
 let _frozen_importlib=$B.imported._frozen_importlib
 if(_frozen_importlib){$B.module_setattr(_frozen_importlib,'_bootstrap_external',_bootstrap_external)}
 return}
+if($B.frame_obj===null){console.log('frameobj is null')}
 var level=0,frame=$B.frame_obj.frame,current_module=frame[2],parts=current_module.split('.')
 while(mod_name.length > 0 && mod_name.startsWith('.')){level++
 mod_name=mod_name.substr(1)
@@ -16989,10 +16998,8 @@ for(var _scope of _scopes){if(! _scope.parent){names.push(_scope.name)}}
 return names.join('.')}
 function make_scope_name(scopes,scope){
 if(scope===builtins_scope){return `_b_`}
-var scope_name='locals_'+qualified_scope_name(scopes,scope)
-scope=scope ?? last_scope(scopes)
-while(scope.parent){scope=scope.parent}
-return scope_name}
+return 'locals_'+qualified_scope_name(scopes,scope)}
+function make_frame_name(scopes,scope){return 'frame_'+qualified_scope_name(scopes,scope)}
 function make_globals_name(scopes){
 var ns=scopes.namespaces
 if(ns && ns.exec_locals !==ns.exec_globals){return ns.global_name}
@@ -17026,6 +17033,11 @@ continue}
 let block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
 if(block && Object.hasOwn(block.symbols,name)){return[name,scopes[i],up_scope]}}}
 return[name,scope,up_scope]}
+function get_enclosing_scope(scopes,start){
+let enclosing_scope=start ?? last_scope(scopes)
+let ix=scopes.indexOf(enclosing_scope)
+while(enclosing_scope.type=='class'){enclosing_scope=scopes[--ix]}
+return enclosing_scope}
 function bind(name,scopes){var[name,scope,up_scope]=get_binding_scope(name,scopes)
 if(up_scope.globals && up_scope.globals.has(name)){scope=scopes[0]}else if(up_scope.nonlocals.has(name)){for(var i=scopes.indexOf(up_scope)-1;i >=0;i--){if(scopes[i].locals.has(name)||
 (scopes[i].maybe_locals && scopes[i].maybe_locals.has(name))){return scopes[i]}}}
@@ -17044,7 +17056,7 @@ if(test){console.log('res',res)}
 return res}else{
 var inum=add_to_positions(scopes,ast_obj)
 if(scope.resolve=='all'){var scope_names=make_search_namespaces(scopes)
-return `$B.resolve_in_scopes('${name}', [${scope_names}], ${inum})`}else if(scope.resolve=='local'){return `$B.resolve_local('${name}', ${inum})`}else if(scope.resolve=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope.resolve)){return `$B.resolve_in_scopes('${name}', [${scope.resolve}], ${inum})`}else if(scope.resolve=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
+return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='local'){return `$B.resolve_local('${name}', ${inum})`}else if(scope.resolve=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope.resolve)){return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
 return `$B.own_class_name('${name}', ${inum})`}}}
 function local_scope(name,scope){
 var s=scope
@@ -17141,22 +17153,42 @@ var exc=$B.EXC(_b_.UnboundLocalError,`cannot access local variable `+
 exc.name=name
 $B.set_inum(inum)
 throw exc}
-$B.resolve_in_scopes=$B.RS=function(name,namespaces,inum){var test=false 
-if(test){console.log('resolve in scopes',name,'namespaces',namespaces)}
-for(var ns of namespaces){if(ns===$B.exec_scope){var exec_top,frame_obj=$B.frame_obj,frame
-while(frame_obj !==null){frame=frame_obj.frame
-if(frame.is_exec_top){exec_top=frame
-break}
-frame_obj=frame_obj.prev}
-if(exec_top){for(var ns1 of[exec_top[1],exec_top[3]]){let v=resolve_in_namespace(name,ns1)
-if(v.found){if(test){console.log(v.value)}
-return v.value}}}}else{
-let v=resolve_in_namespace(name,ns)
-if(v.found){if(test){console.log('in namespace',ns,v.value)}
-return v.value}}}
-var exc=$B.name_error(name)
+function search_in_exec_frame(name,frame){let test=false 
+if(test){console.log('search in exec frame',frame)}
+let res
+let locals=frame[1],globals=frame[3]
+if(locals[$B.LOCALS_PROXY]){res=locals[name]}else{
+res=_b_.dict.tp_funcs.get(locals,name,$B.NULL)}
+if(res !==$B.NULL){return res}else{
+try{
+res=$B.$getitem(globals,name)}catch(err){let builtins
+try{
+builtins=_b_.dict.$getitem(globals,'__builtins__')}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
+builtins=_b_.__builtins__}
+if(builtins===_b_.__builtins__){res=_b_[name]
+if(res !==undefined){return res}
+throw $B.name_error(name)}else{
+try{
+res=_b_.dict.$getitem(builtins,name)}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
+throw $B.name_error(name)}}}}
+return res}
+$B.resolve_enclosing=function(name){let test=false 
+let frame_obj=$B.frame_obj
+if(frame_obj !==null){let frame=frame_obj.frame
+if(frame.is_exec_top){let res=search_in_exec_frame(name,frame)
+if(test){console.log('res in exec frame',res)}
+return res}
+while(true){if(test){console.log('search',name,'in frame',frame)}
+if(frame===_b_){return Object.hasOwn(frame,name)? frame[name]:$B.NULL}else if(Object.hasOwn(frame[1],name)){return frame[1][name]}else if(frame.is_exec_top){return search_in_exec_frame(name,frame)}else if(frame.enclosing){frame=frame.enclosing}else{
+break}}}
+if(test){console.log(name,'not found',frame_obj)}
+return $B.NULL}
+$B.resolve_in_scopes=function(name,inum){var test=false 
+let res=$B.resolve_enclosing(name)
+if(res===$B.NULL){let exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
+return res}
 $B.RS=function(name,ns,inum){
 var test=false 
 if(test){console.log('resolve',name,'in namespace',ns,'or _b_')}
@@ -17229,19 +17261,21 @@ ast_obj.body.shift()}}
 return js}
 function init_comprehension(comp,scopes){if(comp.type=='genexpr'){return init_genexpr(comp,scopes)}
 return prefix+`var next_func_${comp.id} = $B.make_js_iterator(expr, frame, ${comp.ast.lineno})\n`}
-function init_genexpr(comp,scopes){var varnames=Object.keys(comp.varnames ||{}).map(x=> `'${x}'`).join(', ')
-return prefix+`var ${comp.locals_name} = {},\n`+
+function init_genexpr(comp,scopes){let varnames=Object.keys(comp.varnames ||{}).map(x=> `'${x}'`).join(', ')
+let js=prefix+`let ${comp.locals_name} = {},\n`+
 prefix+tab+tab+`locals = ${comp.locals_name}\n`+
 prefix+`locals['.0'] = _b_.iter(expr)\n`+
-prefix+`var frame = ["<${comp.type.toLowerCase()}>", ${comp.locals_name}, `+
+prefix+`let frame = ["<${comp.type.toLowerCase()}>", ${comp.locals_name}, `+
 `${JSON.stringify(comp.module_name)}, ${comp.globals_name}]\n`+
 (comp.as_iterator ? prefix+`frame.ob_type = $B.frame\n` :
 prefix+`frame.$has_generators = true\n`)+
+prefix+`let ${comp.frame_name} = frame\n`+
 prefix+`frame.__file__ = ${JSON.stringify(scopes.filename)}\n`+
 prefix+`frame.$lineno = ${comp.ast.lineno}\n`+
 prefix+`$B.make_f_code(frame, [${varnames}])\n`+
 prefix+`frame.$f_trace = _b_.None\n`+
-prefix+`var _frame_obj = $B.frame_obj\n`}
+prefix+`var _frame_obj = $B.frame_obj\n`
+return js}
 function make_comp(scopes,consumed){
 var plen=prefix.length
 var kind=consumed ??(this instanceof $B.ast.ListComp ? 'list' :
@@ -17258,7 +17292,8 @@ js+=prefix+`var result_${id} = $B.empty_dict()\n`}
 var own_scope=new Scope(`${type.toLowerCase()}_${id}`,'comprehension',this)
 scopes.push(own_scope)
 js+=prefix+`var ${make_scope_name(scopes)} = {},\n`+
-prefix+tab+tab+`locals = ${make_scope_name(scopes)}\n`
+prefix+tab+tab+`locals = ${make_scope_name(scopes)},\n`+
+prefix+tab+tab+`${make_frame_name(scopes)} = frame\n`
 var first=this.generators[0]
 js+=prefix+`try {\n`
 indent()
@@ -17696,7 +17731,9 @@ for(var starred_kwarg of starred_kwargs){kw+=`, ${starred_kwarg}`}
 kw=`{[$B.KW]: [${kw}]}`
 args_list.push(kw)}
 return js+`${args_list.join(', ')}`}
-$B.ast.ClassDef.prototype.to_js=function(scopes){var enclosing_scope=bind(this.name,scopes)
+$B.ast.ClassDef.prototype.to_js=function(scopes){
+var binding_scope=bind(this.name,scopes)
+let enclosing_scope=get_enclosing_scope(scopes,binding_scope)
 var class_scope=new Scope(this.name,'class',this)
 var js='',locals_name='locals_'+qualified_scope_name(scopes,class_scope),ref=this.name+make_id(),glob=scopes[0].name,globals_name=make_globals_name(scopes),decorators=[],decorated=false
 for(let dec of this.decorator_list){decorated=true
@@ -17758,6 +17795,8 @@ prefix+`locals.__module__ = $B.frame_obj.frame[3].__name__\n`+
 prefix+`locals.__qualname__ = "${qualname}"\n`+
 prefix+`locals.__firstlineno__ = ${this.lineno}\n`
 js+=prefix+`var frame = [name, locals, ${JSON.stringify(glob)}, ${globals_name}]\n`+
+prefix+`let ${make_frame_name(scopes, class_scope)} = frame\n`+
+prefix+`frame.enclosing = ${make_frame_name(scopes, enclosing_scope)}\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
 prefix+`var _frame_obj = $B.frame_obj\n`+
 prefix+'try {\n'
@@ -17797,15 +17836,15 @@ js+=prefix+`})('${this.name}', `+
 if(has_type_params){js+=prefix+`return ${ref}\n`
 dedent()
 js+=prefix+'}\n'}
-var scope_name=make_scope_name(scopes,enclosing_scope)
-var class_ref=scope_name+'.'+mangle(scopes,enclosing_scope,this.name)
+var scope_name=make_scope_name(scopes,binding_scope)
+var class_ref=scope_name+'.'+mangle(scopes,binding_scope,this.name)
 js+=prefix
 if(decorated){class_ref=`decorated${make_id()}`
 js+='var '}
 js+=`${class_ref} = `
 if(has_type_params){js+=`TYPE_PARAMS_OF_${this.name}()\n`}else{
 js+=`${ref}\n`}
-if(decorated){js+=prefix+reference(scopes,enclosing_scope,this.name)+' = '
+if(decorated){js+=prefix+reference(scopes,binding_scope,this.name)+' = '
 var decorate=class_ref
 for(let dec of decorators.reverse()){decorate=`$B.$call(${dec}, ${decorate})`}
 js+=decorate+'\n'}
@@ -18022,6 +18061,7 @@ return qualname}
 $B.ast.FunctionDef.prototype.to_js=function(scopes){var symtable_block=scopes.symtable.table.blocks.get(fast_id(this))
 var in_class=last_scope(scopes).ast instanceof $B.ast.ClassDef,is_async=this instanceof $B.ast.AsyncFunctionDef,arg_mangle_scope=last_scope(scopes),mangle_arg=x=> mangle(scopes,arg_mangle_scope,x)
 if(in_class){var class_scope=last_scope(scopes)}
+let enclosing_scope=get_enclosing_scope(scopes)
 var func_name_scope=bind(this.name,scopes)
 var gname=scopes[0].name,globals_name=make_globals_name(scopes)
 var decorators=[],decorated=false,decs_declare=this.decorator_list.length > 0 ?
@@ -18122,8 +18162,11 @@ js+=prefix+`Object.defineProperty(locals, '${free_ident}', `+
 `{get: function(){return ${free_ns}.${free_ident}}, `+
 `set: function(){}, `+
 `enumerable: true, configurable: true})\n`}}
+let enclosing_frame_name=make_frame_name(scopes,enclosing_scope)
 js+=prefix+`var frame = ["${this.$is_lambda ? '<lambda>': this.name}", `+
 `locals, ${JSON.stringify(gname)}, ${globals_name}, ${name2}]\n`+
+prefix+`let ${make_frame_name(scopes, func_scope)} = frame\n`+
+prefix+`frame.enclosing = ${enclosing_frame_name}\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`
 if(func_scope.positions){js+=prefix+`frame.positions = [${func_scope.positions}]\n`}
 if(func_scope.needs_stack_length){js+=prefix+`var stack_length = $B.count_frames()\n`}
@@ -18340,7 +18383,7 @@ var first_for=this.generators[0],
 outmost_expr=$B.js_from_ast(first_for.iter,scopes),nb_paren=1
 var comp_scope=new Scope(`genexpr_${id}`,'comprehension',this)
 scopes.push(comp_scope)
-var comp={ast:this,id,type:'genexpr',varnames,module_name:scopes[0].name,locals_name:make_scope_name(scopes),globals_name:make_globals_name(scopes),as_iterator:! symtable_block.coroutine &&
+var comp={ast:this,id,type:'genexpr',varnames,module_name:scopes[0].name,locals_name:make_scope_name(scopes),frame_name:make_frame_name(scopes),globals_name:make_globals_name(scopes),as_iterator:! symtable_block.coroutine &&
 !(this.elt instanceof $B.ast.Starred)}
 indent()
 var head=init_comprehension(comp,scopes)
@@ -18654,11 +18697,14 @@ var js=`var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
 if(! namespaces){js+=`    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n`+
 `    locals = ${global_name},\n`+
 `    frame = [${JSON.stringify(module_id)}, locals, `+
-`${JSON.stringify(module_id)}, locals]`}else{
+`${JSON.stringify(module_id)}, locals]\n`+
+`    ${make_frame_name(scopes)} = frame,\n`+
+`    frame.enclosing = _b_\n`}else{
 js+=`    locals = ${namespaces.local_name},\n`+
-`    globals = ${namespaces.global_name}`
+`    globals = ${namespaces.global_name}, \n`+
+`    frame = ${namespaces.frame_name}`
 if(name){let local_name='locals_'+$B.scope_name(name)
-js+=`,\n    ${local_name} = locals`}}
+if(local_name !==namespaces.local_name){js+=`,\n    ${local_name} = locals`}}}
 js+=`\nvar __file__ = locals.__file__ = `+
 `${JSON.stringify(scopes.filename ?? "<string>")}\n`+
 (namespaces ? '' :`locals.__name__ = ${JSON.stringify(name)}\n`)+
@@ -18949,17 +18995,28 @@ scopes.pop()
 scopes.pop()
 var js=prefix+`$B.import('_typing')\n`
 js+=prefix+`var locals_${qualified_scope_name(scopes, type_param_scope)} = {}\n`
+let tp_func=`TYPE_PARAMS_OF_${this.name.id}`
+let globals_name=qualified_scope_name(scopes,scopes[0])
 js+=prefix+`$B.set_lineno(frame, ${this.lineno})\n`
-js+=prefix+`function TYPE_PARAMS_OF_${this.name.id}() {\n`
+js+=prefix+`function ${tp_func}() {\n`
 indent()
 js+=prefix+`var locals_${qualified_name} = {},\n`+
 prefix+tab+tab+`locals = locals_${qualified_name}, \n`+
 prefix+tab+tab+`type_params = $B.fast_tuple([])\n`
 for(var i=0,len=this.type_params.length;i < len;i++){js+=prefix+`type_params.push(locals.${type_params_names[i]} = `+
 `${this.type_params[i].to_js()})\n`}
-js+=prefix+`function get_value() {\n`+
-prefix+tab+`return ${value}\n`+
-prefix+`}\n`
+let get_value=prefix+`function get_value() {\n`
+indent()
+get_value+=prefix+`let frame_${qualified_name} = ['${tp_func}', locals, '${globals_name}', locals]\n`+
+prefix+`let frame = frame_${qualified_name}\n`+
+prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
+prefix+`let res = ${value}\n`+
+prefix+`$B.leave_frame()\n`+
+prefix+`return res\n`
+dedent()
+get_value+=prefix+`}\n`+
+prefix+`$B.set_type(get_value, $B.function)\n`
+js+=get_value
 js+=prefix+`var TA = $B.module_getattr($B.imported._typing, 'TypeAliasType')\n`+
 prefix+`var res = $B.$call(TA, '${this.name.id}', get_value)\n`+
 prefix+`$B.$setattr(res, '__module__', $B.frame_obj.frame[2])\n`+

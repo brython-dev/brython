@@ -1653,7 +1653,7 @@ $B.leave_frame = function(arg) {
     if ($B.frame_obj === null) {
         return
     }
-
+    
     // When leaving a module, arg is set as an object of the form
     // {$locals, value: _b_.None}
     if (arg && arg.value !== undefined && $B.tracefunc !== _b_.None) {

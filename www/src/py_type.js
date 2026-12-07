@@ -487,10 +487,9 @@ $B.make_module_annotate = function(locals) {
     Object.defineProperty(locals, '__annotate__',
         {
             get() {
-                if (locals.$annotate) {
-                    return locals.$annotate
-                }
-                return locals.__annotate_func__
+                let ann = locals.$annotate ?? locals.__annotate_func__
+                $B.set_type(ann, $B.function)
+                return ann
             },
             set(value){
                 locals.$annotate = value
@@ -2553,7 +2552,6 @@ function ga_repr_item(p) {
     */
     if (_b_.hasattr(p, '__origin__') && _b_.hasattr(p, '__args__')) {
         // looks like a GenericAlias
-        console.log('p', p, 'looks like GA')
         return _b_.repr(p)
     }
     var qualname = $B.$getattr(p, '__qualname__', $B.NULL),
