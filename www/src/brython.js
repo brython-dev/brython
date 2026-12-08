@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-08 08:28:19.792925"
-__BRYTHON__.timestamp=1796714899792
+__BRYTHON__.compiled_date="2026-12-08 16:40:55.545228"
+__BRYTHON__.timestamp=1796744455544
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -7340,7 +7340,6 @@ if(frame[2]!=frame[0]){var globals=Object.keys(frame[3]).filter(x=> !(x.startsWi
 suggestion=calculate_suggestions(globals,name)
 if(suggestion){return suggestion}}
 if(frame[4]&& frame[4].$is_method){
-console.log('frame',frame)
 $B.check_infos(frame[4])
 var instance_name=frame[4].$infos.__code__.co_varnames[0],instance=frame[1][instance_name]
 if(_b_.hasattr(instance,name)){return `self.${name}`}}
@@ -16874,13 +16873,13 @@ console.log('missing builtin function',builtin_func)}}})(__BRYTHON__)
 ;
 "use strict";
 (function($B){var _b_=$B.builtins
-function ast_dump(tree,indent){var attr,value
+function ast_dump(tree,indent){let attr,value
 indent=indent ||0
 if(tree===_b_.None){
 return 'None'}else if(typeof tree=='string'){return `'${tree}'`}else if(typeof tree=='number'){return tree+''}else if(tree.imaginary){return tree.value+'j'}else if(Array.isArray(tree)){if(tree.length==0){return '[]'}
 res='[\n'
-var items=[]
-for(var x of tree){try{
+let items=[]
+for(let x of tree){try{
 items.push(ast_dump(x,indent+1))}catch(err){console.log('error',tree)
 console.log('for item',x)
 throw err}}
@@ -16888,10 +16887,10 @@ res+=items.join(',\n')
 return res+']'}else if(tree.$name){return tree.$name+'()'}else if(tree instanceof $B.ast.MatchSingleton){return `MatchSingleton(value=${$B.AST.$convert(tree.value)})`}else if(tree instanceof $B.ast.Constant){value=tree.value
 if(value.imaginary){return `Constant(value=${_b_.repr(value.value)}j)`}
 return `Constant(value=${$B.AST.$convert(value)})`}
-var proto=Object.getPrototypeOf(tree).constructor
-var res='  '.repeat(indent)+proto.$name+'('
+let proto=Object.getPrototypeOf(tree).constructor
+let res='  '.repeat(indent)+proto.$name+'('
 if($B.ast_classes[proto.$name]===undefined){console.log('no ast class',proto)}
-var attr_names=$B.ast_classes[proto.$name].split(','),attrs=[]
+let attr_names=$B.ast_classes[proto.$name].split(','),attrs=[]
 attr_names=attr_names.map(x=>(x.endsWith('*')||x.endsWith('?'))?
 x.substr(0,x.length-1):x)
 if([$B.ast.Name].indexOf(proto)>-1){for(attr of attr_names){if(tree[attr]!==undefined){attrs.push(`${attr}=${ast_dump(tree[attr])}`)}}
@@ -16906,11 +16905,11 @@ return res}
 function string_from_ast_value(value){
 return value.replace(new RegExp("\\\\'",'g'),"'")}
 function compiler_error(ast_obj,message,end){prefix=''
-var exc=$B.EXC(_b_.SyntaxError,message)
+let exc=$B.EXC(_b_.SyntaxError,message)
 exc.filename=state.filename
-var src=exc.filename=='<string>' ?
+let src=exc.filename=='<string>' ?
 undefined :$B.file_cache[exc.filename]
-if(src !==undefined){var lines=src.split('\n'),line=lines[ast_obj.lineno-1]
+if(src !==undefined){let lines=src.split('\n'),line=lines[ast_obj.lineno-1]
 exc.text=line}else{
 exc.text=_b_.None}
 exc.lineno=ast_obj.lineno
@@ -16924,9 +16923,6 @@ throw exc}
 var uuid=Math.floor(Math.random()*1000000)
 function make_id(){uuid+=1
 return uuid}
-$B.id_counter=function(n){var was=uuid
-if(n !==undefined){uuid=n}
-return was}
 function fast_id(obj){
 if(obj[$B.ID]!==undefined){return obj[$B.ID]}
 return obj[$B.ID]=make_id()}
@@ -16935,7 +16931,7 @@ target.col_offset=origin.col_offset
 target.end_lineno=origin.end_lineno
 target.end_col_offset=origin.end_col_offset}
 $B.copy_position=copy_position
-function encode_position(lineno,end_lineno,col_offset,end_col_offset){var res
+function encode_position(lineno,end_lineno,col_offset,end_col_offset){let res
 if(end_lineno==lineno){res=`[${lineno},${col_offset},${end_col_offset - col_offset}]`}else{
 res=`[${lineno},${end_lineno},${col_offset},${end_col_offset}]`}
 return res}
@@ -16943,19 +16939,16 @@ $B.decode_position=function(pos){if(pos===undefined){return pos}
 if(pos.length==3){return[pos[0],pos[0],pos[1],pos[1]+pos[2]]}else{
 return pos}}
 function get_source_from_position(scopes,ast_obj){scopes.lines=scopes.lines ?? scopes.src.split('\n')
-var lines=scopes.lines,start_line=lines[ast_obj.lineno-1],res
+let lines=scopes.lines,start_line=lines[ast_obj.lineno-1],res
 if(start_line===undefined){console.log('lines',lines)
 console.log('ast_obj',ast_obj)}
 if(ast_obj.end_lineno==ast_obj.lineno){res=start_line.substring(ast_obj.col_offset,ast_obj.end_col_offset)}else{
-var res=start_line.substr(ast_obj.col_offset),line_num=ast_obj.lineno+1
+res=start_line.substr(ast_obj.col_offset)
+let line_num=ast_obj.lineno+1
 while(line_num < ast_obj.end_lineno){res+=lines[line_num-1].trimLeft()
 line_num++}
 res+=lines[ast_obj.end_lineno-1].substr(0,ast_obj.end_col_offset).trimLeft()}
 return res.replace(new RegExp("'",'g'),"\\'")}
-function get_names(ast_obj){
-var res=new Set()
-if(ast_obj instanceof $B.ast.Name){res.add(ast_obj)}else if(ast_obj instanceof $B.ast.Subscript){for(var item of get_names(ast_obj.value)){res.add(item)}}
-return res}
 function last_scope(scopes){return $B.last(scopes)}
 function Scope(name,type,ast){this.name=name
 this.locals=new Set()
@@ -16965,8 +16958,6 @@ this.freevars=new Set()
 this.type=type
 this.ast=ast}
 function qualified_scope_name(scopes,scope){
-if(scope !==undefined && !(scope instanceof Scope)){console.log('bizarre',scope)
-throw Error('scope étrange')}
 var _scopes
 if(! scope){_scopes=scopes.slice()}else{
 var ix=scopes.indexOf(scope)
@@ -17003,8 +16994,7 @@ ns.exec_locals !==ns.exec_globals){
 namespaces.push(ns.global_name)}}
 namespaces.push('_b_')
 return namespaces}
-function mangle(scopes,scope,name){if(name.startsWith===undefined){console.log('name',name)}
-if(name.startsWith('__')&& ! name.endsWith('__')){var ix=scopes.indexOf(scope)
+function mangle(scopes,scope,name){if(name.startsWith('__')&& ! name.endsWith('__')){var ix=scopes.indexOf(scope)
 while(ix >=0){if(scopes[ix].ast instanceof $B.ast.ClassDef){var scope_name=scopes[ix].name
 while(scope_name.length > 0 && scope_name.startsWith('_')){scope_name=scope_name.substr(1)}
 if(scope_name.length==0){
@@ -17013,77 +17003,71 @@ return '_'+scope_name+name}
 ix--}}
 return name}
 function reference(scopes,scope,name){return make_scope_name(scopes,scope)+'.'+mangle(scopes,scope,name)}
-function get_binding_scope(name,scopes){var scope=$B.last(scopes),up_scope=last_scope(scopes)
-name=mangle(scopes,up_scope,name)
-if(up_scope.globals && up_scope.globals.has(name)){scope=scopes[0]}else if(up_scope.nonlocals.has(name)){for(var i=scopes.indexOf(up_scope)-1;i >=0;i--){let block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
-if(block && Object.hasOwn(block.symbols,name)){return[name,scopes[i],up_scope]}}}
-return[name,scope,up_scope]}
+function get_binding_scope(name,scopes){var scope=$B.last(scopes)
+name=mangle(scopes,scope,name)
+if(scope.globals && scope.globals.has(name)){scope=scopes[0]}else if(scope.nonlocals.has(name)){for(let i=scopes.indexOf(scope)-1;i >=0;i--){let block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
+if(block && Object.hasOwn(block.symbols,name)){return[name,scopes[i],scope]}}}
+return[name,scope]}
 function get_enclosing_scope(scopes,start){
 let enclosing_scope=start ?? last_scope(scopes)
 let ix=scopes.indexOf(enclosing_scope)
 while(enclosing_scope.type=='class'){enclosing_scope=scopes[--ix]}
 return enclosing_scope}
-function bind(name,scopes){var[name,scope,up_scope]=get_binding_scope(name,scopes)
-if(up_scope.globals && up_scope.globals.has(name)){scope=scopes[0]}else if(up_scope.nonlocals.has(name)){for(var i=scopes.indexOf(up_scope)-1;i >=0;i--){if(scopes[i].locals.has(name)||
+function bind(name,scopes){var[name,scope]=get_binding_scope(name,scopes)
+if(scope.globals && scope.globals.has(name)){scope=scopes[0]}else if(scope.nonlocals.has(name)){for(var i=scopes.indexOf(scope)-1;i >=0;i--){if(scopes[i].locals.has(name)||
 (scopes[i].maybe_locals && scopes[i].maybe_locals.has(name))){return scopes[i]}}}
 scope.locals.add(name)
-var up_scope=last_scope(scopes)
-if(up_scope.type=='class' ||up_scope !==scope){up_scope.maybe_locals=up_scope.maybe_locals ?? new Set()
-up_scope.maybe_locals.add(name)}
+if(scope.type=='class' ||scope !==scope){scope.maybe_locals=scope.maybe_locals ?? new Set()
+scope.maybe_locals.add(name)}
 return scope}
 var SF=$B.SYMBOL_FLAGS 
-function name_reference(name,scopes,ast_obj){var scope=name_scope(name,scopes)
+function name_reference(name,scopes,ast_obj){let scope=name_scope(name,scopes)
 return make_ref(name,scopes,scope,ast_obj)}
-function make_ref(name,scopes,scope,ast_obj){var test=false 
+function make_ref(name,scopes,scope,ast_obj){let test=false 
 if(test){console.log('make ref',name,scopes.slice(),scope)}
-if(scope.found){var res=reference(scopes,scope.found,name)
+if(scope.found){let res=reference(scopes,scope.found,name)
 if(test){console.log('res',res)}
 return res}else{
-var inum=add_to_positions(scopes,ast_obj)
-if(scope.resolve=='all'){var scope_names=make_search_namespaces(scopes)
-return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='local'){return `$B.resolve_local('${name}', ${inum})`}else if(scope.resolve=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope.resolve)){return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
+let inum=add_to_positions(scopes,ast_obj)
+if(scope.resolve=='all'){let scope_names=make_search_namespaces(scopes)
+return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope.resolve=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope.resolve)){return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
 return `$B.own_class_name('${name}', ${inum})`}}}
-function local_scope(name,scope){
-var s=scope
-while(true){if(s.locals.has(name)){return{found:true,scope:s}}
-return{found:false}}}
+function in_local_scope(name,scope){
+return scope.locals.has(name)}
 function name_scope(name,scopes){
 var test=false 
 if(test){console.log('name scope',name,scopes.slice())}
 var flags,block
 if(scopes.length==0){
 return{found:false,resolve:'all'}}
-var scope=$B.last(scopes),up_scope=last_scope(scopes)
+var scope=$B.last(scopes)
 name=mangle(scopes,scope,name)
-if(up_scope.ast===undefined){console.log('no ast',scope)}
-block=scopes.symtable.table.blocks.get(fast_id(up_scope.ast))
-if(block===undefined){console.log('no block',scope,scope.ast,'id',fast_id(up_scope.ast))
+block=scopes.symtable.table.blocks.get(fast_id(scope.ast))
+if(block===undefined){console.log('no block',scope,scope.ast,'id',fast_id(scope.ast))
 console.log('scopes',scopes.slice())
 console.log('symtable',scopes.symtable)}
 if(test){console.log('block symbols',block.symbols)}
 var flags=$B.str_dict_get(block.symbols,name)
-if(flags===$B.NULL){console.log('name',name,'not in symbols of block',block)
+if(flags===$B.NULL){if(test){console.log('name',name,'not in symbols of block',block)
 console.log('symtables',scopes.symtable)
-console.log('scopes',scopes.slice())
+console.log('scopes',scopes.slice())}
 return{found:false,resolve:'all'}}
 let __scope=(flags >> SF.SCOPE_OFF)& SF.SCOPE_MASK,is_local=[SF.LOCAL,SF.CELL].indexOf(__scope)>-1
 if(test){console.log('block',block,'is local',is_local,'__scope',__scope)
 console.log('flags',flags,'scopeoff',SF.SCOPE_OFF,'scope mask',SF.SCOPE_MASK)}
-if(up_scope.ast instanceof $B.ast.ClassDef && name==up_scope.name){return{found:false,resolve:'own_class_name'}}
+if(scope.ast instanceof $B.ast.ClassDef && name==scope.name){return{found:false,resolve:'own_class_name'}}
 if(test){console.log('is local ???',is_local,'scope',scope)}
 if(is_local){
-var l_scope=local_scope(name,scope)
-if(test){console.log('l_scope',l_scope)}
-if(! l_scope.found){if(block.type==SF.TYPE_CLASS){
+if(! scope.locals.has(name)){if(block.type==SF.TYPE_CLASS){
 scope.needs_frames=true
 if(scope.maybe_locals && scope.maybe_locals.has(name)){return{found:false,resolve:'local'}}
 return{found:false,resolve:'global'}}else if(block.type==SF.TYPE_MODULE){scope.needs_frames=true
 return{found:false,resolve:'global'}}
 return{found:false,resolve:'local'}}else{
-return{found:l_scope.scope}}}else if(up_scope.globals.has(name)){var global_scope=scopes[0]
+return{found:scope}}}else if(scope.globals.has(name)){var global_scope=scopes[0]
 if(global_scope.locals.has(name)){return{found:global_scope}}
 scope.needs_frames=true
-return{found:false,resolve:'global'}}else if(up_scope.nonlocals.has(name)){
+return{found:false,resolve:'global'}}else if(scope.nonlocals.has(name)){
 if(test){console.log(name,'is nonlocal !!!')}
 for(let i=scopes.length-2;i >=0;i--){block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
 if(block){var fl=$B.str_dict_get(block.symbols,name)
@@ -17104,39 +17088,17 @@ if([SF.LOCAL,SF.CELL].indexOf(__scope)>-1){
 return{found:false,resolve:'all'}}}
 if(scopes[i].has_import_star){return{found:false,resolve:'all'}}}
 if(builtins_scope.locals.has(name)){return{found:builtins_scope}}
-var scope_names=make_search_namespaces(scopes)
+let scope_names=make_search_namespaces(scopes)
 return{found:false,resolve:scope_names}}
 function resolve_in_namespace(name,ns){if(ns.$proxy){
-return ns[name]===undefined ?{found:false}:
-{found:true,value:ns[name]}}
-if($B.exact_type(ns,$B.module)){var res=$B.module.tp_getattro(ns,name)
+return ns[name]===undefined
+?{found:false}
+:{found:true,value:ns[name]}}
+if($B.exact_type(ns,$B.module)){let res=$B.module.tp_getattro(ns,name)
 if(res !==$B.NULL){return{found:true,value:res}}else{
 return{found:false}}}
 if(! ns.hasOwnProperty){if(ns[name]!==undefined){return{found:true,value:ns[name]}}}else if(ns.hasOwnProperty(name)){return{found:true,value:ns[name]}}
 return{found:false}}
-$B.resolve=function(name){var checked=new Set(),current_globals,frame_obj=$B.frame_obj,frame
-while(frame_obj !==null){frame=frame_obj.frame
-if(current_globals===undefined){current_globals=frame[3]}else if(frame[3]!==current_globals){let v=resolve_in_namespace(name,current_globals)
-if(v.found){return v.value}
-checked.add(current_globals)
-current_globals=frame[3]}
-let v=resolve_in_namespace(name,frame[1])
-if(v.found){return v.value}
-frame_obj=frame_obj.prev}
-if(! checked.has(frame[3])){var v=resolve_in_namespace(name,frame[3])
-if(v.found){return v.value}}
-if(builtins_scope.locals.has(name)){return _b_[name]}
-throw $B.name_error(name)}
-$B.resolve_local=function(name,inum){
-if($B.frame_obj !==null){var frame=$B.frame_obj.frame
-if(frame[1].hasOwnProperty){if(frame[1].hasOwnProperty(name)){return frame[1][name]}}else{
-var value=frame[1][name]
-if(value !==undefined){return value}}}
-var exc=$B.EXC(_b_.UnboundLocalError,`cannot access local variable `+
-`'${name}' where it is not associated with a value`)
-exc.name=name
-$B.set_inum(inum)
-throw exc}
 function search_in_exec_frame(name,frame){let test=false 
 if(test){console.log('search in exec frame',frame)}
 let res
@@ -17156,7 +17118,7 @@ try{
 res=_b_.dict.$getitem(builtins,name)}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
 throw $B.name_error(name)}}}}
 return res}
-$B.resolve_enclosing=function(name){let test=false 
+$B.resolve_enclosing=function(name,inum){let test=false 
 let frame_obj=$B.frame_obj
 if(frame_obj !==null){let frame=frame_obj.frame
 if(frame.is_exec_top){let res=search_in_exec_frame(name,frame)
@@ -17167,8 +17129,7 @@ if(frame===_b_){return Object.hasOwn(frame,name)? frame[name]:$B.NULL}else if(Ob
 break}}}
 if(test){console.log(name,'not found',frame_obj)}
 return $B.NULL}
-$B.resolve_in_scopes=function(name,inum){var test=false 
-let res=$B.resolve_enclosing(name)
+$B.resolve_in_scopes=function(name,inum){let res=$B.resolve_enclosing(name)
 if(res===$B.NULL){let exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
@@ -17412,12 +17373,12 @@ last.static_attributes.add(attr.attr)
 return}else if(last.type=="def"){ix=scopes.indexOf(last)-1}else{
 return}}}}
 function add_to_positions(scopes,ast_obj){
-var up_scope=last_scope(scopes)
-up_scope.positions=up_scope.positions ??[]
-up_scope.positions[up_scope.positions.length]=encode_position(
+let scope=$B.last(scopes)
+scope.positions=scope.positions ??[]
+scope.positions[scope.positions.length]=encode_position(
 ast_obj.lineno,ast_obj.end_lineno,ast_obj.col_offset,ast_obj.end_col_offset
 )
-var inum=1+2*(up_scope.positions.length-1)
+var inum=1+2*(scope.positions.length-1)
 ast_obj.inum=inum
 return inum}
 $B.ast.Assert.prototype.to_js=function(scopes){var test=$B.js_from_ast(this.test,scopes),msg=$B.is_none(this.msg)? "''" :$B.js_from_ast(this.msg,scopes)
@@ -17425,7 +17386,7 @@ var inum=add_to_positions(scopes,this.test)
 var js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`
 return js+prefix+`$B.assert(${test}, ${msg}, ${inum})`}
 function annotation_to_str(obj,scopes){return get_source_from_position(scopes,obj)}
-function annotation_code(scopes,scope,ref){
+function annotation_code(scopes,scope){
 if(scope.annotate){var globals_name=make_scope_name(scopes,scope)
 var annotate=prefix+`var annotate = function(format) {\n`
 indent()
@@ -17511,7 +17472,7 @@ js=''}else{
 js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`}
 var value=$B.js_from_ast(this.value,scopes)
 function assign_one(target,value){if(target instanceof $B.ast.Name){let js=''
-var[name,binding_scope,up_scope]=get_binding_scope(target.id,scopes)
+let[name,binding_scope]=get_binding_scope(target.id,scopes)
 if(binding_scope.locals.has(name)){
 var ref=$B.js_from_ast(target,scopes)
 var scope_name=make_scope_name(scopes,binding_scope)
@@ -17738,28 +17699,29 @@ kw=`{[$B.KW]: [${kw}]}`
 args_list.push(kw)}
 return js+`${args_list.join(', ')}`}
 $B.ast.ClassDef.prototype.to_js=function(scopes){
-var binding_scope=bind(this.name,scopes)
+let binding_scope=bind(this.name,scopes)
 let enclosing_scope=get_enclosing_scope(scopes,binding_scope)
-var class_scope=new Scope(this.name,'class',this)
-var js='',locals_name='locals_'+qualified_scope_name(scopes,class_scope),ref=this.name+make_id(),glob=scopes[0].name,globals_name=make_globals_name(scopes),decorators=[],decorated=false
+let class_scope=new Scope(this.name,'class',this)
+let js='',locals_name='locals_'+qualified_scope_name(scopes,class_scope),ref=this.name+make_id(),glob=scopes[0].name,globals_name=make_globals_name(scopes),decorators=[],decorated=false
 for(let dec of this.decorator_list){decorated=true
 var dec_id='decorator'+make_id()
 decorators.push(dec_id)
 js+=prefix+`$B.set_lineno(frame, ${dec.lineno})\n`+
 prefix+`var ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
 js+=prefix+`$B.set_lineno(frame, ${this.lineno}, 'ClassDef')\n`
-var qualname=lexical_qualname(this.name,scopes)
-var bases=this.bases.map(x=>
+let qualname=lexical_qualname(this.name,scopes)
+let bases=this.bases.map(x=>
 x instanceof $B.ast.Starred ?
 `...$B.make_js_iterator(${$B.js_from_ast(x.value, scopes)})` :
 $B.js_from_ast(x,scopes))
-var has_type_params=this.type_params.length > 0
+let has_type_params=this.type_params.length > 0
+let name_map=new Map()
 if(has_type_params){check_type_params(this)
 js+=prefix+`function TYPE_PARAMS_OF_${this.name}() {\n`
 indent()
 js+=prefix+`$B.import('_typing')\n`+
 prefix+`var _typing = $B.imported._typing\n`
-var params=[],need_typing_module
+let params=[],need_typing_module
 for(let item of this.type_params){if(item instanceof $B.ast.TypeVar){params.push(`${item.name}`)}else if(item instanceof $B.ast.TypeVarTuple){params.push(`unpack(${item.name})`)
 need_typing_module=true}else if(item instanceof $B.ast.ParamSpec){params.push(`${item.name}`)}}
 bases.push(`generic_base`)
@@ -17767,8 +17729,7 @@ if(need_typing_module){js+=prefix+`$B.import('typing')\n`+
 prefix+'var typing = $B.imported.typing\n'+
 prefix+`var Unpack = $B.module_getattr(typing, 'Unpack')\n`+
 prefix+`var unpack = x => $B.$getitem(Unpack, x)\n`}
-var name_map=new Map()
-for(let item of this.type_params){var name,param_type=item.constructor.$name
+for(let item of this.type_params){let name,param_type=item.constructor.$name
 if(['TypeVar','TypeVarTuple','ParamSpec'].includes(param_type)){name=item.name}else{
 name=item.name.id}
 name_map.set(item,name)
@@ -17777,12 +17738,12 @@ js+=prefix+`var Generic = $B.module_getattr(_typing, 'Generic')\n`+
 prefix+`var class_gi = $B.$getattr(Generic, '__class_getitem__')\n`+
 prefix+`var generic_base = $B.$call(class_gi, `+
 ` $B.fast_tuple([${params.join(', ')}]))\n`}
-var metaclass,kwds=[]
-for(var keyword of this.keywords){var kw_value=$B.js_from_ast(keyword.value,scopes)
+let metaclass,kwds=[]
+for(let keyword of this.keywords){let kw_value=$B.js_from_ast(keyword.value,scopes)
 kwds.push(`${keyword.arg}: `+kw_value)
 if(keyword.arg=='metaclass'){metaclass=keyword.value}}
-var docstring=extract_docstring(this,scopes)
-var inum=add_to_positions(scopes,this)
+let docstring=extract_docstring(this,scopes)
+let inum=add_to_positions(scopes,this)
 js+=prefix+`var ${ref} = (function(name, bases, keywords) {\n`
 indent()
 js+=prefix+`$B.frame_obj.frame.inum = ${inum}\n`
@@ -17810,20 +17771,20 @@ indent()
 js+=prefix+`if (frame.$f_trace !== _b_.None) {\n`+
 prefix+tab+`$B.trace_line()\n`+
 prefix+`}\n`
-if(has_type_params){var tp_refs=[]
-for(var item of this.type_params){tp_refs.push(`${name_map.get(item)}`)}
+if(has_type_params){let tp_refs=[]
+for(let item of this.type_params){tp_refs.push(`${name_map.get(item)}`)}
 js+=prefix+`locals.__type_params__ = $B.fast_tuple([${tp_refs.join(', ')}])\n`}
 scopes.push(class_scope)
-var index_for_positions=js.length
+let index_for_positions=js.length
 js+=add_body(this.body,scopes)+'\n'
-var static_attrs=[]
+let static_attrs=[]
 if(class_scope.static_attributes){static_attrs=Array.from(class_scope.static_attributes).map(x=> `"${x}"`)}
 js+=prefix+`locals.__static_attributes__ = $B.fast_tuple([${static_attrs}])\n`
 if(class_scope.positions){js=js.substr(0,index_for_positions)+
 prefix+`frame.positions = [${class_scope.positions}]\n`+
 js.substr(index_for_positions)}
 scopes.pop()
-js+=annotation_code(scopes,class_scope,class_ref)
+js+=annotation_code(scopes,class_scope)
 js+=prefix+`$B.make_annotate_func(class_dict, annotate, frame)\n`
 js+=prefix+`var kls = $B.$class_constructor('${qualname}', `+
 `class_dict, metaclass, resolved_bases, bases, `+
@@ -17842,8 +17803,8 @@ js+=prefix+`})('${this.name}', `+
 if(has_type_params){js+=prefix+`return ${ref}\n`
 dedent()
 js+=prefix+'}\n'}
-var scope_name=make_scope_name(scopes,binding_scope)
-var class_ref=scope_name+'.'+mangle(scopes,binding_scope,this.name)
+let scope_name=make_scope_name(scopes,binding_scope)
+let class_ref=scope_name+'.'+mangle(scopes,binding_scope,this.name)
 js+=prefix
 if(decorated){class_ref=`decorated${make_id()}`
 js+='var '}
@@ -17851,14 +17812,17 @@ js+=`${class_ref} = `
 if(has_type_params){js+=`TYPE_PARAMS_OF_${this.name}()\n`}else{
 js+=`${ref}\n`}
 if(decorated){js+=prefix+reference(scopes,binding_scope,this.name)+' = '
-var decorate=class_ref
+let decorate=class_ref
 for(let dec of decorators.reverse()){decorate=`$B.$call(${dec}, ${decorate})`}
 js+=decorate+'\n'}
 return js}
 $B.ast.Compare.prototype.to_js=function(scopes){var test_left=check_is_arg(this.left)
 var left=$B.js_from_ast(this.left,scopes),comps=[]
 var len=this.ops.length,prefix
-for(var i=0;i < len;i++){var name=this.ops[i].$name ? this.ops[i].$name :this.ops[i].constructor.$name,op=opclass2dunder[name],right=this.comparators[i]
+for(var i=0;i < len;i++){var name=this.ops[i].$name
+? this.ops[i].$name
+:this.ops[i].constructor.$name
+let op=opclass2dunder[name],right=this.comparators[i]
 if(op===undefined){console.log('op undefined',this.ops[i])
 alert()}
 prefix=i < len-1 ? 'locals.$op = ' :''
@@ -17874,7 +17838,8 @@ comps.push(`$B.rich_comp('${op}', ${left}, `+
 if(len > 1){left='locals.$op'}}
 return comps.join(' && ')}
 $B.ast.comprehension.prototype.to_js=function(scopes){var id=make_id(),iter=$B.js_from_ast(this.iter,scopes)
-var js=prefix+`var next_func_${id} = $B.make_js_iterator(${iter}, frame, ${this.lineno})\n`+
+var js=prefix+`var next_func_${id} = $B.make_js_iterator(${iter}, `+
+`frame, ${this.lineno})\n`+
 loop_turns(id)+
 prefix+`for (var next_${id} of next_func_${id}) {\n`
 indent()
@@ -17885,7 +17850,7 @@ name.to_js=function(){return `next_${id}`}
 var assign=new $B.ast.Assign([this.target],name)
 copy_position(assign,this.target)
 js+=assign.to_js(scopes)+'\n'
-for(var _if of this.ifs){js+=prefix+`if ($B.$bool(${$B.js_from_ast(_if, scopes)})) {\n`
+for(let _if of this.ifs){js+=prefix+`if ($B.$bool(${$B.js_from_ast(_if, scopes)})) {\n`
 indent()}
 return js}
 $B.ast.Constant.prototype.to_js=function(scopes){if(this.kind===$B.JSObj){console.log('constant kind',this.kind)}
@@ -17956,16 +17921,18 @@ $B.ast.For.prototype.to_js=function(scopes){
 var id=make_id(),iter=$B.js_from_ast(this.iter,scopes),js=prefix+`frame.$lineno = ${this.lineno}\n`
 push_loop(scopes,this,id)
 var inum=add_to_positions(scopes,this.iter)
-if(this instanceof $B.ast.AsyncFor){js+=prefix+`var no_break_${id} = true,\n`+
-prefix+tab+tab+`iter_${id} = ${iter},\n`+
-prefix+tab+tab+`type_${id} = _b_.type.$factory(iter_${id})\n`+
-prefix+`iter_${id} = $B.$call($B.$getattr(type_${id}, "__aiter__"), iter_${id})\n`+
+if(this instanceof $B.ast.AsyncFor){js+=prefix+`let no_break_${id} = true\n`+
+prefix+`let iter_${id} = ${iter}\n`+
+prefix+`let type_${id} = _b_.type.$factory(iter_${id})\n`+
+prefix+`iter_${id} = $B.$call($B.$getattr(type_${id}, `+
+`"__aiter__"), iter_${id})\n`+
 loop_turns(id)+
 prefix+`while (true) {\n`
 indent()
 js+=loop_check(id)+
 prefix+`try {\n`+
-prefix+tab+`var next_${id} = await $B.promise($B.$call(_b_.anext, iter_${id}))\n`+
+prefix+tab+`var next_${id} = await `+
+`$B.promise($B.$call(_b_.anext, iter_${id}))\n`+
 prefix+`} catch (err) {\n`+
 prefix+tab+`if ($B.is_exc(err, [_b_.StopAsyncIteration])) {\n`+
 prefix+tab+tab+`break\n`+
@@ -18094,9 +18061,11 @@ type_params=prefix+`$B.import('_typing')\n`+
 prefix+`var _typing = $B.imported._typing\n`+
 prefix+`var locals_${type_params_ref} = $B.empty_dict(),\n`+
 prefix+tab+tab+`locals = locals_${type_params_ref},\n`+
-prefix+tab+tab+`frame = ['${type_params_ref}', locals, ${JSON.stringify(gname)}, ${globals_name}],\n`+
+prefix+tab+tab+`frame = ['${type_params_ref}', locals, `+
+`${JSON.stringify(gname)}, ${globals_name}],\n`+
 prefix+tab+tab+`type_params = []\n`+
-prefix+`$B.enter_frame(frame, ${JSON.stringify(scopes.filename)}, ${this.lineno})\n`
+prefix+`$B.enter_frame(frame, `+
+`${JSON.stringify(scopes.filename)}, ${this.lineno})\n`
 for(var item of this.type_params){type_params+=type_param_in_def(item,type_params_ref,scopes)}
 type_params_func+=type_params}
 var func_scope=new Scope(this.name,'def',this)
@@ -18188,9 +18157,11 @@ var ix=scopes.indexOf(class_scope),parent=scopes[ix-1]
 var scope_ref=make_scope_name(scopes,parent),class_ref=class_scope.name,
 refs=class_ref.split('.').map(x=> `'${x}'`)
 js+=prefix+`locals.ob_type =  locals.__class__ = `+
-`$B.get_method_class(${name2}, ${scope_ref}, "${class_ref}", [${refs}])\n`}
+`$B.get_method_class(${name2}, ${scope_ref}, `+
+`"${class_ref}", [${refs}])\n`}
 js+=function_body+'\n'
-if((! this.$is_lambda)&& !($B.last(this.body)instanceof $B.ast.Return)){
+if((! this.$is_lambda)&& !
+($B.last(this.body)instanceof $B.ast.Return)){
 js+=prefix+'return $B.trace_return_and_leave(frame, _b_.None)\n'}
 dedent()
 js+=prefix+`} catch (err) {\n`
@@ -18277,10 +18248,13 @@ var inum=add_to_positions(scopes,this)
 js+=prefix+`${name2}.__annotate__ = function(format) {\n`
 indent()
 js+=prefix+`var locals = {format}\n`+
-prefix+`var frame = ['__annotate__', locals, ${JSON.stringify(gname)}, ${globals_name}]\n`+
+prefix+`var frame = ['__annotate__', locals, `+
+`${JSON.stringify(gname)}, ${globals_name}]\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
 prefix+`frame.positions = $B.frame_obj.prev.frame.positions\n`+
-prefix+`frame.positions.push([${this.lineno}, ${this.end_lineno}, ${this.col_offset}, ${this.end_col_offset}])\n`+
+prefix+`frame.positions.push([${this.lineno}, `+
+`${this.end_lineno}, ${this.col_offset}, `+
+`${this.end_col_offset}])\n`+
 prefix+'try {\n'
 indent()
 js+=prefix+`if (format == 1 || format == 2) {\n`+
@@ -18338,7 +18312,8 @@ js+=prefix+`if ($B.tracefunc !== _b_.None) {\n`+
 prefix+tab+`$B.enter_frame(frame, __file__, ${genexpr.lineno})\n`+
 prefix+`}\n`+
 prefix+`if (iterators_${id}.length == 0) {\n`+
-prefix+tab+`iterators_${id}.push($B.make_js_iterator(locals['.0'], frame, ${genexpr.lineno}))\n`+
+prefix+tab+`iterators_${id}.push($B.make_js_iterator(`+
+`locals['.0'], frame, ${genexpr.lineno}))\n`+
 prefix+`}\n`+
 prefix+`while (true) {\n`
 indent()
@@ -18366,10 +18341,13 @@ for(let _if of clause.ifs){js+=prefix+`if (! $B.$bool(${$B.js_from_ast(_if, scop
 prefix+tab+`continue\n`+
 prefix+`}\n`}
 if(level < last){var next_clause=clauses[level+1]
-js+=prefix+`iterators_${id}[++level_${id}] = $B.make_js_iterator(`+
-`${$B.js_from_ast(next_clause.iter, scopes)}, frame, ${next_clause.lineno})\n`+
+js+=prefix+`iterators_${id}[++level_${id}] = `+
+`$B.make_js_iterator(`+
+`${$B.js_from_ast(next_clause.iter, scopes)}, frame, `+
+`${next_clause.lineno})\n`+
 prefix+`continue\n`}else{
-js+=prefix+`return {done: false, value: ${$B.js_from_ast(genexpr.elt, scopes)}}\n`}
+js+=prefix+`return {done: false, value: `+
+`${$B.js_from_ast(genexpr.elt, scopes)}}\n`}
 dedent(2)}
 js+=prefix+`}\n`
 dedent()
@@ -18397,11 +18375,13 @@ if(free_scope.found){head+=prefix+`Object.defineProperty(locals, '${ident}', `+
 `${make_scope_name(scopes, free_scope.found)}.${ident}}, `+
 `set: function(){}, enumerable: true, configurable: true})\n`}}}
 if(comp.as_iterator){return genexpr_iterator(this,scopes,comp,head,outmost_expr)}
-var js=prefix+`var gen${id} = $B.generator.$factory(${has_await ? 'async ' : ''}function*(expr){\n`
+var js=prefix+`var gen${id} = $B.generator.$factory(`+
+`${has_await ? 'async ' : ''}function*(expr){\n`
 var first=this.generators[0]
 indent()
 js+=prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
-prefix+`var next_func_${id} = $B.make_js_iterator(expr, frame, ${this.lineno})\n`+
+prefix+`var next_func_${id} = $B.make_js_iterator(expr, frame, `+
+`${this.lineno})\n`+
 loop_turns(id)+
 prefix+`for (var next_${id} of next_func_${id}) {\n`
 indent()
@@ -18435,12 +18415,14 @@ dedent()
 js+=prefix+'}\n'}else{js+=prefix+`yield ${elt}\n`}
 dedent()
 js+=prefix+`}catch(err){\n`+
-(has_await ? prefix+tab+'$B.restore_frame_obj(save_frame_obj, locals)\n' :'')+
+(has_await ? prefix+tab+
+'$B.restore_frame_obj(save_frame_obj, locals)\n' :'')+
 prefix+tab+`$B.leave_frame()\n`+
 prefix+tab+`throw err\n`+
 prefix+`}\n`
 dedent()
-js+=(has_await ? prefix+'\n$B.restore_frame_obj(save_frame_obj, locals);' :'')
+js+=(has_await ? prefix+
+'\n$B.restore_frame_obj(save_frame_obj, locals);' :'')
 for(var i=0;i < nb_paren-1;i++){js+=prefix+'}\n'
 dedent()}
 js+=prefix+'$B.leave_frame()\n'
@@ -18521,9 +18503,9 @@ for(let i=scopes.length-1;i > 0;i--){if(scopes[i].type=='try'){if(this.is_lazy){
 )}
 break}}}
 $B.ast.Interactive.prototype.to_js=function(scopes){mark_parents(this)
-var name=init_scopes.bind(this)('module',scopes)
-var module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
-var js=`// Javascript code generated from ast\n`+
+let name=init_scopes.bind(this)('module',scopes)
+let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
+let js=`// Javascript code generated from ast\n`+
 `var $B = __BRYTHON__,\n_b_ = $B.builtins,\n`
 js+=`${global_name} = {}, // $B.imported["${mod_name}"],\n`+
 `locals = ${global_name},\n`+
@@ -18531,7 +18513,8 @@ js+=`${global_name} = {}, // $B.imported["${mod_name}"],\n`+
 js+=`\nvar __file__ = '${scopes.filename ?? "<string>"}'\n`+
 `locals.__name__ = '${name}'\n`+
 `locals.__doc__ = ${extract_docstring(this, scopes)}\n`
-if(! scopes.imported){js+=`locals.__annotations__ = locals.__annotations__ || $B.empty_dict()\n`}
+if(! scopes.imported){js+=`locals.__annotations__ = locals.__annotations__ || `+
+`$B.empty_dict()\n`}
 js+=`$B.enter_frame(frame, __file__, 1)\n`
 js+='\nvar _frame_obj = $B.frame_obj\n'
 js+='var stack_length = $B.count_frames()\n'
@@ -18544,7 +18527,6 @@ add_body(this.body,scopes)+'\n'+
 'throw err\n'+
 `}`
 scopes.pop()
-console.log('Interactive',js)
 return js}
 $B.ast.Interpolation.prototype.to_js=function(scopes){var conversion=this.conversion==-1 ? "_b_.None" :`'${this.conversion}'`
 return `[${this.value.to_js(scopes)}, ${JSON.stringify(this.str)}, `+
@@ -18616,7 +18598,8 @@ case $B.ast.MatchOr:
 bindings=pattern_bindings(pattern.patterns[0])
 let err_msg='alternative patterns bind different names'
 for(var i=1;i < pattern.patterns.length;i++){let _bindings=pattern_bindings(pattern.patterns[i])
-if(_bindings.length !==bindings.length ||!bindings.every((_,j)=> bindings[j]===_bindings[j])){compiler_error(pattern,err_msg)}}
+if(_bindings.length !==bindings.length ||
+!bindings.every((_,j)=> bindings[j]===_bindings[j])){compiler_error(pattern,err_msg)}}
 break}
 return bindings.sort()}
 $B.ast.Match.prototype.to_js=function(scopes){var irrefutable
@@ -18633,13 +18616,14 @@ var scope=$B.last(scopes)
 var name=$B.is_none(this.name)? '_' :this.name,params
 if($B.is_none(this.pattern)){params=`capture: '${name}'`}else{
 var pattern=$B.js_from_ast(this.pattern,scopes)
-if(this.pattern instanceof $B.ast.MatchAs && ! $B.is_none(this.pattern.name)){
+if(this.pattern instanceof $B.ast.MatchAs && !
+$B.is_none(this.pattern.name)){
 pattern=`group: [{${pattern}}]`}
 params=`${pattern}, alias: '${name}'`}
 if(scope.bindings){if(scope.bindings.indexOf(name)>-1){compiler_error(this,`multiple assignment to name '${name}' in pattern`)}
 scope.bindings.push(name)}
 return params}
-$B.ast.MatchClass.prototype.to_js=function(scopes){var names=[]
+$B.ast.MatchClass.prototype.to_js=function(scopes){let names=[]
 for(let pattern of this.patterns.concat(this.kwd_patterns)){let name=pattern.name
 if(! $B.is_none(name)){if(names.indexOf(name)>-1){compiler_error(pattern,`multiple assignment to name '${name}' in pattern`)}
 names.push(name)}}
@@ -18647,8 +18631,8 @@ names=[]
 for(let i=0;i < this.kwd_attrs.length;i++){let kwd_attr=this.kwd_attrs[i]
 if(names.indexOf(kwd_attr)>-1){compiler_error(this.kwd_patterns[i],`attribute name repeated in class pattern: ${kwd_attr}`)}
 names.push(kwd_attr)}
-var cls=$B.js_from_ast(this.cls,scopes),patterns=this.patterns.map(x=> `{${$B.js_from_ast(x, scopes)}}`)
-var kw=[]
+let cls=$B.js_from_ast(this.cls,scopes),patterns=this.patterns.map(x=> `{${$B.js_from_ast(x, scopes)}}`)
+let kw=[]
 for(let i=0,len=this.kwd_patterns.length;i < len;i++){kw.push(this.kwd_attrs[i]+': {'+
 $B.js_from_ast(this.kwd_patterns[i],scopes)+'}')}
 return `class: ${cls}, args: [${patterns}], keywords: {${kw.join(', ')}}`}
@@ -18657,32 +18641,32 @@ key instanceof $B.ast.Constant ||
 key instanceof $B.ast.UnaryOp ||
 key instanceof $B.ast.BinOp){continue}else{
 compiler_error(key,'mapping pattern keys may only match literals and attribute lookups')}}
-var names=[]
+let names=[]
 for(let pattern of this.patterns){if(pattern instanceof $B.ast.MatchAs && ! $B.is_none(pattern.name)){if(names.indexOf(pattern.name)>-1){compiler_error(pattern,`multiple assignments to name '${pattern.name}' in pattern`)}
 names.push(pattern.name)}}
-var items=[]
+let items=[]
 for(let i=0,len=this.keys.length;i < len;i++){let key_prefix=this.keys[i]instanceof $B.ast.Constant ?
 'literal: ' :'value: ',key=$B.js_from_ast(this.keys[i],scopes),value=$B.js_from_ast(this.patterns[i],scopes)
 items.push(`[{${key_prefix}${key}}, {${value}}]`)}
-var js='mapping: ['+items.join(', ')+']'
+let js='mapping: ['+items.join(', ')+']'
 if(! $B.is_none(this.rest)){js+=`, rest: '${this.rest}'`}
 return js}
 $B.ast.MatchOr.prototype.to_js=function(scopes){is_irrefutable(this)
 pattern_bindings(this)
-var items=[]
-for(var alt of this.patterns){items.push(`{${$B.js_from_ast(alt, scopes)}}`)}
-var js=items.join(', ')
+let items=[]
+for(let alt of this.patterns){items.push(`{${$B.js_from_ast(alt, scopes)}}`)}
+let js=items.join(', ')
 return `or: [${js}]`}
-$B.ast.MatchSequence.prototype.to_js=function(scopes){var items=[],names=[]
-for(var pattern of this.patterns){if(pattern instanceof $B.ast.MatchAs && ! $B.is_none(pattern.name)){if(names.indexOf(pattern.name)>-1){compiler_error(pattern,`multiple assignments to name '${pattern.name}' in pattern`)}
+$B.ast.MatchSequence.prototype.to_js=function(scopes){let items=[],names=[]
+for(let pattern of this.patterns){if(pattern instanceof $B.ast.MatchAs && ! $B.is_none(pattern.name)){if(names.indexOf(pattern.name)>-1){compiler_error(pattern,`multiple assignments to name '${pattern.name}' in pattern`)}
 names.push(pattern.name)}
 items.push('{'+$B.js_from_ast(pattern,scopes)+'}')}
 return `sequence: [${items.join(', ')}]`}
-$B.ast.MatchSingleton.prototype.to_js=function(){var value=this.value===true ? '_b_.True' :
+$B.ast.MatchSingleton.prototype.to_js=function(){let value=this.value===true ? '_b_.True' :
 this.value===false ? '_b_.False' :
 '_b_.None'
 return `literal: ${value}`}
-$B.ast.MatchStar.prototype.to_js=function(){var name=$B.is_none(this.name)? '_' :this.name
+$B.ast.MatchStar.prototype.to_js=function(){let name=$B.is_none(this.name)? '_' :this.name
 return `capture_starred: '${name}'`}
 $B.ast.MatchValue.prototype.to_js=function(scopes){if(this.value instanceof $B.ast.Constant){return `literal: ${$B.js_from_ast(this.value, scopes)}`}else if(this.value instanceof $B.ast.Constant ||
 this.value instanceof $B.ast.UnaryOp ||
@@ -18691,9 +18675,9 @@ this.value instanceof $B.ast.Attribute){return `value: ${$B.js_from_ast(this.val
 compiler_error(this,'patterns may only match literals and attribute lookups')}}
 $B.ast.Module.prototype.to_js=function(scopes){if(prefix.length !=0){console.log('prefix length at start',prefix.length)}
 mark_parents(this)
-var name=init_scopes.bind(this)('module',scopes),namespaces=scopes.namespaces
-var module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
-var js=`var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
+let name=init_scopes.bind(this)('module',scopes),namespaces=scopes.namespaces
+let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
+let js=`var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
 if(! namespaces){js+=`    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n`+
 `    locals = ${global_name},\n`+
 `    frame = [${JSON.stringify(module_id)}, locals, `+
@@ -18709,7 +18693,7 @@ js+=`\nvar __file__ = locals.__file__ = `+
 `${JSON.stringify(scopes.filename ?? "<string>")}\n`+
 (namespaces ? '' :`locals.__name__ = ${JSON.stringify(name)}\n`)+
 `locals.__doc__ = ${extract_docstring(this, scopes)}\n`
-var insert_positions=js.length
+let insert_positions=js.length
 if(! namespaces){js+=`$B.enter_frame(frame, __file__, 1)\n`
 js+='\nvar _frame_obj = $B.frame_obj\n'}
 if(scopes.postpone_annotations){js+=`locals.__annotations__ = $B.empty_dict()\n`}else{
@@ -18729,8 +18713,8 @@ prefix+`$B.leave_frame({locals, value: _b_.None})\n`+
 prefix+'throw err\n'
 dedent()
 js+=prefix+`}\n`
-var positions=scopes[scopes.length-1].positions
-if(positions && positions.length > 0){var rest=js.substr(insert_positions)
+let positions=scopes[scopes.length-1].positions
+if(positions && positions.length > 0){let rest=js.substr(insert_positions)
 js=js.substr(0,insert_positions)+
 `frame.positions = [${positions}]\n`
 js+=rest}
@@ -18739,36 +18723,36 @@ if(prefix.length !=0){console.warn('wrong indent !',prefix.length)
 prefix=''}
 return js}
 $B.ast.Name.prototype.to_js=function(scopes){if(this.ctx instanceof $B.ast.Store){
-var scope=bind(this.id,scopes)
+let scope=bind(this.id,scopes)
 if(scope===$B.last(scopes)&& scope.freevars.has(this.id)){
 scope.freevars.delete(this.id)}
-var scope_name=make_scope_name(scopes,scope)
+let scope_name=make_scope_name(scopes,scope)
 return scope_name+'.'+mangle(scopes,scope,this.id)}else if(this.ctx instanceof $B.ast.Load){
 if(this.id=='__debug__'){return '_b_.__debug__'}
-var scope=name_scope(this.id,scopes)
+let scope=name_scope(this.id,scopes)
 if(scope.found===$B.last(scopes)&& scope.found.type !='module'){let ref=mangle(scopes,scope.found,this.id)
 return `locals.${ref} ?? $B.RSL('${ref}')`}
-var res=name_reference(this.id,scopes,this)
+let res=name_reference(this.id,scopes,this)
 if(this.id=='__debugger__' && res.startsWith('$B.resolve_in_scopes')){
 return 'debugger'}
 if(scope.found && scope.found.type=='module'){
 res=`(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`}
 return res}}
 $B.ast.NamedExpr.prototype.to_js=function(scopes){
-var i=scopes.length-1
+let i=scopes.length-1
 while(scopes[i].type=='comprehension'){i--}
-var enclosing_scopes=scopes.slice(0,i+1)
+let enclosing_scopes=scopes.slice(0,i+1)
 enclosing_scopes.symtable=scopes.symtable
 bind(this.target.id,enclosing_scopes)
 return '('+$B.js_from_ast(this.target,enclosing_scopes)+' = '+
 $B.js_from_ast(this.value,scopes)+')'}
 $B.ast.NamedExpr.prototype._check=function(){check_assign_or_delete(this,this.target)}
-$B.ast.Nonlocal.prototype.to_js=function(scopes){var scope=$B.last(scopes)
-for(var name of this.names){scope.nonlocals.add(name)}
+$B.ast.Nonlocal.prototype.to_js=function(scopes){let scope=$B.last(scopes)
+for(let name of this.names){scope.nonlocals.add(name)}
 return ''}
 $B.ast.Pass.prototype.to_js=function(){return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+'void(0)'}
-$B.ast.Raise.prototype.to_js=function(scopes){var js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
+$B.ast.Raise.prototype.to_js=function(scopes){let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+'$B.$raise('
 if(! $B.is_none(this.exc)){js+=$B.js_from_ast(this.exc,scopes)}
 if(! $B.is_none(this.cause)){js+=', '+$B.js_from_ast(this.cause,scopes)}
@@ -18776,16 +18760,13 @@ return js+')'}
 $B.ast.Return.prototype.to_js=function(scopes){
 if(last_scope(scopes).type !='def'){compiler_error(this,"'return' outside function")}
 compiler_check(this)
-var js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
+let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+`return $B.trace_return_and_leave(frame, `+
 (! $B.is_none(this.value)? $B.js_from_ast(this.value,scopes):' _b_.None')+
 ')\n'
 return js}
-function remove_escapes(value){for(var key in $B.escape2cp){
-value=value.replace(new RegExp('\\\\'+key,'g'),$B.escape2cp[key])}
-return value}
-$B.ast.Set.prototype.to_js=function(scopes){var elts=[]
-for(var elt of this.elts){var js
+$B.ast.Set.prototype.to_js=function(scopes){let elts=[]
+for(let elt of this.elts){let js
 if(elt instanceof $B.ast.Constant && typeof elt.value !='string'){
 let _hash=$B.$hash(elt.value)
 if(typeof _hash==='bigint'){_hash=_hash+'n'}
@@ -18795,26 +18776,34 @@ js=`{item: ${$B.js_from_ast(elt, scopes)}}`}
 elts.push(js)}
 return `_b_.set.$literal([${elts.join(', ')}])`}
 $B.ast.SetComp.prototype.to_js=function(scopes){return make_comp.bind(this)(scopes)}
-$B.ast.Slice.prototype.to_js=function(scopes){var lower=$B.is_none(this.lower)? '_b_.None' :$B.js_from_ast(this.lower,scopes),upper=$B.is_none(this.upper)? '_b_.None' :$B.js_from_ast(this.upper,scopes),step=$B.is_none(this.step)? '_b_.None' :$B.js_from_ast(this.step,scopes)
+$B.ast.Slice.prototype.to_js=function(scopes){let lower=$B.is_none(this.lower)
+? '_b_.None'
+:$B.js_from_ast(this.lower,scopes)
+let upper=$B.is_none(this.upper)
+? '_b_.None'
+:$B.js_from_ast(this.upper,scopes)
+let step=$B.is_none(this.step)
+? '_b_.None'
+:$B.js_from_ast(this.step,scopes)
 return `_b_.slice.$fast_slice(${lower}, ${upper}, ${step})`}
 $B.ast.Starred.prototype.to_js=function(scopes){if(this.$handled){return `_b_.list.$unpack(${$B.js_from_ast(this.value, scopes)})`}
 if(this.ctx instanceof $B.ast.Store){compiler_error(this,"starred assignment target must be in a list or tuple")}else{
 compiler_error(this,"can't use starred expression here")}}
-$B.ast.Subscript.prototype.to_js=function(scopes){var value=$B.js_from_ast(this.value,scopes),slice=$B.js_from_ast(this.slice,scopes)
-var inum=add_to_positions(scopes,this)
+$B.ast.Subscript.prototype.to_js=function(scopes){let value=$B.js_from_ast(this.value,scopes),slice=$B.js_from_ast(this.slice,scopes)
+let inum=add_to_positions(scopes,this)
 if(this.slice instanceof $B.ast.Slice){return `$B.getitem_slice(${value}, ${slice}, ${inum})`}else{
 return `$B.$getitem(${value}, ${slice}, ${inum})`}}
-$B.ast.TemplateStr.prototype.to_js=function(scopes){var js=prefix+'$B.$call($B.Template, '
-var items=[]
-var expect_str=true
-for(var value of this.values){if(value instanceof $B.ast.Constant){items.push(value.to_js(scopes))}else if(value instanceof $B.ast.Interpolation){items.push(value.to_js(scopes))}else{
+$B.ast.TemplateStr.prototype.to_js=function(scopes){let js=prefix+'$B.$call($B.Template, '
+let items=[]
+let expect_str=true
+for(let value of this.values){if(value instanceof $B.ast.Constant){items.push(value.to_js(scopes))}else if(value instanceof $B.ast.Interpolation){items.push(value.to_js(scopes))}else{
 throw Error('unexpected type inf temmplate')}}
 return js+`${items.join(', ')})\n`}
 function handler_to_js(handler,scopes,err){let try_scope=last_scope(scopes)
 if($B.is_none(handler.name)){return add_body(handler.body,scopes)+'\n'}
-var scope=bind(handler.name,scopes)
-var mangled=mangle(scopes,try_scope,handler.name)
-var js=prefix+`locals.${mangled} = ${err}\n`+prefix+'try {\n'
+let scope=bind(handler.name,scopes)
+let mangled=mangle(scopes,try_scope,handler.name)
+let js=prefix+`locals.${mangled} = ${err}\n`+prefix+'try {\n'
 indent()
 js+=add_body(handler.body,scopes)+'\n'
 dedent()
@@ -18822,8 +18811,8 @@ scope.locals.delete(mangled)
 return js+prefix+'} finally {\n'+
 prefix+tab+`delete locals.${mangled}\n`+prefix+'}\n'}
 $B.ast.Try.prototype.to_js=function(scopes){compiler_check(this)
-var id=make_id(),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
-var js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
+let id=make_id(),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
+let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+`try {\n`
 indent()
 js+=prefix+`var stack_length_${id} = $B.count_frames()\n`
@@ -18831,13 +18820,13 @@ js+=prefix+`var save_frame_obj_${id} = $B.frame_obj\n`
 if(has_else){js+=prefix+`var failed${id} = false\n`}
 js+=add_body(this.body,scopes)+'\n'
 dedent()
-if(has_except_handlers){var err='err'+id
+if(has_except_handlers){let err='err'+id
 js+=prefix+'}' 
 js+=`catch(${err}){\n`
 indent()
 js+=prefix+`$B.set_exc_and_trace(frame, ${err})\n`
 if(has_else){js+=prefix+`failed${id} = true\n`}
-var first=true,has_untyped_except=false
+let first=true,has_untyped_except=false
 for(var handler of this.handlers){if(first){js+=prefix+'if'
 first=false}else{
 js+=prefix+'}else if'}
@@ -18864,7 +18853,7 @@ js+='finally{\n'
 indent()
 if(has_else && has_finally){
 indent()}
-var finalbody=prefix+`var exit = false\n`+
+let finalbody=prefix+`var exit = false\n`+
 prefix+`if ($B.count_frames() < stack_length_${id}) {\n`+
 prefix+tab+`exit = true\n`+
 prefix+tab+`$B.frame_obj = $B.push_frame(frame)\n`+
@@ -18874,7 +18863,7 @@ if(this.finalbody.length > 0 &&
 !($B.last(this.finalbody)instanceof $B.ast.Return)){finalbody+='\n'+prefix+`if (exit) {\n`+
 prefix+tab+`$B.leave_frame()\n`+
 prefix+`}`}
-var elsebody=prefix+`if($B.count_frames() == stack_length_${id} `+
+let elsebody=prefix+`if($B.count_frames() == stack_length_${id} `+
 `&& ! failed${id}){\n`
 indent()
 elsebody+=add_body(this.orelse,scopes)
@@ -18892,15 +18881,15 @@ js+=prefix+'}\n' }else{
 js+=prefix+'}\n' }
 return js}
 $B.ast.TryStar.prototype.to_js=function(scopes){
-var id=make_id(),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
-var js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
+let id=make_id(),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
+let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+`try {\n`
 indent()
 js+=prefix+`var stack_length_${id} = $B.count_frames()\n`
 if(has_finally){js+=prefix+`var save_frame_obj_${id} = $B.frame_obj\n`}
 if(has_else){js+=prefix+`var failed${id} = false\n`}
 js+=add_body(this.body,scopes)+'\n'
-if(has_except_handlers){var err='err'+id
+if(has_except_handlers){let err='err'+id
 dedent()
 js+=prefix+'}' 
 js+=`catch(${err}){\n`
@@ -18914,7 +18903,7 @@ prefix+tab+`return condition(exc) ? `+
 `$B.fast_tuple([exc, _b_.None]) : $B.fast_tuple([_b_.None, exc])\n`+
 prefix+'}\n'
 if(has_else){js+=prefix+`failed${id} = true\n`}
-for(var handler of this.handlers){js+=prefix+`$B.set_lineno(frame, ${handler.lineno})\n`
+for(let handler of this.handlers){js+=prefix+`$B.set_lineno(frame, ${handler.lineno})\n`
 if(! $B.is_none(handler.type)){js+=prefix+"var condition = function(exc) {\n"+
 prefix+tab+"return $B.$isinstance(exc, "+
 `${$B.js_from_ast(handler.type, scopes)})\n`+
@@ -18946,7 +18935,7 @@ if(has_else ||has_finally){js+=prefix+'}'
 js+='finally{\n'
 indent()
 if(has_else && has_finally){indent()}
-var finalbody=prefix+`var exit = false\n`+
+let finalbody=prefix+`var exit = false\n`+
 prefix+`if ($B.count_frames() < stack_length_${id}) {\n`+
 prefix+tab+`exit = true\n`+
 prefix+tab+`$B.frame_obj = $B.push_frame(frame)\n`+
@@ -18956,7 +18945,7 @@ if(this.finalbody.length > 0 &&
 !($B.last(this.finalbody)instanceof $B.ast.Return)){finalbody+='\n'+prefix+`if (exit) {\n`+
 prefix+tab+`$B.leave_frame(locals)\n`+
 prefix+`}`}
-var elsebody=prefix+`if($B.count_frames() == stack_length_${id} `+
+let elsebody=prefix+`if($B.count_frames() == stack_length_${id} `+
 `&& ! failed${id}){\n`
 indent()
 elsebody+=add_body(this.orelse,scopes)
@@ -18975,20 +18964,20 @@ js+=prefix+'}\n' }
 return js}
 $B.ast.Tuple.prototype.to_js=function(scopes){return list_or_tuple_to_js.bind(this)('$B.fast_tuple',scopes)}
 $B.ast.TypeAlias.prototype.to_js=function(scopes){
-var type_param_scope=new Scope('type_params','type_params',this.type_params)
+let type_param_scope=new Scope('type_params','type_params',this.type_params)
 scopes.push(type_param_scope)
-var type_alias_scope=new Scope('type_alias','type_alias',this)
+let type_alias_scope=new Scope('type_alias','type_alias',this)
 scopes.push(type_alias_scope)
-var type_params_names=[]
+let type_params_names=[]
 check_type_params(this)
-for(var type_param of this.type_params){if(type_param instanceof $B.ast.TypeVar){type_params_names.push(type_param.name)}else if(type_param instanceof $B.ast.TypeVarTuple ||
+for(let type_param of this.type_params){if(type_param instanceof $B.ast.TypeVar){type_params_names.push(type_param.name)}else if(type_param instanceof $B.ast.TypeVarTuple ||
 type_param instanceof $B.ast.ParamSpec){type_params_names.push(type_param.name.id)}}
-for(var name of type_params_names){bind(name,scopes)}
-var qualified_name=qualified_scope_name(scopes,type_alias_scope)
-var value=this.value.to_js(scopes)
+for(let name of type_params_names){bind(name,scopes)}
+let qualified_name=qualified_scope_name(scopes,type_alias_scope)
+let value=this.value.to_js(scopes)
 scopes.pop()
 scopes.pop()
-var js=prefix+`$B.import('_typing')\n`
+let js=prefix+`$B.import('_typing')\n`
 js+=prefix+`var locals_${qualified_scope_name(scopes, type_param_scope)} = {}\n`
 let tp_func=`TYPE_PARAMS_OF_${this.name.id}`
 let globals_name=qualified_scope_name(scopes,scopes[0])
@@ -18998,7 +18987,7 @@ indent()
 js+=prefix+`var locals_${qualified_name} = {},\n`+
 prefix+tab+tab+`locals = locals_${qualified_name}, \n`+
 prefix+tab+tab+`type_params = $B.fast_tuple([])\n`
-for(var i=0,len=this.type_params.length;i < len;i++){js+=prefix+`type_params.push(locals.${type_params_names[i]} = `+
+for(let i=0,len=this.type_params.length;i < len;i++){js+=prefix+`type_params.push(locals.${type_params_names[i]} = `+
 `${this.type_params[i].to_js()})\n`}
 let get_value=prefix+`function get_value() {\n`
 indent()
@@ -19026,12 +19015,12 @@ return `$B.$call($B.module_getattr($B.imported._typing, 'TypeVar'), '${this.name
 `{[$B.KW]: [{infer_variance: true}]})`}
 $B.ast.TypeVarTuple.prototype.to_js=function(){return `$B.$call($B.module_getattr($B.imported._typing, 'TypeVarTuple'), '${this.name.id}')`}
 $B.ast.ParamSpec.prototype.to_js=function(){return `$B.$call($B.module_getattr($B.imported._typing, 'ParamSpec'), '${this.name.id}')`}
-$B.ast.UnaryOp.prototype.to_js=function(scopes){var operand=$B.js_from_ast(this.operand,scopes)
+$B.ast.UnaryOp.prototype.to_js=function(scopes){let operand=$B.js_from_ast(this.operand,scopes)
 if(this.op instanceof $B.ast.Not){return `! $B.$bool(${operand})`}
 if(typeof operand=="number" ||operand instanceof Number){if(this.op instanceof $B.ast.UAdd){return operand+''}else if(this.op instanceof $B.ast.USub){return-operand+''}}
-var method=opclass2dunder[this.op.constructor.$name],op_repr={UAdd:'+',USub:'-',Invert:'~'}[this.op.constructor.$name]
+let method=opclass2dunder[this.op.constructor.$name],op_repr={UAdd:'+',USub:'-',Invert:'~'}[this.op.constructor.$name]
 return `$B.call_special_unary(${operand}, '${method}', 'unary ${op_repr}')`}
-$B.ast.While.prototype.to_js=function(scopes){var id=make_id()
+$B.ast.While.prototype.to_js=function(scopes){let id=make_id()
 push_loop(scopes,this,id)
 var js=prefix+`var no_break_${id} = true\n`+loop_turns(id)
 js+=prefix+`while($B.set_lineno(frame, ${this.lineno}) && `
@@ -19050,8 +19039,8 @@ dedent()
 js+='\n'+prefix+'}\n'}
 return js}
 $B.ast.With.prototype.to_js=function(scopes){
-function add_item(item,js){var id=make_id()
-var s=prefix+`var mgr_${id} = `+
+function add_item(item,js){let id=make_id()
+let s=prefix+`var mgr_${id} = `+
 $B.js_from_ast(item.context_expr,scopes)+',\n'+
 prefix+`klass = $B.get_class(mgr_${id})\n`+
 prefix+`try {\n`
@@ -19077,9 +19066,9 @@ s+=prefix+'try {\n'
 indent()
 s+=prefix+'try {\n'
 indent()
-if(! $B.is_none(item.optional_vars)){var value={to_js:function(){return `value_${id}`}}
+if(! $B.is_none(item.optional_vars)){let value={to_js:function(){return `value_${id}`}}
 copy_position(value,_with)
-var assign=new $B.ast.Assign([item.optional_vars],value)
+let assign=new $B.ast.Assign([item.optional_vars],value)
 copy_position(assign,_with)
 s+=assign.to_js(scopes)+'\n'}
 s+=js
@@ -19121,30 +19110,32 @@ s+=prefix+`}\n`
 dedent()
 s+=prefix+`}\n`
 return s}
-var _with=this,scope=last_scope(scopes),lineno=this.lineno
+let _with=this,scope=last_scope(scopes),lineno=this.lineno
 scope.needs_stack_length=true
 indent(2)
-var inum=add_to_positions(scopes,this)
-var js=add_body(this.body,scopes)+'\n'
+let inum=add_to_positions(scopes,this)
+let js=add_body(this.body,scopes)+'\n'
 dedent(2)
-var in_generator=scopes.symtable.table.blocks.get(fast_id(scope.ast)).generator
-for(var item of this.items.slice().reverse()){js=add_item(item,js)}
+let in_generator=scopes.symtable.table.blocks.get(fast_id(scope.ast)).generator
+for(let item of this.items.slice().reverse()){js=add_item(item,js)}
 return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+js}
 $B.ast.Yield.prototype.to_js=function(scopes){
-var scope=last_scope(scopes)
+let scope=last_scope(scopes)
 if(scope.type !='def'){compiler_error(this,"'yield' outside function")}
 last_scope(scopes).is_generator=true
-var value=$B.is_none(this.value)? '_b_.None' :$B.js_from_ast(this.value,scopes)
+let value=$B.is_none(this.value)
+? '_b_.None'
+:$B.js_from_ast(this.value,scopes)
 return `yield ${value}`}
 $B.ast.YieldFrom.prototype.to_js=function(scopes){
-var scope=last_scope(scopes)
+let scope=last_scope(scopes)
 if(scope.type !='def'){compiler_error(this,"'yield' outside function")}
 scope.is_generator=true
-var value=$B.js_from_ast(this.value,scopes)
-var n=make_id()
-var res=`yield* (function* f(){\n`
+let value=$B.js_from_ast(this.value,scopes)
+let n=make_id()
+let res=`yield* (function* f(){\n`
 indent()
-var js=`
+let js=`
         var _i${n} = _b_.iter(${value.trimRight()}),
             _r${n}
         var failed${n} = false
@@ -19227,13 +19218,13 @@ var js=`
             }
         }
         return _r${n}`
-var lines=js.split('\n').slice(1)
-var head=lines[0].length-lines[0].trimLeft().length
-for(var line of lines){var trimmed=line.trimLeft(),tlen=trimmed.length
+let lines=js.split('\n').slice(1)
+let head=lines[0].length-lines[0].trimLeft().length
+for(let line of lines){let trimmed=line.trimLeft(),tlen=trimmed.length
 if(tlen==0){res+='\n'
 continue}
-var line_head=line.length-tlen
-var line_indent=(line_head-head)/4
+let line_head=line.length-tlen
+let line_indent=(line_head-head)/4
 if(line_indent < 0){console.warn('wrong indentation')
 line_indent=0}
 res+=prefix+tab.repeat(line_indent)+trimmed+'\n'}
@@ -19241,10 +19232,10 @@ dedent()
 res+=prefix+'})()'
 return res}
 var state={}
-$B.js_from_root=function(arg){var ast_root=arg.ast,symtable=arg.symtable,filename=arg.filename,src=arg.src,namespaces=arg.namespaces,imported=arg.imported
+$B.js_from_root=function(arg){let ast_root=arg.ast,symtable=arg.symtable,filename=arg.filename,src=arg.src,namespaces=arg.namespaces,imported=arg.imported
 if($B.show_ast_dump){console.log($B.ast_dump(ast_root))}
 if($B.compiler_check){$B.compiler_check(ast_root,symtable)}
-var scopes=[]
+let scopes=[]
 state.filename=filename
 scopes.symtable=symtable
 scopes.filename=filename
@@ -19256,13 +19247,13 @@ scopes.imports={}
 scopes.indent=0
 scopes.postpone_annotations=scopes.symtable.table.future.features &
 $B.CO_FUTURE_ANNOTATIONS
-var js_tab=$B.get_option('js_tab')
+let js_tab=$B.get_option('js_tab')
 tab=' '.repeat(js_tab)
-var js=ast_root.to_js(scopes)
+let js=ast_root.to_js(scopes)
 return{js,imports:scopes.imports}}
 $B.js_from_ast=function(ast,scopes){if(! scopes.symtable){throw Error('perdu symtable')}
 scopes=scopes ||[]
-if(ast.to_js !==undefined){if(ast.col_offset===undefined){var klass=ast.constructor.$name
+if(ast.to_js !==undefined){if(ast.col_offset===undefined){let klass=ast.constructor.$name
 if(['match_case'].indexOf(klass)==-1){console.log('no col_offset for',klass)
 console.log(ast)
 throw Error('no col offset')}}

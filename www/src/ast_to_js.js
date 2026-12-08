@@ -4,7 +4,7 @@
 var _b_ = $B.builtins
 
 function ast_dump(tree, indent) {
-    var attr,
+    let attr,
         value
     indent = indent || 0
     if (tree === _b_.None) {
@@ -21,8 +21,8 @@ function ast_dump(tree, indent) {
             return '[]'
         }
         res = '[\n'
-        var items = []
-        for (var x of tree) {
+        let items = []
+        for (let x of tree) {
             try {
                 items.push(ast_dump(x, indent + 1))
             } catch (err) {
@@ -46,12 +46,12 @@ function ast_dump(tree, indent) {
         }
         return `Constant(value=${$B.AST.$convert(value)})`
     }
-    var proto = Object.getPrototypeOf(tree).constructor
-    var res = '  '.repeat(indent) + proto.$name + '('
+    let proto = Object.getPrototypeOf(tree).constructor
+    let res = '  '.repeat(indent) + proto.$name + '('
     if ($B.ast_classes[proto.$name] === undefined) {
         console.log('no ast class', proto)
     }
-    var attr_names = $B.ast_classes[proto.$name].split(','),
+    let attr_names = $B.ast_classes[proto.$name].split(','),
         attrs = []
     // remove trailing * in attribute names
     attr_names = attr_names.map(x => (x.endsWith('*') || x.endsWith('?')) ?
@@ -79,7 +79,6 @@ function ast_dump(tree, indent) {
     return res
 }
 
-
 function string_from_ast_value(value) {
     // remove escaped "'" in string value
     return value.replace(new RegExp("\\\\'", 'g'), "'")
@@ -88,12 +87,12 @@ function string_from_ast_value(value) {
 
 function compiler_error(ast_obj, message, end) {
     prefix = ''
-    var exc = $B.EXC(_b_.SyntaxError, message)
+    let exc = $B.EXC(_b_.SyntaxError, message)
     exc.filename = state.filename
-    var src = exc.filename == '<string>' ?
+    let src = exc.filename == '<string>' ?
         undefined : $B.file_cache[exc.filename]
     if (src !== undefined) {
-        var lines = src.split('\n'),
+        let lines = src.split('\n'),
             line = lines[ast_obj.lineno - 1]
         exc.text = line
     } else {
@@ -116,17 +115,6 @@ function make_id() {
     return uuid
 }
 
-// The counter starts at random, so the same source compiles to a different
-// text in every page or process. A tool that compiles ahead of time sets it
-// before each file to get reproducible output. Returns the previous value.
-$B.id_counter = function(n) {
-    var was = uuid
-    if (n !== undefined) {
-        uuid = n
-    }
-    return was
-}
-
 function fast_id(obj) {
     // faster than calling _b_.id
     if (obj[$B.ID] !== undefined) {
@@ -145,7 +133,7 @@ function copy_position(target, origin) {
 $B.copy_position = copy_position
 
 function encode_position(lineno, end_lineno, col_offset, end_col_offset) {
-    var res
+    let res
     if (end_lineno == lineno) {
         res = `[${lineno},${col_offset},${end_col_offset - col_offset}]`
     } else {
@@ -167,7 +155,7 @@ $B.decode_position = function(pos) {
 
 function get_source_from_position(scopes, ast_obj) {
     scopes.lines = scopes.lines ?? scopes.src.split('\n')
-    var lines = scopes.lines,
+    let lines = scopes.lines,
         start_line = lines[ast_obj.lineno - 1],
         res
     if (start_line === undefined) {
@@ -177,8 +165,8 @@ function get_source_from_position(scopes, ast_obj) {
     if (ast_obj.end_lineno == ast_obj.lineno) {
         res = start_line.substring(ast_obj.col_offset, ast_obj.end_col_offset)
     } else {
-        var res = start_line.substr(ast_obj.col_offset),
-            line_num = ast_obj.lineno + 1
+        res = start_line.substr(ast_obj.col_offset)
+        let line_num = ast_obj.lineno + 1
         while (line_num < ast_obj.end_lineno) {
             res += lines[line_num - 1].trimLeft()
             line_num++
@@ -186,19 +174,6 @@ function get_source_from_position(scopes, ast_obj) {
         res += lines[ast_obj.end_lineno - 1].substr(0, ast_obj.end_col_offset).trimLeft()
     }
     return res.replace(new RegExp("'", 'g'), "\\'")
-}
-
-function get_names(ast_obj) {
-    // get all names used in ast object
-    var res = new Set()
-    if (ast_obj instanceof $B.ast.Name) {
-        res.add(ast_obj)
-    } else if (ast_obj instanceof $B.ast.Subscript) {
-        for (var item of get_names(ast_obj.value)) {
-            res.add(item)
-        }
-    }
-    return res
 }
 
 function last_scope(scopes) {
@@ -219,10 +194,6 @@ function qualified_scope_name(scopes, scope) {
     // Return the name of the locals object for a scope in scopes
     // scope defaults to the last item in scopes
     // If scope is not in scopes, add it at the end of scopes
-    if (scope !== undefined && ! (scope instanceof Scope)) {
-        console.log('bizarre', scope)
-        throw Error('scope étrange')
-    }
     var _scopes
     if (! scope) {
         _scopes = scopes.slice()
@@ -323,9 +294,6 @@ function make_search_namespaces(scopes) {
 }
 
 function mangle(scopes, scope, name) {
-    if (name.startsWith === undefined) {
-        console.log('name', name)
-    }
     if (name.startsWith('__') && ! name.endsWith('__')) {
         var ix = scopes.indexOf(scope)
         while (ix >= 0) {
@@ -351,20 +319,19 @@ function reference(scopes, scope, name) {
 }
 
 function get_binding_scope(name, scopes) {
-    var scope = $B.last(scopes),
-        up_scope = last_scope(scopes)
-    name = mangle(scopes, up_scope, name)
-    if (up_scope.globals && up_scope.globals.has(name)) {
+    var scope = $B.last(scopes)
+    name = mangle(scopes, scope, name)
+    if (scope.globals && scope.globals.has(name)) {
         scope = scopes[0]
-    } else if (up_scope.nonlocals.has(name)) {
-        for (var i = scopes.indexOf(up_scope) - 1; i >= 0; i--) {
+    } else if (scope.nonlocals.has(name)) {
+        for (let i = scopes.indexOf(scope) - 1; i >= 0; i--) {
             let block = scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
             if (block && Object.hasOwn(block.symbols, name)) {
-                return [name, scopes[i], up_scope]
+                return [name, scopes[i], scope]
             }
         }
     }
-    return [name, scope, up_scope]
+    return [name, scope]
 }
 
 function get_enclosing_scope(scopes, start) {
@@ -379,11 +346,11 @@ function get_enclosing_scope(scopes, start) {
 }
 
 function bind(name, scopes) {
-    var [name, scope, up_scope] = get_binding_scope(name, scopes)
-    if (up_scope.globals && up_scope.globals.has(name)) {
+    var [name, scope] = get_binding_scope(name, scopes)
+    if (scope.globals && scope.globals.has(name)) {
         scope = scopes[0]
-    } else if (up_scope.nonlocals.has(name)) {
-        for (var i = scopes.indexOf(up_scope) - 1; i >= 0; i--) {
+    } else if (scope.nonlocals.has(name)) {
+        for (var i = scopes.indexOf(scope) - 1; i >= 0; i--) {
             if(scopes[i].locals.has(name) ||
                     (scopes[i].maybe_locals && scopes[i].maybe_locals.has(name))){
                 return scopes[i]
@@ -391,10 +358,9 @@ function bind(name, scopes) {
         }
     }
     scope.locals.add(name)
-    var up_scope = last_scope(scopes)
-    if (up_scope.type == 'class' || up_scope !== scope) {
-        up_scope.maybe_locals = up_scope.maybe_locals ?? new Set()
-        up_scope.maybe_locals.add(name)
+    if (scope.type == 'class' || scope !== scope) {
+        scope.maybe_locals = scope.maybe_locals ?? new Set()
+        scope.maybe_locals.add(name)
     }
     return scope
 }
@@ -402,28 +368,28 @@ function bind(name, scopes) {
 var SF = $B.SYMBOL_FLAGS // in brython_builtins.js
 
 function name_reference(name, scopes, ast_obj) {
-    var scope = name_scope(name, scopes)
+    let scope = name_scope(name, scopes)
     return make_ref(name, scopes, scope, ast_obj)
 }
 
 function make_ref(name, scopes, scope, ast_obj) {
-    var test = false // name == 'record' && scopes[scopes.length - 1].name == "g"
+    let test = false // name == 'record' && scopes[scopes.length - 1].name == "g"
     if (test) {
         console.log('make ref', name, scopes.slice(), scope)
     }
     if (scope.found) {
-        var res = reference(scopes, scope.found, name)
+        let res = reference(scopes, scope.found, name)
         if (test) {
             console.log('res', res)
         }
         return res
     } else {
-        var inum = add_to_positions(scopes, ast_obj)
+        let inum = add_to_positions(scopes, ast_obj)
         if (scope.resolve == 'all') {
-            var scope_names = make_search_namespaces(scopes)
+            let scope_names = make_search_namespaces(scopes)
             return `$B.resolve_in_scopes('${name}', ${inum})`
         } else if (scope.resolve == 'local') {
-            return `$B.resolve_local('${name}', ${inum})`
+            return `$B.RSL('${name}', ${inum})`
         } else if (scope.resolve == 'global') {
             return `$B.resolve_global('${name}', _frame_obj, ${inum})`
         } else if (Array.isArray(scope.resolve)) {
@@ -437,16 +403,9 @@ function make_ref(name, scopes, scope, ast_obj) {
     }
 }
 
-function local_scope(name, scope) {
-    // Search name in locals of scope, and of its parents if
-    // scope is a "subscope"
-    var s = scope
-    while (true) {
-        if (s.locals.has(name)) {
-            return {found: true, scope: s}
-        }
-        return {found: false}
-    }
+function in_local_scope(name, scope) {
+    // Search name in locals of scope
+    return scope.locals.has(name)
 }
 
 function name_scope(name, scopes) {
@@ -462,17 +421,13 @@ function name_scope(name, scopes) {
         // case of Expression
         return {found: false, resolve: 'all'}
     }
-    var scope = $B.last(scopes),
-        up_scope = last_scope(scopes)
+    var scope = $B.last(scopes)
     name = mangle(scopes, scope, name)
 
     // Use symtable to detect if the name is local to the block
-    if (up_scope.ast === undefined) {
-        console.log('no ast', scope)
-    }
-    block = scopes.symtable.table.blocks.get(fast_id(up_scope.ast))
+    block = scopes.symtable.table.blocks.get(fast_id(scope.ast))
     if (block === undefined) {
-        console.log('no block', scope, scope.ast, 'id', fast_id(up_scope.ast))
+        console.log('no block', scope, scope.ast, 'id', fast_id(scope.ast))
         console.log('scopes', scopes.slice())
         console.log('symtable', scopes.symtable)
     }
@@ -481,9 +436,11 @@ function name_scope(name, scopes) {
     }
     var flags = $B.str_dict_get(block.symbols, name)
     if (flags === $B.NULL) {
-        console.log('name', name, 'not in symbols of block', block)
-        console.log('symtables', scopes.symtable)
-        console.log('scopes', scopes.slice())
+        if (test) {
+            console.log('name', name, 'not in symbols of block', block)
+            console.log('symtables', scopes.symtable)
+            console.log('scopes', scopes.slice())
+        }
         return {found: false, resolve: 'all'}
     }
     let __scope = (flags >> SF.SCOPE_OFF) & SF.SCOPE_MASK,
@@ -492,7 +449,7 @@ function name_scope(name, scopes) {
         console.log('block', block, 'is local', is_local, '__scope', __scope)
         console.log('flags', flags, 'scopeoff', SF.SCOPE_OFF, 'scope mask', SF.SCOPE_MASK)
     }
-    if (up_scope.ast instanceof $B.ast.ClassDef && name == up_scope.name) {
+    if (scope.ast instanceof $B.ast.ClassDef && name == scope.name) {
         return {found: false, resolve: 'own_class_name'}
     }
     if (test) {
@@ -501,11 +458,7 @@ function name_scope(name, scopes) {
     if (is_local) {
         // name is local (symtable) but may not have yet been bound in scope
         // If scope is a "subscope", look in its parents
-        var l_scope = local_scope(name, scope)
-        if (test) {
-            console.log('l_scope', l_scope)
-        }
-        if (! l_scope.found) {
+        if (! scope.locals.has(name)) {
             if (block.type == SF.TYPE_CLASS) {
                 // In class definition, unbound local variables are looked up
                 // in the global namespace (Language Reference 4.2.2)
@@ -520,16 +473,16 @@ function name_scope(name, scopes) {
             }
             return {found: false, resolve: 'local'}
         } else {
-            return {found: l_scope.scope}
+            return {found: scope}
         }
-    } else if (up_scope.globals.has(name)) {
+    } else if (scope.globals.has(name)) {
         var global_scope = scopes[0]
         if (global_scope.locals.has(name)) {
             return {found: global_scope}
         }
         scope.needs_frames = true
         return {found: false, resolve: 'global'}
-    } else if (up_scope.nonlocals.has(name)) {
+    } else if (scope.nonlocals.has(name)) {
         // Search name in the surrounding scopes, using symtable
         if (test) {
             console.log(name, 'is nonlocal !!!')
@@ -569,7 +522,7 @@ function name_scope(name, scopes) {
             if (test) {
                 console.log('found in locals of', scopes[i])
             }
-            return {found: scopes[i]} // reference(scopes, scopes[i], name)
+            return {found: scopes[i]}
         } else if (block && $B.str_dict_contains(block.symbols, name)) {
             flags = $B.str_dict_get(block.symbols, name)
             let __scope = (flags >> SF.SCOPE_OFF) & SF.SCOPE_MASK
@@ -599,22 +552,24 @@ function name_scope(name, scopes) {
             return {found: false, resolve: 'all'}
         }
     }
+
     if (builtins_scope.locals.has(name)) {
         return {found: builtins_scope}
     }
 
-    var scope_names = make_search_namespaces(scopes)
+    let scope_names = make_search_namespaces(scopes)
     return {found: false, resolve: scope_names}
 }
 
 function resolve_in_namespace(name, ns) {
     if (ns.$proxy) {
         // namespace is a proxy around the locals argument of exec()
-        return ns[name] === undefined ? {found: false} :
-                            {found: true, value: ns[name]}
+        return ns[name] === undefined
+            ? {found: false}
+            : {found: true, value: ns[name]}
     }
     if ($B.exact_type(ns, $B.module)) {
-        var res = $B.module.tp_getattro(ns, name)
+        let res = $B.module.tp_getattro(ns, name)
         if (res !== $B.NULL) {
             return {found: true, value: res}
         } else {
@@ -629,66 +584,6 @@ function resolve_in_namespace(name, ns) {
         return {found: true, value: ns[name]}
     }
     return {found: false}
-}
-
-$B.resolve = function(name) {
-    var checked = new Set(),
-        current_globals,
-        frame_obj = $B.frame_obj,
-        frame
-
-    while (frame_obj !== null) {
-        frame = frame_obj.frame
-        if (current_globals === undefined) {
-            current_globals = frame[3]
-        } else if (frame[3] !== current_globals) {
-            let v = resolve_in_namespace(name, current_globals)
-            if (v.found) {
-                return v.value
-            }
-            checked.add(current_globals)
-            current_globals = frame[3]
-        }
-        let v = resolve_in_namespace(name, frame[1])
-        if (v.found) {
-            return v.value
-        }
-        frame_obj = frame_obj.prev
-    }
-    if (! checked.has(frame[3])) {
-        var v = resolve_in_namespace(name, frame[3])
-        if (v.found) {
-            return v.value
-        }
-    }
-    if (builtins_scope.locals.has(name)) {
-        return _b_[name]
-    }
-    throw $B.name_error(name)
-}
-
-$B.resolve_local = function(name, inum) {
-    // Translation of a reference to "name" when symtable reports that "name"
-    // is local, but it has not been bound in scope locals
-    if ($B.frame_obj !== null) {
-
-        var frame = $B.frame_obj.frame
-        if (frame[1].hasOwnProperty) {
-            if (frame[1].hasOwnProperty(name)) {
-                return frame[1][name]
-            }
-        } else {
-            var value = frame[1][name]
-            if (value !== undefined) {
-                return value
-            }
-        }
-    }
-    var exc = $B.EXC(_b_.UnboundLocalError, `cannot access local variable ` +
-              `'${name}' where it is not associated with a value`)
-    exc.name = name
-    $B.set_inum(inum)
-    throw exc
 }
 
 function search_in_exec_frame(name, frame) {
@@ -736,7 +631,7 @@ function search_in_exec_frame(name, frame) {
     return res
 }
 
-$B.resolve_enclosing = function(name) {
+$B.resolve_enclosing = function(name, inum) {
     let test = false // name == "__annotate__"
     let frame_obj = $B.frame_obj
     if (frame_obj !== null) {
@@ -772,7 +667,6 @@ $B.resolve_enclosing = function(name) {
 }
 
 $B.resolve_in_scopes = function(name, inum) {
-    var test = false // name == 'a'
     let res = $B.resolve_enclosing(name)
     if (res === $B.NULL) {
         let exc = $B.name_error(name)
@@ -1352,13 +1246,13 @@ function maybe_add_static(attr, scopes) {
 
 function add_to_positions(scopes, ast_obj) {
     // add a positions table to the list of positions for current frame
-    var up_scope = last_scope(scopes)
-    up_scope.positions = up_scope.positions ?? []
-    up_scope.positions[up_scope.positions.length] = encode_position(
+    let scope = $B.last(scopes)
+    scope.positions = scope.positions ?? []
+    scope.positions[scope.positions.length] = encode_position(
         ast_obj.lineno, ast_obj.end_lineno,
         ast_obj.col_offset, ast_obj.end_col_offset
     )
-    var inum = 1 + 2 * (up_scope.positions.length - 1)
+    var inum = 1 + 2 * (scope.positions.length - 1)
     ast_obj.inum = inum
     return inum
 }
@@ -1376,7 +1270,7 @@ function annotation_to_str(obj, scopes) {
     return get_source_from_position(scopes, obj)
 }
 
-function annotation_code(scopes, scope, ref) {
+function annotation_code(scopes, scope) {
     // Create function `annotate` inside the class defition JS code
     // Object is passed to py_type.js/$B.class_constructor and handled in
     // py_type.js / make_annotate_func()
@@ -1529,7 +1423,7 @@ $B.ast.Assign.prototype.to_js = function(scopes) {
     function assign_one(target, value) {
         if (target instanceof $B.ast.Name) {
             let js = ''
-            var [name, binding_scope, up_scope] = get_binding_scope(target.id, scopes)
+            let [name, binding_scope] = get_binding_scope(target.id, scopes)
             if (binding_scope.locals.has(name)) {
                 // reassigning the same id in a scope: must call __del__ on
                 // the replaced object (needed at least for memoryview)
@@ -1582,7 +1476,7 @@ $B.ast.Assign.prototype.to_js = function(scopes) {
         for (var elt of target.elts) {
             if (elt instanceof $B.ast.Starred) {
                 assigns.push(assign_one(elt, `${iter_id}.read_rest()`))
-            }else if(elt instanceof $B.ast.List ||
+            }else if (elt instanceof $B.ast.List ||
                     elt instanceof $B.ast.Tuple){
                 assigns.push(assign_many(elt, `${iter_id}.read_one()`))
             } else {
@@ -1752,6 +1646,7 @@ $B.ast.AsyncWith.prototype.to_js = function(scopes) {
     indent(2)
     var js = add_body(this.body, scopes) + '\n'
     dedent(2)
+
     var has_generator = scope.is_generator
     for (let item of this.items.slice().reverse()) {
         js = add_item(item, js)
@@ -1860,10 +1755,10 @@ $B.ast.BinOp.prototype.to_js = function(scopes) {
 }
 
 $B.ast.BoolOp.prototype.to_js = function(scopes) {
-    // The expression x and y first evaluates x; if x is false, its value is
+    // The expression 'x and y' first evaluates x; if x is false, its value is
     // returned; otherwise, y is evaluated and the resulting value is
     // returned.
-    // The expression x or y first evaluates x; if x is true, its value is
+    // The expression 'x or y' first evaluates x; if x is true, its value is
     // returned; otherwise, y is evaluated and the resulting value is
     // returned.
     var tests = []
@@ -1888,8 +1783,8 @@ $B.ast.BoolOp.prototype.to_js = function(scopes) {
             }
         }
     }
-    return '(' + tests.join('') + ')'
 
+    return '(' + tests.join('') + ')'
 }
 
 $B.ast.Break.prototype.to_js = function(scopes) {
@@ -1898,7 +1793,9 @@ $B.ast.Break.prototype.to_js = function(scopes) {
         compiler_error(this, "'break' outside loop")
     }
     var js = ''
-    // identify the For or While loop associated with the break
+    // Identify the For or While loop associated with the break.
+    // Create a variable no_break_<id> to handle the 'else' clause of such
+    // loops
     for (let [ast_obj, id] of loops.slice().reverse()) {
         if(ast_obj instanceof $B.ast.For ||
                 ast_obj instanceof $B.ast.While){
@@ -2028,15 +1925,15 @@ function make_args(scopes) {
 
 $B.ast.ClassDef.prototype.to_js = function(scopes) {
     // scope where class name is bound
-    var binding_scope = bind(this.name, scopes)
+    let binding_scope = bind(this.name, scopes)
 
     // scope for name resolution: first scope above current scope that is not
     // a class
     let enclosing_scope = get_enclosing_scope(scopes, binding_scope)
 
-    var class_scope = new Scope(this.name, 'class', this)
+    let class_scope = new Scope(this.name, 'class', this)
 
-    var js = '',
+    let js = '',
         locals_name = 'locals_' + qualified_scope_name(scopes, class_scope),
         ref = this.name + make_id(),
         glob = scopes[0].name,
@@ -2052,20 +1949,21 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
     }
 
     js += prefix + `$B.set_lineno(frame, ${this.lineno}, 'ClassDef')\n`
-    var qualname = lexical_qualname(this.name, scopes)
+    let qualname = lexical_qualname(this.name, scopes)
 
-    var bases = this.bases.map(x =>
+    let bases = this.bases.map(x =>
         x instanceof $B.ast.Starred ?
             `...$B.make_js_iterator(${$B.js_from_ast(x.value, scopes)})` :
             $B.js_from_ast(x, scopes))
-    var has_type_params = this.type_params.length > 0
+    let has_type_params = this.type_params.length > 0
+    let name_map = new Map()
     if (has_type_params) {
         check_type_params(this)
         js += prefix + `function TYPE_PARAMS_OF_${this.name}() {\n`
         indent()
         js += prefix + `$B.import('_typing')\n` +
               prefix + `var _typing = $B.imported._typing\n`
-        var params = [],
+        let params = [],
             need_typing_module
         for (let item of this.type_params) {
             if (item instanceof $B.ast.TypeVar) {
@@ -2084,9 +1982,8 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
                   prefix + `var Unpack = $B.module_getattr(typing, 'Unpack')\n` +
                   prefix + `var unpack = x => $B.$getitem(Unpack, x)\n`
         }
-        var name_map = new Map()
         for (let item of this.type_params) {
-            var name,
+            let name,
                 param_type = item.constructor.$name
             if (['TypeVar', 'TypeVarTuple', 'ParamSpec'].includes(param_type)) {
                 name = item.name
@@ -2102,10 +1999,11 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
                 ` $B.fast_tuple([${params.join(', ')}]))\n`
     }
 
-    var metaclass,
+    let metaclass,
         kwds = []
-    for (var keyword of this.keywords) {
-        var kw_value = $B.js_from_ast(keyword.value, scopes)
+
+    for (let keyword of this.keywords) {
+        let kw_value = $B.js_from_ast(keyword.value, scopes)
         kwds.push(`${keyword.arg}: ` + kw_value)
         if (keyword.arg == 'metaclass') {
             metaclass = keyword.value
@@ -2113,9 +2011,9 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
     }
 
     // Detect doc string
-    var docstring = extract_docstring(this, scopes)
+    let docstring = extract_docstring(this, scopes)
 
-    var inum = add_to_positions(scopes, this)
+    let inum = add_to_positions(scopes, this)
 
     js += prefix + `var ${ref} = (function(name, bases, keywords) {\n`
     indent()
@@ -2153,8 +2051,8 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
           prefix + `}\n`
 
     if (has_type_params) {
-        var tp_refs = []
-        for (var item of this.type_params) {
+        let tp_refs = []
+        for (let item of this.type_params) {
             tp_refs.push(`${name_map.get(item)}`)
         }
         js += prefix + `locals.__type_params__ = $B.fast_tuple([${tp_refs.join(', ')}])\n`
@@ -2162,11 +2060,11 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
 
     scopes.push(class_scope)
 
-    var index_for_positions = js.length
+    let index_for_positions = js.length
 
     js += add_body(this.body, scopes) + '\n'
 
-    var static_attrs = []
+    let static_attrs = []
     if (class_scope.static_attributes) {
         static_attrs = Array.from(class_scope.static_attributes).map(x => `"${x}"`)
     }
@@ -2180,7 +2078,7 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
 
     scopes.pop()
 
-    js += annotation_code(scopes, class_scope, class_ref)
+    js += annotation_code(scopes, class_scope)
 
     js += prefix + `$B.make_annotate_func(class_dict, annotate, frame)\n`
 
@@ -2206,8 +2104,8 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
         js += prefix + '}\n'
     }
 
-    var scope_name = make_scope_name(scopes, binding_scope)
-    var class_ref = scope_name + '.' + mangle(scopes, binding_scope, this.name)
+    let scope_name = make_scope_name(scopes, binding_scope)
+    let class_ref = scope_name + '.' + mangle(scopes, binding_scope, this.name)
 
     js += prefix
     if (decorated) {
@@ -2223,7 +2121,7 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
     }
     if (decorated) {
         js += prefix + reference(scopes, binding_scope, this.name) + ' = '
-        var decorate = class_ref
+        let decorate = class_ref
         for (let dec of decorators.reverse()) {
             decorate = `$B.$call(${dec}, ${decorate})`
         }
@@ -2241,8 +2139,11 @@ $B.ast.Compare.prototype.to_js = function(scopes) {
         prefix
 
     for (var i = 0; i < len; i++) {
-        var name = this.ops[i].$name ? this.ops[i].$name : this.ops[i].constructor.$name,
-            op = opclass2dunder[name],
+        var name = this.ops[i].$name
+            ? this.ops[i].$name
+            : this.ops[i].constructor.$name
+
+        let op = opclass2dunder[name],
             right = this.comparators[i]
         if (op === undefined) {
             console.log('op undefined', this.ops[i])
@@ -2279,7 +2180,8 @@ $B.ast.comprehension.prototype.to_js = function(scopes) {
     var id = make_id(),
         iter = $B.js_from_ast(this.iter, scopes)
 
-    var js = prefix + `var next_func_${id} = $B.make_js_iterator(${iter}, frame, ${this.lineno})\n` +
+    var js = prefix + `var next_func_${id} = $B.make_js_iterator(${iter}, ` +
+             `frame, ${this.lineno})\n` +
              loop_turns(id) +
              prefix + `for (var next_${id} of next_func_${id}) {\n`
     indent()
@@ -2292,7 +2194,7 @@ $B.ast.comprehension.prototype.to_js = function(scopes) {
     copy_position(assign, this.target)
     js += assign.to_js(scopes) + '\n'
 
-    for (var _if of this.ifs) {
+    for (let _if of this.ifs) {
         js += prefix + `if ($B.$bool(${$B.js_from_ast(_if, scopes)})) {\n`
         indent()
     }
@@ -2484,16 +2386,18 @@ $B.ast.For.prototype.to_js = function(scopes) {
     var inum = add_to_positions(scopes, this.iter)
 
     if (this instanceof $B.ast.AsyncFor) {
-        js += prefix + `var no_break_${id} = true,\n` +
-              prefix + tab + tab + `iter_${id} = ${iter},\n` +
-              prefix + tab + tab + `type_${id} = _b_.type.$factory(iter_${id})\n` +
-              prefix + `iter_${id} = $B.$call($B.$getattr(type_${id}, "__aiter__"), iter_${id})\n` +
+        js += prefix + `let no_break_${id} = true\n` +
+              prefix + `let iter_${id} = ${iter}\n` +
+              prefix + `let type_${id} = _b_.type.$factory(iter_${id})\n` +
+              prefix + `iter_${id} = $B.$call($B.$getattr(type_${id}, ` +
+                  `"__aiter__"), iter_${id})\n` +
               loop_turns(id) +
               prefix + `while (true) {\n`
         indent()
         js += loop_check(id) +
               prefix + `try {\n`+
-              prefix + tab + `var next_${id} = await $B.promise($B.$call(_b_.anext, iter_${id}))\n` +
+              prefix + tab + `var next_${id} = await ` +
+                  `$B.promise($B.$call(_b_.anext, iter_${id}))\n` +
               prefix + `} catch (err) {\n`+
               prefix + tab + `if ($B.is_exc(err, [_b_.StopAsyncIteration])) {\n` +
               prefix + tab + tab + `break\n` +
@@ -2744,9 +2648,11 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
               prefix + `var _typing = $B.imported._typing\n` +
               prefix + `var locals_${type_params_ref} = $B.empty_dict(),\n` +
               prefix + tab + tab + `locals = locals_${type_params_ref},\n` +
-              prefix + tab + tab + `frame = ['${type_params_ref}', locals, ${JSON.stringify(gname)}, ${globals_name}],\n` +
+              prefix + tab + tab + `frame = ['${type_params_ref}', locals, ` +
+                  `${JSON.stringify(gname)}, ${globals_name}],\n` +
               prefix + tab + tab + `type_params = []\n` +
-              prefix + `$B.enter_frame(frame, ${JSON.stringify(scopes.filename)}, ${this.lineno})\n`
+              prefix + `$B.enter_frame(frame, ` +
+                  `${JSON.stringify(scopes.filename)}, ${this.lineno})\n`
         for (var item of this.type_params) {
             type_params += type_param_in_def(item, type_params_ref, scopes)
         }
@@ -2931,12 +2837,14 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
             class_ref = class_scope.name, // XXX qualname
             refs = class_ref.split('.').map(x => `'${x}'`)
         js += prefix + `locals.ob_type =  locals.__class__ = ` +
-                  `$B.get_method_class(${name2}, ${scope_ref}, "${class_ref}", [${refs}])\n`
+                  `$B.get_method_class(${name2}, ${scope_ref}, ` +
+                  `"${class_ref}", [${refs}])\n`
     }
 
     js += function_body + '\n'
 
-    if ((! this.$is_lambda) && ! ($B.last(this.body) instanceof $B.ast.Return)) {
+    if ((! this.$is_lambda) && !
+            ($B.last(this.body) instanceof $B.ast.Return)) {
         // add an explicit "return None"
         js += prefix + 'return $B.trace_return_and_leave(frame, _b_.None)\n'
     }
@@ -3007,8 +2915,8 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         }
     }
     var varnames = parameters.concat(locals)
-    // Set attribute $is_func to distinguish Brython functions from JS
-    // Used in py_dom.js / DOMNode.__getattribute__
+    // Set attribute $is_method
+    // Used in py_exception.js / $B.offer_suggestions_for_name_error
     if (in_class) {
         js += prefix + `${name2}.$is_method = true\n`
     }
@@ -3093,10 +3001,13 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         js += prefix + `${name2}.__annotate__ = function(format) {\n`
         indent()
         js += prefix + `var locals = {format}\n` +
-              prefix + `var frame = ['__annotate__', locals, ${JSON.stringify(gname)}, ${globals_name}]\n` +
+              prefix + `var frame = ['__annotate__', locals, ` +
+                  `${JSON.stringify(gname)}, ${globals_name}]\n` +
               prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
               prefix + `frame.positions = $B.frame_obj.prev.frame.positions\n` +
-              prefix + `frame.positions.push([${this.lineno}, ${this.end_lineno}, ${this.col_offset}, ${this.end_col_offset}])\n` +
+              prefix + `frame.positions.push([${this.lineno}, ` +
+                  `${this.end_lineno}, ${this.col_offset}, ` +
+                  `${this.end_col_offset}])\n` +
               prefix + 'try {\n'
         indent()
         js += prefix + `if (format == 1 || format == 2) {\n` +
@@ -3212,7 +3123,8 @@ function genexpr_iterator(genexpr, scopes, comp, head, outmost_expr) {
           prefix + tab + `$B.enter_frame(frame, __file__, ${genexpr.lineno})\n` +
           prefix + `}\n` +
           prefix + `if (iterators_${id}.length == 0) {\n` +
-          prefix + tab + `iterators_${id}.push($B.make_js_iterator(locals['.0'], frame, ${genexpr.lineno}))\n` +
+          prefix + tab + `iterators_${id}.push($B.make_js_iterator(` +
+              `locals['.0'], frame, ${genexpr.lineno}))\n` +
           prefix + `}\n` +
           prefix + `while (true) {\n`
     indent()
@@ -3248,11 +3160,14 @@ function genexpr_iterator(genexpr, scopes, comp, head, outmost_expr) {
         }
         if (level < last) {
             var next_clause = clauses[level + 1]
-            js += prefix + `iterators_${id}[++level_${id}] = $B.make_js_iterator(` +
-                      `${$B.js_from_ast(next_clause.iter, scopes)}, frame, ${next_clause.lineno})\n` +
+            js += prefix + `iterators_${id}[++level_${id}] = ` +
+                      `$B.make_js_iterator(` +
+                      `${$B.js_from_ast(next_clause.iter, scopes)}, frame, ` +
+                      `${next_clause.lineno})\n` +
                   prefix + `continue\n`
         } else {
-            js += prefix + `return {done: false, value: ${$B.js_from_ast(genexpr.elt, scopes)}}\n`
+            js += prefix + `return {done: false, value: ` +
+                `${$B.js_from_ast(genexpr.elt, scopes)}}\n`
         }
         dedent(2)
     }
@@ -3312,13 +3227,15 @@ $B.ast.GeneratorExp.prototype.to_js = function(scopes) {
         return genexpr_iterator(this, scopes, comp, head, outmost_expr)
     }
 
-    var js = prefix + `var gen${id} = $B.generator.$factory(${has_await ? 'async ' : ''}function*(expr){\n`
+    var js = prefix + `var gen${id} = $B.generator.$factory(` +
+        `${has_await ? 'async ' : ''}function*(expr){\n`
 
     // special case for first generator
     var first = this.generators[0]
     indent()
     js += prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
-          prefix + `var next_func_${id} = $B.make_js_iterator(expr, frame, ${this.lineno})\n` +
+          prefix + `var next_func_${id} = $B.make_js_iterator(expr, frame, ` +
+              `${this.lineno})\n` +
           loop_turns(id) +
           prefix + `for (var next_${id} of next_func_${id}) {\n`
     indent()
@@ -3378,12 +3295,14 @@ $B.ast.GeneratorExp.prototype.to_js = function(scopes) {
     }
     dedent()
     js += prefix + `}catch(err){\n` +
-          (has_await ? prefix + tab + '$B.restore_frame_obj(save_frame_obj, locals)\n' : '') +
+          (has_await ? prefix + tab +
+              '$B.restore_frame_obj(save_frame_obj, locals)\n' : '') +
           prefix + tab + `$B.leave_frame()\n` +
           prefix + tab + `throw err\n` +
           prefix + `}\n`
     dedent()
-    js += (has_await ? prefix +'\n$B.restore_frame_obj(save_frame_obj, locals);' : '')
+    js += (has_await ? prefix +
+        '\n$B.restore_frame_obj(save_frame_obj, locals);' : '')
 
     for (var i = 0; i < nb_paren - 1; i++) {
         js += prefix + '}\n'
@@ -3451,6 +3370,7 @@ $B.ast.Import.prototype.to_js = function(scopes) {
     var js = prefix + `$B.set_lineno(frame, ${this.lineno})\n`
     var inum = add_to_positions(scopes, this)
     let importer = this.is_lazy ? '_lazy_import' : 'import'
+
     for (var alias of this.names) {
         js += prefix + `$B.${importer}("${alias.name}", [], `
         if (alias.asname && alias.asname !== _b_.None) {
@@ -3483,12 +3403,7 @@ $B.ast.ImportFrom.prototype.to_js = function(scopes) {
         }
     }
     let inum = add_to_positions(scopes, this)
-    /*
-    let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n`
-    for (let name of this.names) {
-        js += prefix + `$B.$import_from("${this.module || ''}", ` +
-            `'${name.name}', `
-    */
+
     can_be_lazy = false // XXX reset when bugs are fixed
 
     // lazy import by default, except in scope where it can't
@@ -3554,19 +3469,18 @@ $B.ast.ImportFrom.prototype._check = function(scopes){
             break
         }
     }
-
 }
 
 $B.ast.Interactive.prototype.to_js = function(scopes) {
     mark_parents(this)
     // create top scope
-    var name = init_scopes.bind(this)('module', scopes)
+    let name = init_scopes.bind(this)('module', scopes)
 
-    var module_id = name,
+    let module_id = name,
         global_name = make_scope_name(scopes),
         mod_name = module_name(scopes)
 
-    var js = `// Javascript code generated from ast\n` +
+    let js = `// Javascript code generated from ast\n` +
              `var $B = __BRYTHON__,\n_b_ = $B.builtins,\n`
 
     js += `${global_name} = {}, // $B.imported["${mod_name}"],\n` +
@@ -3578,7 +3492,8 @@ $B.ast.Interactive.prototype.to_js = function(scopes) {
           `locals.__doc__ = ${extract_docstring(this, scopes)}\n`
 
     if (! scopes.imported) {
-          js += `locals.__annotations__ = locals.__annotations__ || $B.empty_dict()\n`
+          js += `locals.__annotations__ = locals.__annotations__ || ` +
+              `$B.empty_dict()\n`
     }
 
 
@@ -3599,7 +3514,6 @@ $B.ast.Interactive.prototype.to_js = function(scopes) {
           `}`
     scopes.pop()
 
-    console.log('Interactive', js)
     return js
 }
 
@@ -3743,7 +3657,8 @@ function pattern_bindings(pattern) {
             let err_msg = 'alternative patterns bind different names'
             for (var i = 1; i < pattern.patterns.length; i++) {
                 let _bindings = pattern_bindings(pattern.patterns[i])
-                if (_bindings.length !== bindings.length || !bindings.every((_, j) => bindings[j] === _bindings[j])) {
+                if (_bindings.length !== bindings.length ||
+                        !bindings.every((_, j) => bindings[j] === _bindings[j])) {
                     compiler_error(pattern, err_msg)
                 }
             }
@@ -3785,7 +3700,8 @@ $B.ast.MatchAs.prototype.to_js = function(scopes) {
         params = `capture: '${name}'`
     } else {
         var pattern = $B.js_from_ast(this.pattern, scopes)
-        if (this.pattern instanceof $B.ast.MatchAs && ! $B.is_none(this.pattern.name)) {
+        if (this.pattern instanceof $B.ast.MatchAs && !
+                $B.is_none(this.pattern.name)) {
             // put inner MatchAs pattern inside a one-element group, otherwise
             // the inner MatchAs name would be overridden by this MatchAs name
             pattern = `group: [{${pattern}}]`
@@ -3803,7 +3719,7 @@ $B.ast.MatchAs.prototype.to_js = function(scopes) {
 }
 
 $B.ast.MatchClass.prototype.to_js = function(scopes) {
-    var names = []
+    let names = []
     for (let pattern of this.patterns.concat(this.kwd_patterns)) {
         let name = pattern.name
         if (! $B.is_none(name)) {
@@ -3825,9 +3741,9 @@ $B.ast.MatchClass.prototype.to_js = function(scopes) {
         names.push(kwd_attr)
     }
 
-    var cls = $B.js_from_ast(this.cls, scopes),
+    let cls = $B.js_from_ast(this.cls, scopes),
         patterns = this.patterns.map(x => `{${$B.js_from_ast(x, scopes)}}`)
-    var kw = []
+    let kw = []
     for (let i = 0, len = this.kwd_patterns.length; i < len; i++) {
         kw.push(this.kwd_attrs[i] + ': {' +
             $B.js_from_ast(this.kwd_patterns[i], scopes) + '}')
@@ -3847,7 +3763,7 @@ $B.ast.MatchMapping.prototype.to_js = function(scopes) {
                 'mapping pattern keys may only match literals and attribute lookups')
         }
     }
-    var names = []
+    let names = []
     for (let pattern of this.patterns) {
         if (pattern instanceof $B.ast.MatchAs && ! $B.is_none(pattern.name)) {
             if (names.indexOf(pattern.name) > -1) {
@@ -3857,7 +3773,7 @@ $B.ast.MatchMapping.prototype.to_js = function(scopes) {
             names.push(pattern.name)
         }
     }
-    var items = []
+    let items = []
     for (let i = 0, len = this.keys.length; i < len; i++) {
         let key_prefix = this.keys[i] instanceof $B.ast.Constant ?
                             'literal: ' : 'value: ',
@@ -3865,7 +3781,7 @@ $B.ast.MatchMapping.prototype.to_js = function(scopes) {
             value = $B.js_from_ast(this.patterns[i], scopes)
         items.push(`[{${key_prefix}${key}}, {${value}}]`)
     }
-    var js = 'mapping: [' + items.join(', ') + ']'
+    let js = 'mapping: [' + items.join(', ') + ']'
     if (! $B.is_none(this.rest)) {
         js += `, rest: '${this.rest}'`
     }
@@ -3875,18 +3791,18 @@ $B.ast.MatchMapping.prototype.to_js = function(scopes) {
 $B.ast.MatchOr.prototype.to_js = function(scopes) {
     is_irrefutable(this)
     pattern_bindings(this)
-    var items = []
-    for (var alt of this.patterns) {
+    let items = []
+    for (let alt of this.patterns) {
         items.push(`{${$B.js_from_ast(alt, scopes)}}`)
     }
-    var js = items.join(', ')
+    let js = items.join(', ')
     return `or: [${js}]`
 }
 
 $B.ast.MatchSequence.prototype.to_js = function(scopes) {
-    var items = [],
+    let items = [],
         names = []
-    for (var pattern of this.patterns) {
+    for (let pattern of this.patterns) {
         if (pattern instanceof $B.ast.MatchAs && ! $B.is_none(pattern.name)) {
             if (names.indexOf(pattern.name) > -1) {
                 compiler_error(pattern,
@@ -3900,7 +3816,7 @@ $B.ast.MatchSequence.prototype.to_js = function(scopes) {
 }
 
 $B.ast.MatchSingleton.prototype.to_js = function() {
-    var value = this.value === true ? '_b_.True' :
+    let value = this.value === true ? '_b_.True' :
                 this.value === false ? '_b_.False' :
                 '_b_.None'
 
@@ -3908,7 +3824,7 @@ $B.ast.MatchSingleton.prototype.to_js = function() {
 }
 
 $B.ast.MatchStar.prototype.to_js = function() {
-    var name = $B.is_none(this.name) ? '_' : this.name
+    let name = $B.is_none(this.name) ? '_' : this.name
     return `capture_starred: '${name}'`
 }
 
@@ -3932,14 +3848,14 @@ $B.ast.Module.prototype.to_js = function(scopes) {
     }
     mark_parents(this)
     // create top scope; namespaces can be passed by exec()
-    var name = init_scopes.bind(this)('module', scopes),
+    let name = init_scopes.bind(this)('module', scopes),
         namespaces = scopes.namespaces
 
-    var module_id = name,
+    let module_id = name,
         global_name = make_scope_name(scopes),
         mod_name = module_name(scopes)
 
-    var js = `var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
+    let js = `var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
     if (! namespaces) {
         js += `    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n` +
               `    locals = ${global_name},\n` +
@@ -3966,7 +3882,7 @@ $B.ast.Module.prototype.to_js = function(scopes) {
           (namespaces ? '' : `locals.__name__ = ${JSON.stringify(name)}\n`) +
           `locals.__doc__ = ${extract_docstring(this, scopes)}\n`
 
-    var insert_positions = js.length
+    let insert_positions = js.length
 
     // for exec(), frame is put on top of the stack inside
     // py_builtin_functions.js / $eval()
@@ -3997,9 +3913,9 @@ $B.ast.Module.prototype.to_js = function(scopes) {
               prefix + 'throw err\n'
     dedent()
     js += prefix + `}\n`
-    var positions = scopes[scopes.length - 1].positions
+    let positions = scopes[scopes.length - 1].positions
     if (positions && positions.length > 0) {
-        var rest = js.substr(insert_positions)
+        let rest = js.substr(insert_positions)
         js = js.substr(0, insert_positions) +
              `frame.positions = [${positions}]\n`
         js += rest
@@ -4016,24 +3932,24 @@ $B.ast.Module.prototype.to_js = function(scopes) {
 $B.ast.Name.prototype.to_js = function(scopes) {
     if (this.ctx instanceof $B.ast.Store) {
         // In which namespace should it be stored ?
-        var scope = bind(this.id, scopes)
+        let scope = bind(this.id, scopes)
         if (scope === $B.last(scopes) && scope.freevars.has(this.id)) {
             // name was referenced but is declared local afterwards
             scope.freevars.delete(this.id)
         }
-        var scope_name = make_scope_name(scopes, scope)
+        let scope_name = make_scope_name(scopes, scope)
         return scope_name + '.' + mangle(scopes, scope, this.id)
     } else if (this.ctx instanceof $B.ast.Load) {
         // special case for name '__debug__' (cf. issue #2541)
         if (this.id == '__debug__') {
             return '_b_.__debug__'
         }
-        var scope = name_scope(this.id, scopes)
+        let scope = name_scope(this.id, scopes)
         if (scope.found === $B.last(scopes) && scope.found.type != 'module') {
             let ref = mangle(scopes, scope.found, this.id)
             return `locals.${ref} ?? $B.RSL('${ref}')`
         }
-        var res = name_reference(this.id, scopes, this)
+        let res = name_reference(this.id, scopes, this)
         if (this.id == '__debugger__' && res.startsWith('$B.resolve_in_scopes')) {
             // Special case : name __debugger__ is translated to Javascript
             // "debugger" if not bound in Brython code
@@ -4051,11 +3967,11 @@ $B.ast.Name.prototype.to_js = function(scopes) {
 
 $B.ast.NamedExpr.prototype.to_js = function(scopes) {
     // Named expressions in a comprehension are bound in the enclosing scope
-    var i = scopes.length - 1
+    let i = scopes.length - 1
     while (scopes[i].type == 'comprehension') {
         i--
     }
-    var enclosing_scopes = scopes.slice(0, i + 1)
+    let enclosing_scopes = scopes.slice(0, i + 1)
     enclosing_scopes.symtable = scopes.symtable
     bind(this.target.id, enclosing_scopes)
     return '(' + $B.js_from_ast(this.target, enclosing_scopes) + ' = ' +
@@ -4067,8 +3983,8 @@ $B.ast.NamedExpr.prototype._check = function() {
 }
 
 $B.ast.Nonlocal.prototype.to_js = function(scopes) {
-    var scope = $B.last(scopes)
-    for (var name of this.names) {
+    let scope = $B.last(scopes)
+    for (let name of this.names) {
         scope.nonlocals.add(name)
     }
     return ''
@@ -4080,7 +3996,7 @@ $B.ast.Pass.prototype.to_js = function() {
 }
 
 $B.ast.Raise.prototype.to_js = function(scopes) {
-    var js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
+    let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
              prefix + '$B.$raise('
     if (! $B.is_none(this.exc)) {
         js += $B.js_from_ast(this.exc, scopes)
@@ -4098,24 +4014,17 @@ $B.ast.Return.prototype.to_js = function(scopes) {
     }
 
     compiler_check(this)
-    var js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
+    let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
              prefix + `return $B.trace_return_and_leave(frame, ` +
              (! $B.is_none(this.value) ? $B.js_from_ast(this.value, scopes) : ' _b_.None') +
              ')\n'
     return js
 }
 
-function remove_escapes(value) {
-    for (var key in $B.escape2cp) { // in py_string.js
-        value = value.replace(new RegExp('\\\\' + key, 'g'), $B.escape2cp[key])
-    }
-    return value
-}
-
 $B.ast.Set.prototype.to_js = function(scopes) {
-    var elts = []
-    for (var elt of this.elts) {
-        var js
+    let elts = []
+    for (let elt of this.elts) {
+        let js
         if (elt instanceof $B.ast.Constant && typeof elt.value != 'string') {
             // a string constant would be stored under a compile-time hash of
             // remove_escapes(value), which diverges from the value actually
@@ -4143,9 +4052,15 @@ $B.ast.SetComp.prototype.to_js = function(scopes) {
 }
 
 $B.ast.Slice.prototype.to_js = function(scopes) {
-    var lower = $B.is_none(this.lower) ? '_b_.None' : $B.js_from_ast(this.lower, scopes),
-        upper = $B.is_none(this.upper) ? '_b_.None' : $B.js_from_ast(this.upper, scopes),
-        step = $B.is_none(this.step) ? '_b_.None' : $B.js_from_ast(this.step, scopes)
+    let lower = $B.is_none(this.lower)
+        ? '_b_.None'
+        : $B.js_from_ast(this.lower, scopes)
+    let upper = $B.is_none(this.upper)
+        ? '_b_.None'
+        : $B.js_from_ast(this.upper, scopes)
+    let step = $B.is_none(this.step)
+        ? '_b_.None'
+        : $B.js_from_ast(this.step, scopes)
     return `_b_.slice.$fast_slice(${lower}, ${upper}, ${step})`
 }
 
@@ -4162,9 +4077,9 @@ $B.ast.Starred.prototype.to_js = function(scopes) {
 }
 
 $B.ast.Subscript.prototype.to_js = function(scopes) {
-    var value = $B.js_from_ast(this.value, scopes),
+    let value = $B.js_from_ast(this.value, scopes),
         slice = $B.js_from_ast(this.slice, scopes)
-    var inum = add_to_positions(scopes, this)
+    let inum = add_to_positions(scopes, this)
     if (this.slice instanceof $B.ast.Slice) {
         return `$B.getitem_slice(${value}, ${slice}, ${inum})`
     } else {
@@ -4173,12 +4088,12 @@ $B.ast.Subscript.prototype.to_js = function(scopes) {
 }
 
 $B.ast.TemplateStr.prototype.to_js = function(scopes) {
-    var js = prefix + '$B.$call($B.Template, '
-    var items = []
-    var expect_str = true
+    let js = prefix + '$B.$call($B.Template, '
+    let items = []
+    let expect_str = true
     // a template must start and end with a string (possibly empty)
     // 2 consecutive interpolations are separated by an empty string
-    for (var value of this.values) {
+    for (let value of this.values) {
         if (value instanceof $B.ast.Constant) {
             items.push(value.to_js(scopes))
         } else if (value instanceof $B.ast.Interpolation) {
@@ -4195,9 +4110,9 @@ function handler_to_js(handler, scopes, err) {
     if ($B.is_none(handler.name)) {
         return add_body(handler.body, scopes) + '\n'
     }
-    var scope = bind(handler.name, scopes)
-    var mangled = mangle(scopes, try_scope, handler.name)
-    var js = prefix + `locals.${mangled} = ${err}\n` + prefix + 'try {\n'
+    let scope = bind(handler.name, scopes)
+    let mangled = mangle(scopes, try_scope, handler.name)
+    let js = prefix + `locals.${mangled} = ${err}\n` + prefix + 'try {\n'
     indent()
     js += add_body(handler.body, scopes) + '\n'
     dedent()
@@ -4211,12 +4126,12 @@ function handler_to_js(handler, scopes, err) {
 
 $B.ast.Try.prototype.to_js = function(scopes) {
     compiler_check(this)
-    var id = make_id(),
+    let id = make_id(),
         has_except_handlers = this.handlers.length > 0,
         has_else = this.orelse.length > 0,
         has_finally = this.finalbody.length > 0
 
-    var js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
+    let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
              prefix + `try {\n`
     indent()
 
@@ -4235,7 +4150,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
     js += add_body(this.body, scopes) + '\n'
     dedent()
     if (has_except_handlers) {
-        var err = 'err' + id
+        let err = 'err' + id
         js += prefix + '}' // close try
         js += `catch(${err}){\n`
         indent()
@@ -4243,7 +4158,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
         if (has_else) {
             js += prefix + `failed${id} = true\n`
         }
-        var first = true,
+        let first = true,
             has_untyped_except = false
         for (var handler of this.handlers) {
             if (first) {
@@ -4292,12 +4207,12 @@ $B.ast.Try.prototype.to_js = function(scopes) {
             // "finally" in a 'finally'
             indent()
         }
-        var finalbody = prefix + `var exit = false\n` +
-                        prefix + `if ($B.count_frames() < stack_length_${id}) {\n` +
-                        prefix + tab + `exit = true\n` +
-                        prefix + tab +`$B.frame_obj = $B.push_frame(frame)\n` +
-                        prefix + `}\n` +
-                        add_body(this.finalbody, scopes)
+        let finalbody = prefix + `var exit = false\n` +
+            prefix + `if ($B.count_frames() < stack_length_${id}) {\n` +
+            prefix + tab + `exit = true\n` +
+            prefix + tab +`$B.frame_obj = $B.push_frame(frame)\n` +
+            prefix + `}\n` +
+            add_body(this.finalbody, scopes)
         if(this.finalbody.length > 0 &&
                 ! ($B.last(this.finalbody) instanceof $B.ast.Return)){
             finalbody += '\n' + prefix + `if (exit) {\n` +
@@ -4307,7 +4222,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
         // The 'else' clause is executed if no exception was raised, and if
         // there was no 'return' in the 'try' block (in which case the stack
         // was popped from)
-        var elsebody = prefix + `if($B.count_frames() == stack_length_${id} ` +
+        let elsebody = prefix + `if($B.count_frames() == stack_length_${id} ` +
                        `&& ! failed${id}){\n`
         indent()
         elsebody += add_body(this.orelse, scopes)
@@ -4337,12 +4252,12 @@ $B.ast.Try.prototype.to_js = function(scopes) {
 
 $B.ast.TryStar.prototype.to_js = function(scopes) {
     // PEP 654 try...except*...
-    var id = make_id(),
+    let id = make_id(),
         has_except_handlers = this.handlers.length > 0,
         has_else = this.orelse.length > 0,
         has_finally = this.finalbody.length > 0
 
-    var js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
+    let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
              prefix + `try {\n`
     indent()
     // Save stack length. Used if there is an 'else' clause and no 'finally':
@@ -4361,7 +4276,7 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
 
     js += add_body(this.body, scopes) + '\n'
     if (has_except_handlers) {
-        var err = 'err' + id
+        let err = 'err' + id
         dedent()
         js += prefix + '}' // close try
         js += `catch(${err}){\n`
@@ -4377,7 +4292,7 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         if (has_else) {
             js += prefix + `failed${id} = true\n`
         }
-        for (var handler of this.handlers) {
+        for (let handler of this.handlers) {
             js += prefix + `$B.set_lineno(frame, ${handler.lineno})\n`
             if (! $B.is_none(handler.type)) {
                 js += prefix + "var condition = function(exc) {\n" +
@@ -4419,14 +4334,14 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         if (has_else && has_finally) {
             indent()
         }
-        var finalbody = prefix + `var exit = false\n` +
+        let finalbody = prefix + `var exit = false\n` +
                         prefix + `if ($B.count_frames() < stack_length_${id}) {\n` +
                         prefix + tab + `exit = true\n` +
                         prefix + tab + `$B.frame_obj = $B.push_frame(frame)\n` +
                         prefix + `}\n` +
                         add_body(this.finalbody, scopes)
-        if(this.finalbody.length > 0 &&
-                ! ($B.last(this.finalbody) instanceof $B.ast.Return)){
+        if (this.finalbody.length > 0 &&
+                ! ($B.last(this.finalbody) instanceof $B.ast.Return)) {
             finalbody += '\n' + prefix + `if (exit) {\n` +
                          prefix + tab + `$B.leave_frame(locals)\n` +
                          prefix + `}`
@@ -4434,7 +4349,7 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         // The 'else' clause is executed if no exception was raised, and if
         // there was no 'return' in the 'try' block (in which case the stack
         // was popped from)
-        var elsebody = prefix + `if($B.count_frames() == stack_length_${id} ` +
+        let elsebody = prefix + `if($B.count_frames() == stack_length_${id} ` +
                        `&& ! failed${id}){\n`
         indent()
         elsebody += add_body(this.orelse, scopes)
@@ -4468,16 +4383,16 @@ $B.ast.Tuple.prototype.to_js = function(scopes) {
 $B.ast.TypeAlias.prototype.to_js = function(scopes) {
     // For type aliases, symtable creates 2 blocks, one for the type params
     // and another one for the type alias. We create the 2 matching scopes
-    var type_param_scope = new Scope('type_params', 'type_params', this.type_params)
+    let type_param_scope = new Scope('type_params', 'type_params', this.type_params)
     scopes.push(type_param_scope)
-    var type_alias_scope = new Scope('type_alias', 'type_alias', this)
+    let type_alias_scope = new Scope('type_alias', 'type_alias', this)
     scopes.push(type_alias_scope)
 
-    var type_params_names = []
+    let type_params_names = []
 
     check_type_params(this)
 
-    for (var type_param of this.type_params) {
+    for (let type_param of this.type_params) {
         if (type_param instanceof $B.ast.TypeVar) {
             type_params_names.push(type_param.name)
         }else if(type_param instanceof $B.ast.TypeVarTuple ||
@@ -4486,15 +4401,15 @@ $B.ast.TypeAlias.prototype.to_js = function(scopes) {
         }
     }
 
-    for (var name of type_params_names) {
+    for (let name of type_params_names) {
         bind(name, scopes)
     }
 
-    var qualified_name = qualified_scope_name(scopes, type_alias_scope)
-    var value = this.value.to_js(scopes)
+    let qualified_name = qualified_scope_name(scopes, type_alias_scope)
+    let value = this.value.to_js(scopes)
     scopes.pop()
     scopes.pop()
-    var js = prefix + `$B.import('_typing')\n`
+    let js = prefix + `$B.import('_typing')\n`
     // create locals for the type param scope
     js += prefix + `var locals_${qualified_scope_name(scopes, type_param_scope)} = {}\n`
     // emulate the function that creates the instance of TypeAliasType
@@ -4508,7 +4423,7 @@ $B.ast.TypeAlias.prototype.to_js = function(scopes) {
     js += prefix + `var locals_${qualified_name} = {},\n` +
           prefix + tab + tab + `locals = locals_${qualified_name}, \n` +
           prefix + tab + tab + `type_params = $B.fast_tuple([])\n`
-    for (var i = 0, len = this.type_params.length; i < len; i++) {
+    for (let i = 0, len = this.type_params.length; i < len; i++) {
         js += prefix + `type_params.push(locals.${type_params_names[i]} = ` +
                   `${this.type_params[i].to_js()})\n`
     }
@@ -4554,7 +4469,7 @@ $B.ast.ParamSpec.prototype.to_js = function() {
 }
 
 $B.ast.UnaryOp.prototype.to_js = function(scopes) {
-    var operand = $B.js_from_ast(this.operand, scopes)
+    let operand = $B.js_from_ast(this.operand, scopes)
     if (this.op instanceof $B.ast.Not) {
         return `! $B.$bool(${operand})`
     }
@@ -4565,7 +4480,7 @@ $B.ast.UnaryOp.prototype.to_js = function(scopes) {
             return -operand + ''
         }
     }
-    var method = opclass2dunder[this.op.constructor.$name],
+    let method = opclass2dunder[this.op.constructor.$name],
         op_repr = {UAdd: '+', USub: '-', Invert: '~'}[this.op.constructor.$name]
     // Use CPython-like slot dispatch: resolve the method on the type with
     // the descriptor protocol, so that dunders defined as zero-argument
@@ -4574,7 +4489,7 @@ $B.ast.UnaryOp.prototype.to_js = function(scopes) {
 }
 
 $B.ast.While.prototype.to_js = function(scopes) {
-    var id = make_id()
+    let id = make_id()
 
     push_loop(scopes, this, id)
 
@@ -4636,8 +4551,8 @@ $B.ast.With.prototype.to_js = function(scopes) {
     */
 
     function add_item(item, js) {
-        var id = make_id()
-        var s = prefix + `var mgr_${id} = ` +
+        let id = make_id()
+        let s = prefix + `var mgr_${id} = ` +
               $B.js_from_ast(item.context_expr, scopes) + ',\n' +
               prefix + `klass = $B.get_class(mgr_${id})\n` +
               prefix + `try {\n`
@@ -4667,9 +4582,9 @@ $B.ast.With.prototype.to_js = function(scopes) {
         s += prefix + 'try {\n'
         indent()
         if (! $B.is_none(item.optional_vars)) {
-            var value = {to_js: function() {return `value_${id}`}}
+            let value = {to_js: function() {return `value_${id}`}}
             copy_position(value, _with)
-            var assign = new $B.ast.Assign([item.optional_vars], value)
+            let assign = new $B.ast.Assign([item.optional_vars], value)
             copy_position(assign, _with)
             s += assign.to_js(scopes) + '\n'
         }
@@ -4700,9 +4615,9 @@ $B.ast.With.prototype.to_js = function(scopes) {
         s += prefix + `try {\n` +
              prefix + tab + `$B.$call(exit_${id}, _b_.None, _b_.None, _b_.None)\n` +
              prefix + `} catch (err) {\n`
-             // If an error occurs in __exit__, make sure the
-             // stack frame is preserved (it may have been
-             // modified by a "return" in the "with" block)
+             // If an error occurs in __exit__, make sure the stack frame is
+             // preserved (it may have been modified by a "return" in the
+             // "with" block)
         indent()
         s += prefix + `if ($B.count_frames() < stack_length) {\n` +
              prefix + tab + `$B.frame_obj = $B.push_frame(frame)\n` +
@@ -4717,18 +4632,18 @@ $B.ast.With.prototype.to_js = function(scopes) {
         return s
     }
 
-    var _with = this,
+    let _with = this,
         scope = last_scope(scopes),
         lineno = this.lineno
 
     scope.needs_stack_length = true
 
     indent(2)
-    var inum = add_to_positions(scopes, this)
-    var js = add_body(this.body, scopes) + '\n'
+    let inum = add_to_positions(scopes, this)
+    let js = add_body(this.body, scopes) + '\n'
     dedent(2)
-    var in_generator = scopes.symtable.table.blocks.get(fast_id(scope.ast)).generator
-    for (var item of this.items.slice().reverse()) {
+    let in_generator = scopes.symtable.table.blocks.get(fast_id(scope.ast)).generator
+    for (let item of this.items.slice().reverse()) {
         js = add_item(item, js)
     }
     return prefix + `$B.set_lineno(frame, ${this.lineno})\n` + js
@@ -4736,12 +4651,14 @@ $B.ast.With.prototype.to_js = function(scopes) {
 
 $B.ast.Yield.prototype.to_js = function(scopes) {
     // Mark current scope as generator
-    var scope = last_scope(scopes)
+    let scope = last_scope(scopes)
     if (scope.type != 'def') {
         compiler_error(this, "'yield' outside function")
     }
     last_scope(scopes).is_generator = true
-    var value = $B.is_none(this.value) ? '_b_.None' : $B.js_from_ast(this.value, scopes)
+    let value = $B.is_none(this.value)
+        ? '_b_.None'
+        : $B.js_from_ast(this.value, scopes)
     return `yield ${value}`
 }
 
@@ -4792,16 +4709,16 @@ $B.ast.YieldFrom.prototype.to_js = function(scopes) {
                         break
         RESULT = _r
     */
-    var scope = last_scope(scopes)
+    let scope = last_scope(scopes)
     if (scope.type != 'def') {
         compiler_error(this, "'yield' outside function")
     }
     scope.is_generator = true
-    var value = $B.js_from_ast(this.value, scopes)
-    var n = make_id()
-    var res = `yield* (function* f(){\n`
+    let value = $B.js_from_ast(this.value, scopes)
+    let n = make_id()
+    let res = `yield* (function* f(){\n`
     indent()
-    var js = `
+    let js = `
         var _i${n} = _b_.iter(${value.trimRight()}),
             _r${n}
         var failed${n} = false
@@ -4884,17 +4801,17 @@ $B.ast.YieldFrom.prototype.to_js = function(scopes) {
             }
         }
         return _r${n}`
-    var lines = js.split('\n').slice(1)
-    var head = lines[0].length - lines[0].trimLeft().length
-    for (var line of lines) {
-        var trimmed = line.trimLeft(),
+    let lines = js.split('\n').slice(1)
+    let head = lines[0].length - lines[0].trimLeft().length
+    for (let line of lines) {
+        let trimmed = line.trimLeft(),
             tlen = trimmed.length
         if (tlen == 0) {
             res += '\n'
             continue
         }
-        var line_head = line.length - tlen
-        var line_indent = (line_head - head) / 4
+        let line_head = line.length - tlen
+        let line_indent = (line_head - head) / 4
         if (line_indent < 0) {
             console.warn('wrong indentation')
             line_indent = 0
@@ -4902,15 +4819,15 @@ $B.ast.YieldFrom.prototype.to_js = function(scopes) {
         res += prefix + tab.repeat(line_indent) + trimmed + '\n'
     }
     dedent()
-    res += prefix + '})()'
 
+    res += prefix + '})()'
     return res
 }
 
 var state = {}
 
 $B.js_from_root = function(arg) {
-    var ast_root = arg.ast,
+    let ast_root = arg.ast,
         symtable = arg.symtable,
         filename = arg.filename,
         src = arg.src,
@@ -4923,7 +4840,7 @@ $B.js_from_root = function(arg) {
     if ($B.compiler_check) {
         $B.compiler_check(ast_root, symtable)
     }
-    var scopes = []
+    let scopes = []
     state.filename = filename
     scopes.symtable = symtable
     scopes.filename = filename
@@ -4938,9 +4855,9 @@ $B.js_from_root = function(arg) {
     scopes.indent = 0
     scopes.postpone_annotations = scopes.symtable.table.future.features &
             $B.CO_FUTURE_ANNOTATIONS
-    var js_tab = $B.get_option('js_tab')
+    let js_tab = $B.get_option('js_tab')
     tab = ' '.repeat(js_tab)
-    var js = ast_root.to_js(scopes)
+    let js = ast_root.to_js(scopes)
     return {js, imports: scopes.imports}
 }
 
@@ -4951,7 +4868,7 @@ $B.js_from_ast = function(ast, scopes) {
     scopes = scopes || []
     if (ast.to_js !== undefined) {
         if (ast.col_offset === undefined) {
-            var klass = ast.constructor.$name
+            let klass = ast.constructor.$name
             if (['match_case'].indexOf(klass) == -1) {
                 console.log('no col_offset for', klass)
                 console.log(ast)
