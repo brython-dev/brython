@@ -202,11 +202,7 @@ function get_names(ast_obj) {
 }
 
 function last_scope(scopes) {
-    var ix = scopes.length - 1
-    while (scopes[ix].parent) {
-        ix--
-    }
-    return scopes[ix]
+    return $B.last(scopes)
 }
 
 function Scope(name, type, ast) {
@@ -217,20 +213,6 @@ function Scope(name, type, ast) {
     this.freevars = new Set()
     this.type = type
     this.ast = ast
-}
-
-function copy_scope(scope, ast, id) {
-    // Create a new scope inside scope
-    // Used for statements that create a block (If, While...) so that
-    // bindings don't use the enclosing scope
-    var new_scope = new Scope(scope.name, scope.type, ast)
-    if (id !== undefined) {
-        // passed by ast.For, used in ast.Break to set the flag to execute
-        // the "else" clause or not
-        new_scope.id = id
-    }
-    new_scope.parent = scope
-    return new_scope
 }
 
 function qualified_scope_name(scopes, scope) {
@@ -253,10 +235,8 @@ function qualified_scope_name(scopes, scope) {
         }
     }
     var names = []
-    for (var _scope of _scopes) {
-        if (! _scope.parent) {
-            names.push(_scope.name)
-        }
+    for (let _scope of _scopes) {
+        names.push(_scope.name)
     }
     return $B.scope_name(names.join('_'))
 }
@@ -282,9 +262,7 @@ function module_name(scopes) {
     var _scopes = scopes.slice()
     var names = []
     for (var _scope of _scopes) {
-        if (! _scope.parent) {
-            names.push(_scope.name)
-        }
+        names.push(_scope.name)
     }
     return names.join('.')
 }
@@ -320,7 +298,7 @@ function make_search_namespaces(scopes) {
     var namespaces = []
     var current = last_scope(scopes)
     for (var scope of scopes.slice().reverse()) {
-        if (scope.parent || scope.type == 'class') {
+        if (scope.type == 'class') {
             if (scope === current) {
                 // a name read in the class body is searched in the class
                 // namespace first (LOAD_NAME): __module__, __qualname__ and
@@ -380,10 +358,6 @@ function get_binding_scope(name, scopes) {
         scope = scopes[0]
     } else if (up_scope.nonlocals.has(name)) {
         for (var i = scopes.indexOf(up_scope) - 1; i >= 0; i--) {
-            if (scopes[i].parent) {
-                // ignore "sub-scopes" for if / for / with etc.
-                continue
-            }
             let block = scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
             if (block && Object.hasOwn(block.symbols, name)) {
                 return [name, scopes[i], up_scope]
@@ -471,10 +445,7 @@ function local_scope(name, scope) {
         if (s.locals.has(name)) {
             return {found: true, scope: s}
         }
-        if (! s.parent) {
-            return {found: false}
-        }
-        s = s.parent
+        return {found: false}
     }
 }
 
@@ -900,14 +871,24 @@ $B.resolve_global = function(name, frame_obj, inum) {
     throw $B.name_error(name)
 }
 
-function incr_loop(scopes, ast_obj, id) {
+/*
+Management of a loop stack inside a scope.
+
+When entering method to_js() of a For or a While instance, push the instance
+and an id on the stack; pop when leaving to_js().
+
+The stack is used in Break and Continue, to check that they are inside a loop
+and to set the correct variable nobreak_<id>
+
+*/
+function push_loop(scopes, ast_obj, id) {
     // increment loop counter
     let scope = last_scope(scopes)
     scope.$loops = scope.$loops ?? []
     scope.$loops.push([ast_obj, id])
 }
 
-function decr_loop(scopes) {
+function pop_loop(scopes) {
     // decrement loop counter
     let scope = last_scope(scopes)
     if (! scope.$loops) {
@@ -1833,9 +1814,6 @@ $B.ast.AugAssign.prototype._check = function() {
 
 $B.ast.Await.prototype.to_js = function(scopes) {
     var ix = scopes.length - 1
-    while (scopes[ix].parent) {
-        ix--
-    }
     // Increment the number of 'await' in scope. Used to detect if
     // comprehensions inside the scope have 'await'
     scopes[ix].nb_await = scopes[ix].nb_await === undefined ? 1 :
@@ -1846,10 +1824,6 @@ $B.ast.Await.prototype.to_js = function(scopes) {
             scopes[ix].ast instanceof $B.ast.GeneratorExp){
         scopes[ix].has_await = true
         ix--
-        // skip the blocks (if, for, try...) the comprehension is written in
-        while (scopes[ix].parent) {
-            ix--
-        }
     }
     if (scopes[ix].ast instanceof $B.ast.AsyncFunctionDef) {
         scopes[ix].has_await = true
@@ -1924,6 +1898,7 @@ $B.ast.Break.prototype.to_js = function(scopes) {
         compiler_error(this, "'break' outside loop")
     }
     var js = ''
+    // identify the For or While loop associated with the break
     for (let [ast_obj, id] of loops.slice().reverse()) {
         if(ast_obj instanceof $B.ast.For ||
                 ast_obj instanceof $B.ast.While){
@@ -2504,11 +2479,8 @@ $B.ast.For.prototype.to_js = function(scopes) {
     var id = make_id(),
         iter = $B.js_from_ast(this.iter, scopes),
         js = prefix + `frame.$lineno = ${this.lineno}\n`
-    // Create a new scope with the same name to avoid binding in the enclosing
-    // scope.
-    var scope = $B.last(scopes),
-        new_scope = copy_scope(scope, this, id)
-    incr_loop(scopes, this, id)
+
+    push_loop(scopes, this, id)
     var inum = add_to_positions(scopes, this.iter)
 
     if (this instanceof $B.ast.AsyncFor) {
@@ -2557,7 +2529,7 @@ $B.ast.For.prototype.to_js = function(scopes) {
     dedent()
     js += '\n' + prefix + '}\n' // close 'while' loop
 
-    decr_loop(scopes)
+    pop_loop(scopes)
 
     if (this.orelse.length > 0) {
         js += prefix + `if (no_break_${id}) {\n`
@@ -2688,8 +2660,9 @@ function lexical_qualname(name, scopes){
     var qualname = name
     for(var i = scopes.length - 1; i >= 0; i--){
         var scope = scopes[i]
-        if(scope.parent){continue}
-        if(scope.globals.has(name)){break}
+        if(scope.globals.has(name)){
+            break
+        }
         var in_func = scope.ast instanceof $B.ast.FunctionDef ||
                       scope.ast instanceof $B.ast.AsyncFunctionDef
         if(! in_func && ! (scope.ast instanceof $B.ast.ClassDef)){break}
@@ -4229,10 +4202,9 @@ function handler_to_js(handler, scopes, err) {
     js += add_body(handler.body, scopes) + '\n'
     dedent()
     // unbound after the handler, where a read must check it, even of a name
-    // bound before the try statement, in the scopes it is a subscope of
-    for (var s = scope; s; s = s.parent) {
-        s.locals.delete(mangled)
-    }
+    // bound before the try statement
+    scope.locals.delete(mangled)
+
     return js + prefix + '} finally {\n' +
         prefix + tab + `delete locals.${mangled}\n` + prefix + '}\n'
 }
@@ -4387,8 +4359,6 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         js += prefix + `var failed${id} = false\n`
     }
 
-    var try_scope = copy_scope($B.last(scopes))
-    scopes.push(try_scope)
     js += add_body(this.body, scopes) + '\n'
     if (has_except_handlers) {
         var err = 'err' + id
@@ -4487,7 +4457,7 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
     } else {
         js += prefix + '}\n' // close catch
     }
-    scopes.pop()
+
     return js
 }
 
@@ -4606,13 +4576,7 @@ $B.ast.UnaryOp.prototype.to_js = function(scopes) {
 $B.ast.While.prototype.to_js = function(scopes) {
     var id = make_id()
 
-    // Create a new scope with the same name to avoid binding in the enclosing
-    // scope.
-    var scope = $B.last(scopes),
-        new_scope = copy_scope(scope, this, id)
-
-    incr_loop(scopes, this, id)
-    scopes.push(new_scope)
+    push_loop(scopes, this, id)
 
     // Set a variable to detect a "break"
     var js = prefix + `var no_break_${id} = true\n` + loop_turns(id)
@@ -4629,8 +4593,7 @@ $B.ast.While.prototype.to_js = function(scopes) {
     dedent()
     js += '\n' + prefix + '}\n'
 
-    scopes.pop()
-    decr_loop(scopes)
+    pop_loop(scopes)
 
     if (this.orelse.length > 0) {
         js += prefix + `if (no_break_${id}) {\n`
