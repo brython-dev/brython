@@ -749,8 +749,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-08 16:40:55.545228"
-__BRYTHON__.timestamp=1796744455544
+__BRYTHON__.compiled_date="2026-12-08 22:54:57.050990"
+__BRYTHON__.timestamp=1796766897050
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17025,21 +17025,19 @@ function name_reference(name,scopes,ast_obj){let scope=name_scope(name,scopes)
 return make_ref(name,scopes,scope,ast_obj)}
 function make_ref(name,scopes,scope,ast_obj){let test=false 
 if(test){console.log('make ref',name,scopes.slice(),scope)}
-if(scope.found){let res=reference(scopes,scope.found,name)
+if(scope instanceof Scope){let res=reference(scopes,scope,name)
 if(test){console.log('res',res)}
 return res}else{
 let inum=add_to_positions(scopes,ast_obj)
-if(scope.resolve=='all'){let scope_names=make_search_namespaces(scopes)
-return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope.resolve=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope.resolve)){return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope.resolve=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
+if(scope=='all'){let scope_names=make_search_namespaces(scopes)
+return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
 return `$B.own_class_name('${name}', ${inum})`}}}
-function in_local_scope(name,scope){
-return scope.locals.has(name)}
 function name_scope(name,scopes){
 var test=false 
 if(test){console.log('name scope',name,scopes.slice())}
 var flags,block
 if(scopes.length==0){
-return{found:false,resolve:'all'}}
+return 'all'}
 var scope=$B.last(scopes)
 name=mangle(scopes,scope,name)
 block=scopes.symtable.table.blocks.get(fast_id(scope.ast))
@@ -17051,45 +17049,45 @@ var flags=$B.str_dict_get(block.symbols,name)
 if(flags===$B.NULL){if(test){console.log('name',name,'not in symbols of block',block)
 console.log('symtables',scopes.symtable)
 console.log('scopes',scopes.slice())}
-return{found:false,resolve:'all'}}
+return 'all'}
 let __scope=(flags >> SF.SCOPE_OFF)& SF.SCOPE_MASK,is_local=[SF.LOCAL,SF.CELL].indexOf(__scope)>-1
 if(test){console.log('block',block,'is local',is_local,'__scope',__scope)
 console.log('flags',flags,'scopeoff',SF.SCOPE_OFF,'scope mask',SF.SCOPE_MASK)}
-if(scope.ast instanceof $B.ast.ClassDef && name==scope.name){return{found:false,resolve:'own_class_name'}}
+if(scope.ast instanceof $B.ast.ClassDef && name==scope.name){return 'own_class_name'}
 if(test){console.log('is local ???',is_local,'scope',scope)}
 if(is_local){
 if(! scope.locals.has(name)){if(block.type==SF.TYPE_CLASS){
 scope.needs_frames=true
-if(scope.maybe_locals && scope.maybe_locals.has(name)){return{found:false,resolve:'local'}}
-return{found:false,resolve:'global'}}else if(block.type==SF.TYPE_MODULE){scope.needs_frames=true
-return{found:false,resolve:'global'}}
-return{found:false,resolve:'local'}}else{
-return{found:scope}}}else if(scope.globals.has(name)){var global_scope=scopes[0]
-if(global_scope.locals.has(name)){return{found:global_scope}}
+if(scope.maybe_locals && scope.maybe_locals.has(name)){return 'local'}
+return 'global'}else if(block.type==SF.TYPE_MODULE){scope.needs_frames=true
+return 'global'}
+return 'local'}else{
+return scope}}else if(scope.globals.has(name)){var global_scope=scopes[0]
+if(global_scope.locals.has(name)){return global_scope}
 scope.needs_frames=true
-return{found:false,resolve:'global'}}else if(scope.nonlocals.has(name)){
+return 'global'}else if(scope.nonlocals.has(name)){
 if(test){console.log(name,'is nonlocal !!!')}
 for(let i=scopes.length-2;i >=0;i--){block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
 if(block){var fl=$B.str_dict_get(block.symbols,name)
 if(fl !==$B.NULL){var local_to_block=
 [SF.LOCAL,SF.CELL].indexOf((fl >> SF.SCOPE_OFF)& SF.SCOPE_MASK)>-1
 if(! local_to_block){continue}
-return{found:scopes[i]}}}}}
+return scopes[i]}}}}
 if(scope.has_import_star){if(! is_local){scope.needs_frames=true}
-return{found:false,resolve:is_local ? 'all' :'global'}}
+return is_local ? 'all' :'global'}
 for(let i=scopes.length-2;i >=0;i--){block=undefined
 if(scopes[i].ast){block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))}
 if(scopes[i].globals.has(name)){scope.needs_frames=true
-return{found:false,resolve:'global'}}
+return 'global'}
 if(scopes[i].locals.has(name)&& scopes[i].type !='class'){if(test){console.log('found in locals of',scopes[i])}
-return{found:scopes[i]}}else if(block && $B.str_dict_contains(block.symbols,name)){flags=$B.str_dict_get(block.symbols,name)
+return scopes[i]}else if(block && $B.str_dict_contains(block.symbols,name)){flags=$B.str_dict_get(block.symbols,name)
 let __scope=(flags >> SF.SCOPE_OFF)& SF.SCOPE_MASK
 if([SF.LOCAL,SF.CELL].indexOf(__scope)>-1){
-return{found:false,resolve:'all'}}}
-if(scopes[i].has_import_star){return{found:false,resolve:'all'}}}
-if(builtins_scope.locals.has(name)){return{found:builtins_scope}}
+return 'all'}}
+if(scopes[i].has_import_star){return 'all'}}
+if(builtins_scope.locals.has(name)){return builtins_scope}
 let scope_names=make_search_namespaces(scopes)
-return{found:false,resolve:scope_names}}
+return scope_names}
 function resolve_in_namespace(name,ns){if(ns.$proxy){
 return ns[name]===undefined
 ?{found:false}
@@ -17201,11 +17199,6 @@ var exclude_from_builtins=["__doc__","__loader__","__name__","__package__","__sp
 ]
 var builtins_scope=new Scope("__builtins__")
 for(var name in $B.builtins){if(! exclude_from_builtins.includes(name)){builtins_scope.locals.add(name)}}
-function mark_parents(node){if(node.body && node.body instanceof Array){for(let child of node.body){child.$parent=node
-mark_parents(child)}}else if(node.handlers){
-var p={$parent:node,'type':'except_handler'}
-for(let child of node.handlers){child.$parent=p
-mark_parents(child)}}}
 var prefix='',tab='  '
 function indent(n){n=n ?? 1
 prefix+=tab.repeat(n)}
@@ -17218,11 +17211,11 @@ prefix+`if (++turns_${id} % 100 == 0) {`+
 ''}
 function add_body(body,scopes){let res=''
 let js
-for(var item of body){js=$B.js_from_ast(item,scopes)
+for(let item of body){js=$B.js_from_ast(item,scopes)
 if(js.length > 0){res+=js+'\n'}}
 return res.trimRight()}
 function extract_docstring(ast_obj,scopes){
-var js='_b_.None' 
+let js='_b_.None' 
 if(ast_obj.body.length &&
 ast_obj.body[0]instanceof $B.ast.Expr &&
 ast_obj.body[0].value instanceof $B.ast.Constant){
@@ -17231,7 +17224,8 @@ if(typeof value=='string'){js=ast_obj.body[0].value.to_js(scopes)
 ast_obj.body.shift()}}
 return js}
 function init_comprehension(comp,scopes){if(comp.type=='genexpr'){return init_genexpr(comp,scopes)}
-return prefix+`var next_func_${comp.id} = $B.make_js_iterator(expr, frame, ${comp.ast.lineno})\n`}
+return prefix+`let next_func_${comp.id} = `+
+`$B.make_js_iterator(expr, frame, ${comp.ast.lineno})\n`}
 function init_genexpr(comp,scopes){let varnames=Object.keys(comp.varnames ||{}).map(x=> `'${x}'`).join(', ')
 let js=prefix+`let ${comp.locals_name} = {},\n`+
 prefix+tab+tab+`locals = ${comp.locals_name}\n`+
@@ -17245,43 +17239,43 @@ prefix+`frame.__file__ = ${JSON.stringify(scopes.filename)}\n`+
 prefix+`frame.$lineno = ${comp.ast.lineno}\n`+
 prefix+`$B.make_f_code(frame, [${varnames}])\n`+
 prefix+`frame.$f_trace = _b_.None\n`+
-prefix+`var _frame_obj = $B.frame_obj\n`
+prefix+`let _frame_obj = $B.frame_obj\n`
 return js}
 function make_comp(scopes,consumed){
-var plen=prefix.length
-var kind=consumed ??(this instanceof $B.ast.ListComp ? 'list' :
+let plen=prefix.length
+let kind=consumed ??(this instanceof $B.ast.ListComp ? 'list' :
 this instanceof $B.ast.SetComp ? 'set' :'dict')
-var id=make_id(),type=this.constructor.$name,symtable_block=scopes.symtable.table.blocks.get(fast_id(this)),varnames=Object.keys($B.dict_as_jsobj(symtable_block.symbols)).map(x=> `"${x}"`)
-var first_for=this.generators[0],
+let id=make_id(),type=this.constructor.$name,symtable_block=scopes.symtable.table.blocks.get(fast_id(this)),varnames=Object.keys($B.dict_as_jsobj(symtable_block.symbols)).map(x=> `"${x}"`)
+let first_for=this.generators[0],
 outmost_expr=$B.js_from_ast(first_for.iter,scopes),nb_paren=1
-var comp={ast:this,id,type,varnames,module_name:scopes[0].name,locals_name:make_scope_name(scopes),globals_name:make_globals_name(scopes)}
+let comp={ast:this,id,type,varnames,module_name:scopes[0].name,locals_name:make_scope_name(scopes),globals_name:make_globals_name(scopes)}
 indent()
 if(prefix.length > plen+tab.length){console.warn('JS indentation issue')}
-var js=init_comprehension(comp,scopes)
+let js=init_comprehension(comp,scopes)
 if(kind=='list'){js+=prefix+`var result_${id} = $B.$list([])\n`}else if(kind=='set'){js+=prefix+`var result_${id} = _b_.set.$factory()\n`}else{
 js+=prefix+`var result_${id} = $B.empty_dict()\n`}
-var own_scope=new Scope(`${type.toLowerCase()}_${id}`,'comprehension',this)
+let own_scope=new Scope(`${type.toLowerCase()}_${id}`,'comprehension',this)
 scopes.push(own_scope)
-js+=prefix+`var ${make_scope_name(scopes)} = {},\n`+
+js+=prefix+`let ${make_scope_name(scopes)} = {},\n`+
 prefix+tab+tab+`locals = ${make_scope_name(scopes)},\n`+
 prefix+tab+tab+`${make_frame_name(scopes)} = frame\n`
-var first=this.generators[0]
+let first=this.generators[0]
 js+=prefix+`try {\n`
 indent()
 js+=loop_turns(id)+
-prefix+`for (var next_${id} of next_func_${id}) {\n`
+prefix+`for (let next_${id} of next_func_${id}) {\n`
 indent()
 js+=loop_check(id)
-var name=new $B.ast.Name(`next_${id}`,new $B.ast.Load())
+let name=new $B.ast.Name(`next_${id}`,new $B.ast.Load())
 copy_position(name,first_for.iter)
-name.to_js=function(){return `next_${id}`}
-var assign=new $B.ast.Assign([first.target],name)
+name.to_js=()=> `next_${id}`
+let assign=new $B.ast.Assign([first.target],name)
 assign.lineno=this.lineno
 js+=assign.to_js(scopes)+'\n'
 for(let _if of first.ifs){nb_paren++
 js+=prefix+`if ($B.$bool(${$B.js_from_ast(_if, scopes)})) {\n`
 indent()}
-for(var comprehension of this.generators.slice(1)){js+=comprehension.to_js(scopes)
+for(let comprehension of this.generators.slice(1)){js+=comprehension.to_js(scopes)
 nb_paren++
 for(let _if of comprehension.ifs){nb_paren++}}
 if(kind=='dict'){var key=$B.js_from_ast(this.key,scopes)
@@ -17307,7 +17301,7 @@ js+=prefix+`_b_.dict.$setitem(result_${id}, k, v)\n`
 dedent()
 js+=prefix+'}\n'}else{js+=prefix+`_b_.dict.$setitem(result_${id}, ${key}, ${value})\n`}}
 dedent()
-for(var i=0;i < nb_paren;i++){js+=prefix+'}\n'
+for(let i=0;i < nb_paren;i++){js+=prefix+'}\n'
 dedent()}
 js+=prefix+`} catch (err) {\n`
 indent()
@@ -17330,20 +17324,20 @@ js+=prefix+`}`+`)(${outmost_expr})\n`
 scopes.pop()
 return has_await ? `(await ${js})` :js}
 function init_scopes(type,scopes){
-var filename=scopes?.symtable?.table?.filename,name=$B.url2name[filename]
+let filename=scopes?.symtable?.table?.filename,name=$B.url2name[filename]
 if(name){name=name.replace(/-/g,'_')}else if(filename===undefined){name='exec' }else if(filename.startsWith('<')&& filename.endsWith('>')){name='exec'}else{
 name=filename.replace(/\./g,'_')}
-var top_scope=new Scope(name,`${type}`,this),block=scopes.symtable.table.blocks.get(fast_id(this))
+let top_scope=new Scope(name,`${type}`,this),block=scopes.symtable.table.blocks.get(fast_id(this))
 if(block && block.$has_import_star){top_scope.has_import_star=true}
 scopes.push(top_scope)
-var namespaces=scopes.namespaces
+let namespaces=scopes.namespaces
 if(namespaces){top_scope.is_exec_scope=true
 for(let key in namespaces.exec_globals){if(! key.startsWith('$')){top_scope.globals.add(key)}}
 if(namespaces.exec_locals !==namespaces.exec_globals){if(namespaces.exec_locals[$B.LOCALS_PROXY]){
 for(let item of $B.make_js_iterator(namespaces.exec_locals.$target)){top_scope.locals.add(item)}}else{
 for(let key in namespaces.exec_locals){if(! key.startsWith('$')){top_scope.locals.add(key)}}}}}
 return name}
-function compiler_check(obj){var check_func=Object.getPrototypeOf(obj)._check
+function compiler_check(obj){let check_func=Object.getPrototypeOf(obj)._check
 if(check_func){console.log('compiler check',Object.getPrototypeOf(obj).constructor.$name)
 alert()
 obj._check()}}
@@ -17355,16 +17349,16 @@ return(value===_b_.None
 ||value===false
 ||value===true
 ||value===_b_.Ellipsis)}
-function check_compare(op_name,left,right,scopes){var test_left=check_is_arg(left),test_right=check_is_arg(right)
-if(! test_left ||! test_right){var item=test_left ? right :left,name=$B.class_name(item.value)
+function check_compare(op_name,left,right,scopes){let test_left=check_is_arg(left),test_right=check_is_arg(right)
+if(! test_left ||! test_right){let item=test_left ? right :left,name=$B.class_name(item.value)
 $B.warn(_b_.SyntaxWarning,`"${op_name}" with '${name}' literal. `+
 `Did you mean "=="?`,scopes.filename,item)}}
-function check_type_params(ast_obj){var type_params=ast_obj.type_params
+function check_type_params(ast_obj){let type_params=ast_obj.type_params
 if(Array.isArray(type_params)){var has_defaults=false
 for(var type_param of type_params){if($B.is_none(type_param.default_value)&& has_defaults){throw compiler_error(type_param,`non-default type `+
 `parameter '${type_param.name}' follows default type parameter`)}else if(! $B.is_none(type_param.default_value)){has_defaults=true}}}}
 function maybe_add_static(attr,scopes){
-var last=last_scope(scopes)
+let last=last_scope(scopes)
 if(last.type=="def"){var ix=scopes.indexOf(last)-1
 while(scopes[ix]){last=last_scope(scopes.slice(0,ix+1))
 if(last.type=="class"){last.static_attributes=last.static_attributes ??
@@ -17378,17 +17372,17 @@ scope.positions=scope.positions ??[]
 scope.positions[scope.positions.length]=encode_position(
 ast_obj.lineno,ast_obj.end_lineno,ast_obj.col_offset,ast_obj.end_col_offset
 )
-var inum=1+2*(scope.positions.length-1)
+let inum=1+2*(scope.positions.length-1)
 ast_obj.inum=inum
 return inum}
-$B.ast.Assert.prototype.to_js=function(scopes){var test=$B.js_from_ast(this.test,scopes),msg=$B.is_none(this.msg)? "''" :$B.js_from_ast(this.msg,scopes)
-var inum=add_to_positions(scopes,this.test)
-var js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`
+$B.ast.Assert.prototype.to_js=function(scopes){let test=$B.js_from_ast(this.test,scopes),msg=$B.is_none(this.msg)? "''" :$B.js_from_ast(this.msg,scopes)
+let inum=add_to_positions(scopes,this.test)
+let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`
 return js+prefix+`$B.assert(${test}, ${msg}, ${inum})`}
 function annotation_to_str(obj,scopes){return get_source_from_position(scopes,obj)}
 function annotation_code(scopes,scope){
-if(scope.annotate){var globals_name=make_scope_name(scopes,scope)
-var annotate=prefix+`var annotate = function(format) {\n`
+if(scope.annotate){let globals_name=make_scope_name(scopes,scope)
+let annotate=prefix+`var annotate = function(format) {\n`
 indent()
 annotate+=prefix+`$B.check_annotate_format(format)\n`+
 prefix+`var FR = $B.module_getattr($B.imported.annotationlib, 'ForwardRef')\n`+
@@ -17400,7 +17394,7 @@ prefix+`frame.positions = [${scope.positions}]\n`+
 prefix+`var res = $B.empty_dict()\n`+
 prefix+`var anns = {\n`
 indent()
-var anns=scope.annotate.map(x=> prefix+x)
+let anns=scope.annotate.map(x=> prefix+x)
 annotate+=anns.join(',\n')+'\n'
 dedent()
 annotate+=prefix+'}\n'
@@ -17425,8 +17419,8 @@ annotate+=prefix+'}\n'
 annotate+=prefix+`annotate.$closure = [$B.cell.$factory(${globals_name})]\n`
 return annotate}else{
 return prefix+`var annotate\n`}}
-$B.ast.AnnAssign.prototype.to_js=function(scopes){var scope=last_scope(scopes)
-var js=''
+$B.ast.AnnAssign.prototype.to_js=function(scopes){let scope=last_scope(scopes)
+let js=''
 if(scopes.postpone_annotations){var inum=add_to_positions(scopes,this)}
 if(! scope.has_annotation){scope.has_annotation=true
 if(scopes.postpone_annotations){scope.locals.add('__annotations__')
@@ -17466,38 +17460,38 @@ js+=prefix+`$B.$setitem(locals.__annotations__, `+
 `'${mangled}', ${ann_value}, ${inum})\n`}}}}
 return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+js}
 $B.ast.AnnAssign.prototype._check=function(){check_assign_or_delete(this,this.target)}
-$B.ast.Assign.prototype.to_js=function(scopes){var js
+$B.ast.Assign.prototype.to_js=function(scopes){let js
 if(! this.lineno ||this.$loopvar){
 js=''}else{
 js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`}
-var value=$B.js_from_ast(this.value,scopes)
+let value=$B.js_from_ast(this.value,scopes)
 function assign_one(target,value){if(target instanceof $B.ast.Name){let js=''
 let[name,binding_scope]=get_binding_scope(target.id,scopes)
 if(binding_scope.locals.has(name)){
-var ref=$B.js_from_ast(target,scopes)
-var scope_name=make_scope_name(scopes,binding_scope)
+let ref=$B.js_from_ast(target,scopes)
+let scope_name=make_scope_name(scopes,binding_scope)
 return prefix+`var $temp = ${value}\n`+
 prefix+`$B.delete_for_reassign('${name}', ${scope_name})\n`+
 prefix+$B.js_from_ast(target,scopes)+' = $temp'}
-return js+prefix+$B.js_from_ast(target,scopes)+' = '+value}else if(target instanceof $B.ast.Starred){return assign_one(target.value,value)}else if(target instanceof $B.ast.Subscript){var inum=add_to_positions(scopes,target)
+return js+prefix+$B.js_from_ast(target,scopes)+' = '+value}else if(target instanceof $B.ast.Starred){return assign_one(target.value,value)}else if(target instanceof $B.ast.Subscript){let inum=add_to_positions(scopes,target)
 return prefix+`$B.$setitem(${$B.js_from_ast(target.value, scopes)}`+
 `, ${$B.js_from_ast(target.slice, scopes)}, ${value}, ${inum})`}else if(target instanceof $B.ast.Attribute){if(target.value.id=='self'){maybe_add_static(target,scopes)}
-var inum=add_to_positions(scopes,target)
-var attr=mangle(scopes,last_scope(scopes),target.attr)
+let inum=add_to_positions(scopes,target)
+let attr=mangle(scopes,last_scope(scopes),target.attr)
 return prefix+`$B.$setattr1(${$B.js_from_ast(target.value, scopes)}`+
 `, "${attr}", ${value}, ${inum})`}}
-function assign_many(target,value){var js=''
-var nb_targets=target.elts.length,has_starred=false,nb_after_starred
-for(var i=0,len=nb_targets;i < len;i++){if(target.elts[i]instanceof $B.ast.Starred){has_starred=true
+function assign_many(target,value){let js=''
+let nb_targets=target.elts.length,has_starred=false,nb_after_starred
+for(let i=0,len=nb_targets;i < len;i++){if(target.elts[i]instanceof $B.ast.Starred){has_starred=true
 nb_after_starred=len-i-1
 break}}
-var iter_id='it_'+make_id()
-var inum=add_to_positions(scopes,target)
-js+=prefix+`var ${iter_id} = $B.unpacker(${value}, ${nb_targets}, `+
+let iter_id='it_'+make_id()
+let inum=add_to_positions(scopes,target)
+js+=prefix+`let ${iter_id} = $B.unpacker(${value}, ${nb_targets}, `+
 `${has_starred}`
 if(nb_after_starred !==undefined){js+=`, ${nb_after_starred}`}
 js+=`, ${inum})\n`
-var assigns=[]
+let assigns=[]
 for(var elt of target.elts){if(elt instanceof $B.ast.Starred){assigns.push(assign_one(elt,`${iter_id}.read_rest()`))}else if(elt instanceof $B.ast.List ||
 elt instanceof $B.ast.Tuple){assigns.push(assign_many(elt,`${iter_id}.read_one()`))}else{
 assigns.push(assign_one(elt,`${iter_id}.read_one()`))}}
@@ -17513,23 +17507,23 @@ return js}
 if(!(target instanceof $B.ast.Tuple)&&
 !(target instanceof $B.ast.List)){js+=assign_one(this.targets[0],value)
 return js}}
-var value_id='v'+make_id()
+let value_id='v'+make_id()
 js+=prefix+`var ${value_id} = ${value}\n`
-var assigns=[]
+let assigns=[]
 for(let target of this.targets){if(!(target instanceof $B.ast.Tuple)&&
 !(target instanceof $B.ast.List)){assigns.push(assign_one(target,value_id))}else{
 assigns.push(assign_many(target,value_id))}}
 js+=assigns.join('\n')
 return js}
-$B.ast.Assign.prototype._check=function(scopes){for(var target of this.targets){check_assign_or_delete(this,target)}}
+$B.ast.Assign.prototype._check=function(scopes){for(let target of this.targets){check_assign_or_delete(this,target)}}
 $B.ast.AsyncFor.prototype.to_js=function(scopes){if(!(last_scope(scopes).ast instanceof $B.ast.AsyncFunctionDef)){compiler_error(this,"'async for' outside async function")}
 return $B.ast.For.prototype.to_js.bind(this)(scopes)}
 $B.ast.AsyncFunctionDef.prototype.to_js=function(scopes){return $B.ast.FunctionDef.prototype.to_js.bind(this)(scopes)}
 $B.ast.AsyncWith.prototype.to_js=function(scopes){
 if(!(last_scope(scopes).ast instanceof $B.ast.AsyncFunctionDef)){compiler_error(this,"'async with' outside async function")}
 function bind_vars(vars,scopes){if(vars instanceof $B.ast.Name){bind(vars.id,scopes)}else if(vars instanceof $B.ast.Tuple){for(var var_item of vars.elts){bind_vars(var_item,scopes)}}}
-function add_item(item,js){var id=make_id()
-var s=prefix+`var mgr_${id} = `+
+function add_item(item,js){let id=make_id()
+let s=prefix+`var mgr_${id} = `+
 $B.js_from_ast(item.context_expr,scopes)+',\n'
 indent(2)
 s+=prefix+`mgr_type_${id} = _b_.type.$factory(mgr_${id}),\n`+
@@ -17546,9 +17540,9 @@ indent()
 s+=prefix+'try {\n'
 indent()
 if(! $B.is_none(item.optional_vars)){
-var value={to_js:function(){return `value_${id}`}}
+let value={to_js:function(){return `value_${id}`}}
 copy_position(value,_with)
-var assign=new $B.ast.Assign([item.optional_vars],value)
+let assign=new $B.ast.Assign([item.optional_vars],value)
 copy_position(assign,_with)
 s+=assign.to_js(scopes)+'\n'}
 s+=js
@@ -17577,30 +17571,32 @@ prefix+`}\n`
 dedent()
 s+=prefix+`}\n`
 return s}
-var _with=this,scope=last_scope(scopes),lineno=this.lineno
+let _with=this,scope=last_scope(scopes),lineno=this.lineno
 delete scope.is_generator
 for(let item of this.items.slice().reverse()){if(! $B.is_none(item.optional_vars)){bind_vars(item.optional_vars,scopes)}}
 indent(2)
-var js=add_body(this.body,scopes)+'\n'
+let js=add_body(this.body,scopes)+'\n'
 dedent(2)
-var has_generator=scope.is_generator
+let has_generator=scope.is_generator
 for(let item of this.items.slice().reverse()){js=add_item(item,js)}
 return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+js}
-$B.ast.Attribute.prototype.to_js=function(scopes){var attr=mangle(scopes,last_scope(scopes),this.attr)
-var inum=add_to_positions(scopes,this)
+$B.ast.Attribute.prototype.to_js=function(scopes){let attr=mangle(scopes,last_scope(scopes),this.attr)
+let inum=add_to_positions(scopes,this)
 return `$B.$getattr_pep657(${$B.js_from_ast(this.value, scopes)}, `+
 `'${attr}', ${inum})`}
-$B.ast.AugAssign.prototype.to_js=function(scopes){var js,op_class=this.op.$name ? this.op :this.op.constructor
-for(var op in $B.op2ast_class){if($B.op2ast_class[op][1]===op_class){var iop=op+'='
+$B.ast.AugAssign.prototype.to_js=function(scopes){let js,op_class=this.op.$name ? this.op :this.op.constructor,iop
+for(var op in $B.op2ast_class){if($B.op2ast_class[op][1]===op_class){iop=op+'='
 break}}
-var value=$B.js_from_ast(this.value,scopes)
+let value=$B.js_from_ast(this.value,scopes)
 if(this.target instanceof $B.ast.Name){var scope=name_scope(this.target.id,scopes)
-if(! scope.found){
-let left_scope=scope.resolve=='global' ?
+let test=false 
+if(test){console.log(this.target.id,scope)}
+if(!(scope instanceof Scope)){
+let left_scope=scope=='global' ?
 make_globals_name(scopes):'locals'
 js=prefix+`${left_scope}.${this.target.id} = $B.augm_assign(`+
 make_ref(this.target.id,scopes,scope,this.target)+`, '${iop}', ${value})`}else{
-let ref=`${make_scope_name(scopes, scope.found)}.${this.target.id}`
+let ref=`${make_scope_name(scopes, scope)}.${this.target.id}`
 js=prefix+`${ref} = $B.augm_assign(${ref}, '${iop}', ${value})`}}else if(this.target instanceof $B.ast.Subscript){js=prefix+`$B.$setitem((locals.$tg = ${this.target.value.to_js(scopes)}), `+
 `(locals.$key = ${this.target.slice.to_js(scopes)}), `+
 `$B.augm_assign($B.$getitem(locals.$tg, locals.$key), '${iop}', ${value}))`}else if(this.target instanceof $B.ast.Attribute){let mangled=mangle(scopes,last_scope(scopes),this.target.attr)
@@ -17879,11 +17875,11 @@ $B.ast.Delete.prototype.to_js=function(scopes){var js=''
 for(var target of this.targets){var inum=add_to_positions(scopes,target)
 if(target instanceof $B.ast.Name){var scope=name_scope(target.id,scopes)
 var locals_id='null'
-if(scope.found){scope.found.locals.delete(target.id)
+if(scope instanceof Scope){scope.locals.delete(target.id)
 locals_id='locals_'+
-qualified_scope_name(scopes,scope.found)
+qualified_scope_name(scopes,scope)
 js+=`$B.$delete("${target.id}", ${locals_id}, ${inum})\n`}else{
-js+=`$B.$delete('${target.id}', '${scope.resolve}', ${inum})\n`}}else if(target instanceof $B.ast.Subscript){js+=`$B.$delitem(${$B.js_from_ast(target.value, scopes)}, `+
+js+=`$B.$delete('${target.id}', '${scope}', ${inum})\n`}}else if(target instanceof $B.ast.Subscript){js+=`$B.$delitem(${$B.js_from_ast(target.value, scopes)}, `+
 `${$B.js_from_ast(target.slice, scopes)}, ${inum})\n`}else if(target instanceof $B.ast.Attribute){js+=`$B.$delattr(${$B.js_from_ast(target.value, scopes)}, `+
 `'${target.attr}', ${inum})\n`}}
 return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
@@ -18130,7 +18126,7 @@ var free_idents=[]
 for(var[ident,flag]of Object.entries(symtable_block.symbols)){if(((flag >> SF.SCOPE_OFF)& SF.SCOPE_MASK)==SF.FREE &&
 !(class_cell && ident=='__class__')){free_idents.push(ident)}}
 for(var free_ident of free_idents){var free_scope=name_scope(free_ident,scopes)
-if(free_scope.found){var free_ns=make_scope_name(scopes,free_scope.found)
+if(free_scope instanceof Scope){var free_ns=make_scope_name(scopes,free_scope)
 js+=prefix+`Object.defineProperty(locals, '${free_ident}', `+
 `{get: function(){return ${free_ns}.${free_ident}}, `+
 `set: function(){}, `+
@@ -18370,9 +18366,9 @@ var comp={ast:this,id,type:'genexpr',varnames,module_name:scopes[0].name,locals_
 indent()
 var head=init_comprehension(comp,scopes)
 for(var[ident,flag]of Object.entries(symtable_block.symbols)){if(((flag >> SF.SCOPE_OFF)& SF.SCOPE_MASK)==SF.FREE){var free_scope=name_scope(ident,scopes)
-if(free_scope.found){head+=prefix+`Object.defineProperty(locals, '${ident}', `+
+if(free_scope instanceof Scope){head+=prefix+`Object.defineProperty(locals, '${ident}', `+
 `{get: function(){return `+
-`${make_scope_name(scopes, free_scope.found)}.${ident}}, `+
+`${make_scope_name(scopes, free_scope)}.${ident}}, `+
 `set: function(){}, enumerable: true, configurable: true})\n`}}}
 if(comp.as_iterator){return genexpr_iterator(this,scopes,comp,head,outmost_expr)}
 var js=prefix+`var gen${id} = $B.generator.$factory(`+
@@ -18502,7 +18498,7 @@ if(this.is_lazy){compiler_error(this,'lazy from __future__ import is not allowed
 for(let i=scopes.length-1;i > 0;i--){if(scopes[i].type=='try'){if(this.is_lazy){compiler_error(this,'lazy from ... import not allowed inside try/except blocks'
 )}
 break}}}
-$B.ast.Interactive.prototype.to_js=function(scopes){mark_parents(this)
+$B.ast.Interactive.prototype.to_js=function(scopes){
 let name=init_scopes.bind(this)('module',scopes)
 let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
 let js=`// Javascript code generated from ast\n`+
@@ -18674,7 +18670,6 @@ this.value instanceof $B.ast.BinOp ||
 this.value instanceof $B.ast.Attribute){return `value: ${$B.js_from_ast(this.value, scopes)}`}else{
 compiler_error(this,'patterns may only match literals and attribute lookups')}}
 $B.ast.Module.prototype.to_js=function(scopes){if(prefix.length !=0){console.log('prefix length at start',prefix.length)}
-mark_parents(this)
 let name=init_scopes.bind(this)('module',scopes),namespaces=scopes.namespaces
 let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
 let js=`var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
@@ -18730,12 +18725,12 @@ let scope_name=make_scope_name(scopes,scope)
 return scope_name+'.'+mangle(scopes,scope,this.id)}else if(this.ctx instanceof $B.ast.Load){
 if(this.id=='__debug__'){return '_b_.__debug__'}
 let scope=name_scope(this.id,scopes)
-if(scope.found===$B.last(scopes)&& scope.found.type !='module'){let ref=mangle(scopes,scope.found,this.id)
+if(scope===$B.last(scopes)&& scope.type !='module'){let ref=mangle(scopes,scope,this.id)
 return `locals.${ref} ?? $B.RSL('${ref}')`}
 let res=name_reference(this.id,scopes,this)
 if(this.id=='__debugger__' && res.startsWith('$B.resolve_in_scopes')){
 return 'debugger'}
-if(scope.found && scope.found.type=='module'){
+if(scope && scope.type=='module'){
 res=`(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`}
 return res}}
 $B.ast.NamedExpr.prototype.to_js=function(scopes){
