@@ -900,11 +900,11 @@ $B.resolve_global = function(name, frame_obj, inum) {
     throw $B.name_error(name)
 }
 
-function incr_loop(scopes) {
+function incr_loop(scopes, ast_obj, id) {
     // increment loop counter
     let scope = last_scope(scopes)
-    scope.$loops = scope.$loops ?? 0
-    scope.$loops++
+    scope.$loops = scope.$loops ?? []
+    scope.$loops.push([ast_obj, id])
 }
 
 function decr_loop(scopes) {
@@ -914,7 +914,20 @@ function decr_loop(scopes) {
         console.log(Error().stack)
         throw Error('no loop')
     }
-    scope.$loops--
+    scope.$loops.pop()
+}
+
+function in_loop(scopes) {
+    let loops = last_scope(scopes).$loops
+    return loops && loops.length > 0
+}
+
+function get_loops(scopes) {
+    let loops = last_scope(scopes).$loops
+    if (loops && loops.length > 0) {
+        return loops
+    }
+    return $B.NULL
 }
 
 $B.own_class_name = function(name, inum) {
@@ -1905,29 +1918,16 @@ $B.ast.BoolOp.prototype.to_js = function(scopes) {
 
 }
 
-function in_loop(scopes) {
-    return last_scope(scopes).$loops
-    /*
-    for (var scope of scopes.slice().reverse()) {
-        if(scope.ast instanceof $B.ast.For ||
-                scope.ast instanceof $B.ast.While){
-            return true
-        }
-    }
-    return false
-    */
-}
-
 $B.ast.Break.prototype.to_js = function(scopes) {
-    if (! in_loop(scopes)) {
-        console.log('scopes', scopes.slice())
+    let loops = get_loops(scopes)
+    if (loops === $B.NULL) {
         compiler_error(this, "'break' outside loop")
     }
     var js = ''
-    for (var scope of scopes.slice().reverse()) {
-        if(scope.ast instanceof $B.ast.For ||
-                scope.ast instanceof $B.ast.While){
-            js += prefix + `no_break_${scope.id} = false\n`
+    for (let [ast_obj, id] of loops.slice().reverse()) {
+        if(ast_obj instanceof $B.ast.For ||
+                ast_obj instanceof $B.ast.While){
+            js += prefix + `no_break_${id} = false\n`
             break
         }
     }
@@ -2508,8 +2508,7 @@ $B.ast.For.prototype.to_js = function(scopes) {
     // scope.
     var scope = $B.last(scopes),
         new_scope = copy_scope(scope, this, id)
-    incr_loop(scopes)
-    scopes.push(new_scope)
+    incr_loop(scopes, this, id)
     var inum = add_to_positions(scopes, this.iter)
 
     if (this instanceof $B.ast.AsyncFor) {
@@ -2558,7 +2557,6 @@ $B.ast.For.prototype.to_js = function(scopes) {
     dedent()
     js += '\n' + prefix + '}\n' // close 'while' loop
 
-    scopes.pop()
     decr_loop(scopes)
 
     if (this.orelse.length > 0) {
@@ -4262,7 +4260,6 @@ $B.ast.Try.prototype.to_js = function(scopes) {
         js += prefix + `var failed${id} = false\n`
     }
 
-    // scopes.push(try_scope)
     js += add_body(this.body, scopes) + '\n'
     dedent()
     if (has_except_handlers) {
@@ -4362,7 +4359,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
     } else {
         js += prefix + '}\n' // close catch
     }
-    // scopes.pop()
+
     return js
 }
 
@@ -4614,7 +4611,7 @@ $B.ast.While.prototype.to_js = function(scopes) {
     var scope = $B.last(scopes),
         new_scope = copy_scope(scope, this, id)
 
-    incr_loop(scopes)
+    incr_loop(scopes, this, id)
     scopes.push(new_scope)
 
     // Set a variable to detect a "break"
