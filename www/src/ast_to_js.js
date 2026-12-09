@@ -1341,7 +1341,8 @@ $B.ast.AnnAssign.prototype.to_js = function(scopes) {
         }
     }
     if (this.value) {
-        js += prefix + `var ann = ${$B.js_from_ast(this.value, scopes)}\n`
+        let ann_id = 'ann' + id_num++
+        js += prefix + `let ${ann_id} = ${$B.js_from_ast(this.value, scopes)}\n`
         if (this.target instanceof $B.ast.Name && this.simple) {
             let scope = bind(this.target.id, scopes),
                 mangled = mangle(scopes, scope, this.target.id)
@@ -1366,13 +1367,13 @@ $B.ast.AnnAssign.prototype.to_js = function(scopes) {
                 }
             }
             let target_ref = name_reference(this.target.id, scopes)
-            js += prefix + `${target_ref} = ann`
+            js += prefix + `${target_ref} = ${ann_id}`
         } else if (this.target instanceof $B.ast.Attribute) {
             js += prefix + `$B.$setattr(${$B.js_from_ast(this.target.value, scopes)}` +
-                `, "${this.target.attr}", ann)`
+                `, "${this.target.attr}", ${ann_id})`
         } else if (this.target instanceof $B.ast.Subscript) {
             js += prefix + `$B.$setitem(${$B.js_from_ast(this.target.value, scopes)}` +
-                `, ${$B.js_from_ast(this.target.slice, scopes)}, ann)`
+                `, ${$B.js_from_ast(this.target.slice, scopes)}, ${annid})`
         }
     } else {
         if (this.target instanceof $B.ast.Name) {
@@ -1401,6 +1402,8 @@ $B.ast.AnnAssign.prototype._check = function() {
     check_assign_or_delete(this, this.target)
 }
 
+var id_num = 0
+
 $B.ast.Assign.prototype.to_js = function(scopes) {
     let js
     if (! this.lineno || this.$loopvar) {
@@ -1422,9 +1425,10 @@ $B.ast.Assign.prototype.to_js = function(scopes) {
                 // the replaced object (needed at least for memoryview)
                 let ref = $B.js_from_ast(target, scopes)
                 let scope_name = make_scope_name(scopes, binding_scope)
-                return prefix + `var $temp = ${value}\n` +
+                let temp_name = '$temp' + id_num++
+                return prefix + `let ${temp_name} = ${value}\n` +
                      prefix + `$B.delete_for_reassign('${name}', ${scope_name})\n` +
-                     prefix + $B.js_from_ast(target, scopes) + ' = $temp'
+                     prefix + $B.js_from_ast(target, scopes) + ` = ${temp_name}`
             }
             return js + prefix + $B.js_from_ast(target, scopes) + ' = ' + value
         } else if (target instanceof $B.ast.Starred) {

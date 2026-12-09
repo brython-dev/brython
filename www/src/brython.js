@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-09 11:47:08.114651"
-__BRYTHON__.timestamp=1796813228114
+__BRYTHON__.compiled_date="2026-12-09 14:39:28.827723"
+__BRYTHON__.timestamp=1796823568827
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17433,7 +17433,8 @@ if(scopes.postpone_annotations){ann_value=`'${annotation_to_str(this.annotation,
 scopes.eval_annotation=true
 ann_value=$B.js_from_ast(this.annotation,scopes)
 delete scopes.eval_annotation}}
-if(this.value){js+=prefix+`var ann = ${$B.js_from_ast(this.value, scopes)}\n`
+if(this.value){let ann_id='ann'+id_num++
+js+=prefix+`let ${ann_id} = ${$B.js_from_ast(this.value, scopes)}\n`
 if(this.target instanceof $B.ast.Name && this.simple){let scope=bind(this.target.id,scopes),mangled=mangle(scopes,scope,this.target.id)
 if(scope.type !="def"){
 if(! scopes.postpone_annotations){let ann_str=annotation_to_str(this.annotation,scopes)
@@ -17447,9 +17448,9 @@ js+=prefix+
 js+=prefix+`$B.$setitem(locals.__annotations__, `+
 `'${mangled}', ${ann_value}, ${inum})\n`}}
 let target_ref=name_reference(this.target.id,scopes)
-js+=prefix+`${target_ref} = ann`}else if(this.target instanceof $B.ast.Attribute){js+=prefix+`$B.$setattr(${$B.js_from_ast(this.target.value, scopes)}`+
-`, "${this.target.attr}", ann)`}else if(this.target instanceof $B.ast.Subscript){js+=prefix+`$B.$setitem(${$B.js_from_ast(this.target.value, scopes)}`+
-`, ${$B.js_from_ast(this.target.slice, scopes)}, ann)`}}else{
+js+=prefix+`${target_ref} = ${ann_id}`}else if(this.target instanceof $B.ast.Attribute){js+=prefix+`$B.$setattr(${$B.js_from_ast(this.target.value, scopes)}`+
+`, "${this.target.attr}", ${ann_id})`}else if(this.target instanceof $B.ast.Subscript){js+=prefix+`$B.$setitem(${$B.js_from_ast(this.target.value, scopes)}`+
+`, ${$B.js_from_ast(this.target.slice, scopes)}, ${annid})`}}else{
 if(this.target instanceof $B.ast.Name){if(this.simple && scope.type !='def'){let mangled=mangle(scopes,scope,this.target.id)
 if(! scopes.postpone_annotations){if(scope.type=='class'){scope.annotate.push(`${mangled}: [${this.lineno}, `+
 `() => ${ann_value}]`)}else{
@@ -17460,6 +17461,7 @@ js+=prefix+`$B.$setitem(locals.__annotations__, `+
 `'${mangled}', ${ann_value}, ${inum})\n`}}}}
 return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+js}
 $B.ast.AnnAssign.prototype._check=function(){check_assign_or_delete(this,this.target)}
+var id_num=0
 $B.ast.Assign.prototype.to_js=function(scopes){let js
 if(! this.lineno ||this.$loopvar){
 js=''}else{
@@ -17470,9 +17472,10 @@ let[name,binding_scope]=get_binding_scope(target.id,scopes)
 if(binding_scope.locals.has(name)){
 let ref=$B.js_from_ast(target,scopes)
 let scope_name=make_scope_name(scopes,binding_scope)
-return prefix+`var $temp = ${value}\n`+
+let temp_name='$temp'+id_num++
+return prefix+`let ${temp_name} = ${value}\n`+
 prefix+`$B.delete_for_reassign('${name}', ${scope_name})\n`+
-prefix+$B.js_from_ast(target,scopes)+' = $temp'}
+prefix+$B.js_from_ast(target,scopes)+` = ${temp_name}`}
 return js+prefix+$B.js_from_ast(target,scopes)+' = '+value}else if(target instanceof $B.ast.Starred){return assign_one(target.value,value)}else if(target instanceof $B.ast.Subscript){let inum=add_to_positions(scopes,target)
 return prefix+`$B.$setitem(${$B.js_from_ast(target.value, scopes)}`+
 `, ${$B.js_from_ast(target.slice, scopes)}, ${value}, ${inum})`}else if(target instanceof $B.ast.Attribute){if(target.value.id=='self'){maybe_add_static(target,scopes)}
