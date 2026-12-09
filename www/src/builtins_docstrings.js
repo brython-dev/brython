@@ -1,3 +1,4 @@
+(function($B) {
 var docs = {
 ArithmeticError:"Base class for arithmetic errors.",
 AssertionError:"Assertion failed.",
@@ -162,4 +163,4 @@ for(var key in docs){
             __BRYTHON__.builtins[key].__doc__ = docs[key]
         }
     }
-}
+}})(__BRYTHON__)

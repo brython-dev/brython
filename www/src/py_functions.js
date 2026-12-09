@@ -352,8 +352,8 @@ $B.function.$factory = function() {
     var globals_name = 'locals_' + gname.replace(/[^\w$]/g, '_')
     var globals_name = 'locals_' + __name__
     var __file__ = frame.__file__
-    var func = new Function('_b_', '__file__', globals_name, 'return ' + code.co_code)
-    var f = func(_b_, __file__, $.globals)
+    var func = new Function('$B', '_b_', '__file__', globals_name, 'return ' + code.co_code)
+    var f = func($B, _b_, __file__, $.globals)
     $B.set_function_infos(f,
         {
             __name__,

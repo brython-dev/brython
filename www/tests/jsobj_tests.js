@@ -1,4 +1,4 @@
-var _b_ = __BRYTHON__.builtins
+let _b_ = __BRYTHON__.builtins
 
 test_jsobj = {
     null_value:null,
@@ -109,7 +109,7 @@ window.make_js_list = function(){
 window.test = function(t, ix, value){
   if(t[ix] != value){
       console.log(t, ix, value)
-    $B.RAISE(_b_.AssertionError,
+    __BRYTHON__.RAISE(_b_.AssertionError,
         `at ${ix}, ${t[ix]} is not equal to ${value}`)
   }
 }
@@ -323,6 +323,7 @@ function func_js2474_3() {
 
 window.test_use_python = function(){
     let code = "for i in range(10):\n  print(i)"
+    let $B = __BRYTHON__
     $B.pythonToAST(code)
     $B.pythonToAST(code, 'test')
     $B.pythonToJS(code)

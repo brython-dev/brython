@@ -14,7 +14,7 @@ for(var key in docs){
 }"""
 
 with open(path, 'w', encoding='utf-8') as out:
-
+    out.write('(function($B) {\n')
     out.write('var docs = {\n')
     for b in dir(builtins):
         doc = getattr(builtins, b).__doc__
@@ -29,4 +29,5 @@ with open(path, 'w', encoding='utf-8') as out:
 
     out.write('}')
     out.write(tail)
+    out.write('})(__BRYTHON__)\n')
 

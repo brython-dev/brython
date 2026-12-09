@@ -54,7 +54,8 @@ for (var kl in $B.ast_classes) {
                 arg_list.push(arg_name)
                 if (arg_type.endsWith('*')) {
                     //arg = arg.substr(0, arg.length - 1)
-                    body += ` this.${arg_name} = $B.$list(${arg_name} === undefined ? [] : ${arg_name})\n`
+                    body += ` this.${arg_name} = __BRYTHON__.$list(${arg_name} ` +
+                        `=== undefined ? [] : ${arg_name})\n`
                 } else if (arg_type.endsWith('?')) {
                     //arg = arg.substr(0, arg.length - 1)
                     optional.push(arg_name)
