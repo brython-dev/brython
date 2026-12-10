@@ -2045,7 +2045,7 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
           prefix + `let ${make_frame_name(scopes, class_scope)} = frame\n` +
           prefix + `frame.enclosing = ${make_frame_name(scopes, enclosing_scope)}\n` +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
-          prefix + `var _frame_obj = $B.frame_obj\n` +
+          prefix + `let _frame_obj = $B.frame_obj\n` +
           prefix + 'try {\n'
     indent()
     js += prefix + `if (frame.$f_trace !== _b_.None) {\n` +
@@ -2811,7 +2811,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
     }
 
     if (func_scope.needs_frames || is_async) {
-        js += prefix + `var _frame_obj = $B.frame_obj\n`
+        js += prefix + `let _frame_obj = $B.frame_obj\n`
     }
 
     if (is_async) {
@@ -3489,7 +3489,7 @@ $B.ast.Interactive.prototype.to_js = function(scopes) {
           `locals = ${global_name},\n` +
           `frame = ["${module_id}", locals, "${module_id}", locals]`
 
-    js += `\nvar __file__ = '${scopes.filename ?? "<string>"}'\n` +
+    js += `\nlet __file__ = '${scopes.filename ?? "<string>"}'\n` +
           `locals.__name__ = '${name}'\n` +
           `locals.__doc__ = ${extract_docstring(this, scopes)}\n`
 
@@ -3503,7 +3503,7 @@ $B.ast.Interactive.prototype.to_js = function(scopes) {
         // py_builtin_functions.js / $$eval()
 
     js += `$B.enter_frame(frame, __file__, 1)\n`
-    js += '\nvar _frame_obj = $B.frame_obj\n'
+    js += '\nlet _frame_obj = $B.frame_obj\n'
     js += 'var stack_length = $B.count_frames()\n'
 
     js += `try {\n` +
@@ -3879,7 +3879,7 @@ $B.ast.Module.prototype.to_js = function(scopes) {
     }
 
     // exec() adds no __name__ to the globals it is given
-    js += `\nvar __file__ = locals.__file__ = ` +
+    js += `\nlet __file__ = locals.__file__ = ` +
           `${JSON.stringify(scopes.filename ?? "<string>")}\n` +
           (namespaces ? '' : `locals.__name__ = ${JSON.stringify(name)}\n`) +
           `locals.__doc__ = ${extract_docstring(this, scopes)}\n`
@@ -3890,7 +3890,7 @@ $B.ast.Module.prototype.to_js = function(scopes) {
     // py_builtin_functions.js / $eval()
     if (! namespaces) {
           js += `$B.enter_frame(frame, __file__, 1)\n`
-          js += '\nvar _frame_obj = $B.frame_obj\n'
+          js += '\nlet _frame_obj = $B.frame_obj\n'
     }
     if (scopes.postpone_annotations) {
         js += `locals.__annotations__ = $B.empty_dict()\n`
@@ -4296,23 +4296,24 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         if (has_else) {
             js += prefix + `failed${id} = true\n`
         }
+        let hid = 0
         for (let handler of this.handlers) {
+            hid++
             js += prefix + `$B.set_lineno(frame, ${handler.lineno})\n`
             if (! $B.is_none(handler.type)) {
-                js += prefix + "var condition = function(exc) {\n" +
+                js += prefix + `let condition_${hid} = function(exc) {\n` +
                       prefix + tab + "return $B.$isinstance(exc, " +
                       `${$B.js_from_ast(handler.type, scopes)})\n` +
                       prefix + "}\n" +
-                      prefix + `var klass = $B.get_class(${err}),\n`
+                      prefix + `let klass${hid} = $B.get_class(${err}),\n`
                 indent()
-                js += prefix + `split_method = $B.$getattr(klass, 'split'),\n` +
-                      prefix + `split = $B.$call(split_method, ${err}, condition),\n` +
-                      prefix + 'matching = split[0],\n' +
-                      prefix + 'rest = split[1]\n'
+                js += prefix + `split_method${hid} = $B.$getattr(klass${hid}, 'split'),\n` +
+                      prefix + `split${hid} = $B.$call(split_method${hid}, ${err}, condition_${hid})\n`
                 dedent()
-                js += prefix + 'if (matching !== _b_.None) {\n'
+                js += prefix + `let [matching${hid}, rest${hid}] = split${hid}\n` +
+                      prefix + `if (matching${hid} !== _b_.None) {\n`
                 indent()
-                js += prefix + 'for (var err of matching.excs) {\n'
+                js += prefix + `for (let err of matching${hid}.excs) {\n`
                 indent()
                 js += handler_to_js(handler, scopes, err)
                 if (! ($B.last(handler.body) instanceof $B.ast.Return)) {
@@ -4323,7 +4324,7 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
                 js += prefix + '}\n'
                 dedent()
                 js += prefix + '}\n'
-                js += prefix + `${err} = rest\n`
+                js += prefix + `${err} = rest${hid}\n`
             }
         }
         js += prefix + `if (${err} !== _b_.None) {\n` +
@@ -4555,38 +4556,25 @@ $B.ast.With.prototype.to_js = function(scopes) {
     */
 
     function add_item(item, js) {
-        let id = make_id()
-        let s = prefix + `var mgr_${id} = ` +
-              $B.js_from_ast(item.context_expr, scopes) + ',\n' +
-              prefix + `klass = $B.get_class(mgr_${id})\n` +
-              prefix + `try {\n`
-        indent()
-        s += prefix + `var exit_${id} = $B.$getattr(mgr_${id}, '__exit__'),\n` +
-             prefix + tab + `enter_${id} = $B.$getattr(klass, '__enter__')\n`
-        dedent()
-        s += prefix + `} catch (err) {\n`
-        indent()
-        let msg = `' object does not support the context manager protocol` +
-                  ' (missed __exit__ method)'
-        s += prefix + `var klass_name = $B.class_name(mgr_${id})\n` +
-             prefix + `frame.inum = ${inum}\n` +
-             prefix + `$B.RAISE(_b_.TypeError, "'" + klass_name + "${msg}")\n`
-        dedent()
-        s += prefix + `}\n` +
-             prefix + `var value_${id} = $B.$call(enter_${id}, mgr_${id}),\n` +
-             prefix + tab +  `exc_${id} = true\n`
+        let id = scope.with_id++
+        let s = prefix + `let mgr${id} = ` +
+              $B.js_from_ast(item.context_expr, scopes) + '\n' +
+              prefix + `let klass${id} = $B.get_class(mgr${id})\n` +
+              prefix + `let [exit${id}, value${id}] = ` +
+                  `$B.open_context_manager(mgr${id}, klass${id}, frame, ${inum})\n`
+        s +=  prefix + `let exc${id} = true\n`
         if (in_generator) {
             // add/update attribute used to close context managers in
             // leave_frame()
             s += prefix + `locals.$context_managers = locals.$context_managers || []\n` +
-                 prefix + `locals.$context_managers.push(mgr_${id})\n`
+                 prefix + `locals.$context_managers.push(mgr${id})\n`
         }
         s += prefix + 'try {\n'
         indent()
         s += prefix + 'try {\n'
         indent()
         if (! $B.is_none(item.optional_vars)) {
-            let value = {to_js: function() {return `value_${id}`}}
+            let value = {to_js: function() {return `value${id}`}}
             copy_position(value, _with)
             let assign = new $B.ast.Assign([item.optional_vars], value)
             copy_position(assign, _with)
@@ -4594,43 +4582,18 @@ $B.ast.With.prototype.to_js = function(scopes) {
         }
         s += js
         dedent()
-        s += prefix + `} catch (err_${id}) {\n`
+        s += prefix + `} catch (err${id}) {\n`
         indent()
-        s += prefix + `exc_${id} = false\n` +
-             prefix + `err_${id} = $B.exception(err_${id}, frame)\n` +
-             prefix + `var lineno_${id} = frame.$lineno\n` +
-             prefix + `frame.$lineno = ${lineno}\n` +
-             prefix + `var $b = $B.$call(exit_${id}, $B.get_class(err_${id}), ` +
-                  `err_${id}, \n` +
-             prefix + tab.repeat(4) + `$B.$getattr(err_${id}, '__traceback__'))\n` +
-             prefix + `if (! $B.$bool($b)) {\n` +
-             prefix + tab + `frame.$lineno = lineno_${id}\n` +
-             prefix + tab + `throw err_${id}\n` +
-             prefix + `}\n`
+        s += prefix + `exc${id} = false\n` +
+             prefix + `$B.handle_cm_error(err${id}, frame, ${lineno}, exit${id})\n`
         dedent()
         s += prefix + `}\n`
         dedent()
         s += prefix + `}finally{\n`
         indent()
-        s += (in_generator ? prefix + `locals.$context_managers.pop()\n` : '') +
-             prefix + `if (exc_${id}) {\n` +
-             prefix + tab + `frame.$lineno = ${lineno}\n`
-        indent()
-        s += prefix + `try {\n` +
-             prefix + tab + `$B.$call(exit_${id}, _b_.None, _b_.None, _b_.None)\n` +
-             prefix + `} catch (err) {\n`
-             // If an error occurs in __exit__, make sure the stack frame is
-             // preserved (it may have been modified by a "return" in the
-             // "with" block)
-        indent()
-        s += prefix + `if ($B.count_frames() < stack_length) {\n` +
-             prefix + tab + `$B.frame_obj = $B.push_frame(frame)\n` +
-             prefix + `}\n` +
-             prefix + `throw err\n`
-        dedent()
-        s += prefix + `}\n`
-        dedent()
-        s += prefix + `}\n`
+        s += (in_generator ? prefix + `locals.$context_managers.pop()\n` : '')
+        s += prefix + `$B.handle_cm_finally(exc${id}, frame, ${lineno}, ` +
+            `exit${id}, stack_length)\n`
         dedent()
         s += prefix + `}\n`
         return s
@@ -4641,6 +4604,7 @@ $B.ast.With.prototype.to_js = function(scopes) {
         lineno = this.lineno
 
     scope.needs_stack_length = true
+    scope.with_id = scope.with_id ?? 0
 
     indent(2)
     let inum = add_to_positions(scopes, this)

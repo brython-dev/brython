@@ -1460,6 +1460,51 @@ $B.$call = function(callable, ...args) {
     return res
 }
 
+$B.open_context_manager = function(manager, klass, frame, inum) {
+    let enter, exit
+    try {
+        exit = $B.$getattr(manager, '__exit__')
+        enter = $B.$getattr(klass, '__enter__')
+    } catch (err) {
+        let msg = `object does not support the context manager protocol` +
+              ' (missed __exit__ method)'
+        let klass_name = $B.class_name(manager)
+        frame.inum = inum
+        $B.RAISE(_b_.TypeError, `'${klass_name}' ${msg}`)
+    }
+    let value = $B.$call(enter, manager)
+    return [exit, value]
+}
+
+$B.handle_cm_error = function(err, frame, lineno, exit) {
+    err = $B.exception(err, frame)
+    let save_lineno = frame.$lineno
+    frame.$lineno = lineno
+    let $b = $B.$call(exit, $B.get_class(err), err,
+        $B.$getattr(err, '__traceback__'))
+    if (! $B.$bool($b)) {
+        frame.$lineno = save_lineno
+        throw err
+    }
+}
+
+$B.handle_cm_finally = function(exc, frame, lineno, exit, satck_length) {
+    if (exc) {
+        frame.$lineno = lineno
+        try {
+            $B.$call(exit, _b_.None, _b_.None, _b_.None)
+        } catch (err) {
+             // If an error occurs in __exit__, make sure the stack frame is
+             // preserved (it may have been modified by a "return" in the
+             // "with" block)
+            if ($B.count_frames() < stack_length) {
+                 $B.frame_obj = $B.push_frame(frame)
+            }
+            throw err
+        }
+    }
+}
+
 // Code to add support of "reflected" methods to built-in types
 // If a type doesn't support __add__, try method __radd__ of operand
 
@@ -1653,7 +1698,7 @@ $B.leave_frame = function(arg) {
     if ($B.frame_obj === null) {
         return
     }
-    
+
     // When leaving a module, arg is set as an object of the form
     // {$locals, value: _b_.None}
     if (arg && arg.value !== undefined && $B.tracefunc !== _b_.None) {
