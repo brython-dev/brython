@@ -69,6 +69,10 @@ def make(package_name, package_path, exclude_dirs=None, output_path=None):
             package.insert(0, package_name)
 
         for filename in filenames:
+            if dirpath == package_path and \
+                    filename == package_name + ".brython.js":
+                # ignore package file itself
+                continue
             name, ext = os.path.splitext(filename)
             if ext not in ('.py', '.js'):
                 continue
