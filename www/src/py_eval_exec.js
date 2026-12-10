@@ -219,9 +219,11 @@ var $$eval = _b_.eval = function() {
         if ($B.get_class(src) === $B.code) {
             js += `\nreturn locals.${expr_name}`
         } else {
-            js = `var __file__ = '${filename}'\n` +
-                 `var locals = ${local_name};\n` +
-                 `var frame = ${frame_name}\n` +
+            js = `let $B = __BRYTHON__\n`+
+                 `let _b_ = $B.builtins\n`+
+                 `let __file__ = '${filename}'\n` +
+                 `let locals = ${local_name};\n` +
+                 `let frame = ${frame_name}\n` +
                  'return ' + js
         }
     } else if (src.single_expression) {
@@ -241,8 +243,7 @@ var $$eval = _b_.eval = function() {
     }
 
     try {
-        var exec_func = new Function('$B', '_b_', 'locals',
-                                     local_name, global_name,
+        var exec_func = new Function(local_name, global_name,
                                      frame_name, '_frame_obj', js)
     } catch (err) {
         if (true) { //$B.get_option('debug') > 1){
@@ -254,14 +255,14 @@ var $$eval = _b_.eval = function() {
     }
 
     try {
-        var res = exec_func($B, _b_, exec_locals,
-                            exec_locals, exec_globals, frame, _frame_obj)
+        var res = exec_func(exec_locals, exec_globals, frame, _frame_obj)
     } catch (err) {
         if (err.ob_type === undefined || err.ob_type == _b_.JavascriptError) {
             console.log('JS error')
             console.log(err)
             console.log('frame obj', $B.frame_obj)
             console.log('filename', filename)
+            console.log(exec_func)
         }
         if ($B.get_option('debug') > 2) {
             console.log(
