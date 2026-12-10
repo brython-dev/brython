@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-10 21:41:02.890168"
-__BRYTHON__.timestamp=1796935262889
+__BRYTHON__.compiled_date="2026-12-10 22:34:23.440638"
+__BRYTHON__.timestamp=1796938463440
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17276,8 +17276,8 @@ let comp={ast:this,id,type,varnames,module_name:scopes[0].name,locals_name:make_
 indent()
 if(prefix.length > plen+tab.length){console.warn('JS indentation issue')}
 let js=init_comprehension(comp,scopes)
-if(kind=='list'){js+=prefix+`var result_${id} = $B.$list([])\n`}else if(kind=='set'){js+=prefix+`var result_${id} = _b_.set.$factory()\n`}else{
-js+=prefix+`var result_${id} = $B.empty_dict()\n`}
+if(kind=='list'){js+=prefix+`let result_${id} = $B.$list([])\n`}else if(kind=='set'){js+=prefix+`let result_${id} = _b_.set.$factory()\n`}else{
+js+=prefix+`let result_${id} = $B.empty_dict()\n`}
 let own_scope=new Scope(`${type.toLowerCase()}_${id}`,'comprehension',this)
 scopes.push(own_scope)
 js+=prefix+`let ${make_scope_name(scopes)} = {},\n`+
@@ -17309,12 +17309,12 @@ var elt
 if(this.elt instanceof $B.ast.Starred){elt=$B.js_from_ast(this.elt.value,scopes)}else{elt=$B.js_from_ast(this.elt,scopes)}}
 var has_await=own_scope.has_await
 js=`(${has_await ? 'async ' : ''}function(expr) {\n`+
-(has_await ? 'var save_frame_obj = $B.frame_obj;\n' :'')+js
-if(kind=='list'){if(this.elt instanceof $B.ast.Starred){js+=prefix+`for(var item of $B.make_js_iterator(${elt})){\n`
+(has_await ? 'let save_frame_obj = $B.frame_obj;\n' :'')+js
+if(kind=='list'){if(this.elt instanceof $B.ast.Starred){js+=prefix+`for(let item of $B.make_js_iterator(${elt})){\n`
 indent()
 js+=prefix+`result_${id}.push(item)\n`
 dedent()
-js+=prefix+'}\n'}else{js+=prefix+`result_${id}.push(${elt})\n`}}else if(kind=='set'){if(this.elt instanceof $B.ast.Starred){js+=prefix+`for(var item of $B.make_js_iterator(${elt})){\n`
+js+=prefix+'}\n'}else{js+=prefix+`result_${id}.push(${elt})\n`}}else if(kind=='set'){if(this.elt instanceof $B.ast.Starred){js+=prefix+`for(let item of $B.make_js_iterator(${elt})){\n`
 indent()
 js+=prefix+`$B.set_add(result_${id}, item)\n`
 dedent()
@@ -17331,7 +17331,7 @@ js+=prefix+`} catch (err) {\n`
 indent()
 if(consumed){
 js+=prefix+`if ($B.is_exc(err, _b_.StopIteration)) {\n`+
-prefix+tab+`var exc_${id} = $B.EXC(_b_.RuntimeError, `+
+prefix+tab+`let exc_${id} = $B.EXC(_b_.RuntimeError, `+
 `"generator raised StopIteration")\n`+
 prefix+tab+`exc_${id}.__cause__ = $B.exception(err)\n`+
 prefix+tab+`err = exc_${id}\n`+
@@ -17406,25 +17406,25 @@ return js+prefix+`$B.assert(${test}, ${msg}, ${inum})`}
 function annotation_to_str(obj,scopes){return get_source_from_position(scopes,obj)}
 function annotation_code(scopes,scope){
 if(scope.annotate){let globals_name=make_scope_name(scopes,scope)
-let annotate=prefix+`var annotate = function(format) {\n`
+let annotate=prefix+`let annotate = function(format) {\n`
 indent()
 annotate+=prefix+`$B.check_annotate_format(format)\n`+
-prefix+`var FR = $B.module_getattr($B.imported.annotationlib, 'ForwardRef')\n`+
-prefix+`var int_format = $B.int_value(format)\n`+
-prefix+`var current_frame = $B.frame_obj.frame\n`+
-prefix+`var frame = ['__annotate__', {}, current_frame[2], current_frame[3]]\n`+
+prefix+`let FR = $B.module_getattr($B.imported.annotationlib, 'ForwardRef')\n`+
+prefix+`let int_format = $B.int_value(format)\n`+
+prefix+`let current_frame = $B.frame_obj.frame\n`+
+prefix+`let frame = ['__annotate__', {}, current_frame[2], current_frame[3]]\n`+
 prefix+`$B.enter_frame(frame, ${JSON.stringify(scopes.filename)}, ${scope.ast.lineno})\n`+
 prefix+`frame.positions = [${scope.positions}]\n`+
-prefix+`var res = $B.empty_dict()\n`+
-prefix+`var anns = {\n`
+prefix+`let res = $B.empty_dict()\n`+
+prefix+`let anns = {\n`
 indent()
 let anns=scope.annotate.map(x=> prefix+x)
 annotate+=anns.join(',\n')+'\n'
 dedent()
 annotate+=prefix+'}\n'
-annotate+=prefix+`for (var key in anns) {\n`
+annotate+=prefix+`for (let key in anns) {\n`
 indent()
-annotate+=prefix+`var [lineno, func] = anns[key]\n`
+annotate+=prefix+`let [lineno, func] = anns[key]\n`
 annotate+=prefix+`try {\n`
 indent()
 annotate+=prefix+`$B.$setitem(res, key, func())\n`
@@ -17442,7 +17442,7 @@ dedent()
 annotate+=prefix+'}\n'
 annotate+=prefix+`annotate.$closure = [$B.cell.$factory(${globals_name})]\n`
 return annotate}else{
-return prefix+`var annotate\n`}}
+return prefix+`let annotate\n`}}
 $B.ast.AnnAssign.prototype.to_js=function(scopes){let scope=last_scope(scopes)
 let js=''
 if(scopes.postpone_annotations){var inum=add_to_positions(scopes,this)}
@@ -17528,14 +17528,14 @@ if(this.targets.length==1){let target=this.targets[0]
 if(target instanceof $B.ast.Subscript ||
 target instanceof $B.ast.Attribute){
 let value_id='v'+make_id()
-js+=prefix+`var ${value_id} = ${value}\n`
+js+=prefix+`let ${value_id} = ${value}\n`
 js+=assign_one(target,value_id)
 return js}
 if(!(target instanceof $B.ast.Tuple)&&
 !(target instanceof $B.ast.List)){js+=assign_one(this.targets[0],value)
 return js}}
 let value_id='v'+make_id()
-js+=prefix+`var ${value_id} = ${value}\n`
+js+=prefix+`let ${value_id} = ${value}\n`
 let assigns=[]
 for(let target of this.targets){if(!(target instanceof $B.ast.Tuple)&&
 !(target instanceof $B.ast.List)){assigns.push(assign_one(target,value_id))}else{
@@ -17730,7 +17730,7 @@ for(let dec of this.decorator_list){decorated=true
 var dec_id='decorator'+make_id()
 decorators.push(dec_id)
 js+=prefix+`$B.set_lineno(frame, ${dec.lineno})\n`+
-prefix+`var ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
+prefix+`let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
 js+=prefix+`$B.set_lineno(frame, ${this.lineno}, 'ClassDef')\n`
 let qualname=lexical_qualname(this.name,scopes)
 let bases=this.bases.map(x=>
@@ -17743,23 +17743,24 @@ if(has_type_params){check_type_params(this)
 js+=prefix+`function TYPE_PARAMS_OF_${this.name}() {\n`
 indent()
 js+=prefix+`$B.import('_typing')\n`+
-prefix+`var _typing = $B.imported._typing\n`
+prefix+`let _typing = $B.imported._typing\n`
 let params=[],need_typing_module
 for(let item of this.type_params){if(item instanceof $B.ast.TypeVar){params.push(`${item.name}`)}else if(item instanceof $B.ast.TypeVarTuple){params.push(`unpack(${item.name})`)
 need_typing_module=true}else if(item instanceof $B.ast.ParamSpec){params.push(`${item.name}`)}}
 bases.push(`generic_base`)
 if(need_typing_module){js+=prefix+`$B.import('typing')\n`+
-prefix+'var typing = $B.imported.typing\n'+
-prefix+`var Unpack = $B.module_getattr(typing, 'Unpack')\n`+
-prefix+`var unpack = x => $B.$getitem(Unpack, x)\n`}
+prefix+'let typing = $B.imported.typing\n'+
+prefix+`let Unpack = $B.module_getattr(typing, 'Unpack')\n`+
+prefix+`let unpack = x => $B.$getitem(Unpack, x)\n`}
 for(let item of this.type_params){let name,param_type=item.constructor.$name
 if(['TypeVar','TypeVarTuple','ParamSpec'].includes(param_type)){name=item.name}else{
 name=item.name.id}
 name_map.set(item,name)
-js+=prefix+`var ${name} = $B.$call($B.module_getattr(_typing, '${param_type}'), '${name}')\n`}
-js+=prefix+`var Generic = $B.module_getattr(_typing, 'Generic')\n`+
-prefix+`var class_gi = $B.$getattr(Generic, '__class_getitem__')\n`+
-prefix+`var generic_base = $B.$call(class_gi, `+
+js+=prefix+`let ${name} = $B.$call($B.module_getattr(`+
+`_typing, '${param_type}'), '${name}')\n`}
+js+=prefix+`let Generic = $B.module_getattr(_typing, 'Generic')\n`+
+prefix+`let class_gi = $B.$getattr(Generic, '__class_getitem__')\n`+
+prefix+`let generic_base = $B.$call(class_gi, `+
 ` $B.fast_tuple([${params.join(', ')}]))\n`}
 let metaclass,kwds=[]
 for(let keyword of this.keywords){let kw_value=$B.js_from_ast(keyword.value,scopes)
@@ -17767,16 +17768,16 @@ kwds.push(`${keyword.arg}: `+kw_value)
 if(keyword.arg=='metaclass'){metaclass=keyword.value}}
 let docstring=extract_docstring(this,scopes)
 let inum=add_to_positions(scopes,this)
-js+=prefix+`var ${ref} = (function(name, bases, keywords) {\n`
+js+=prefix+`let ${ref} = (function(name, bases, keywords) {\n`
 indent()
 js+=prefix+`$B.frame_obj.frame.inum = ${inum}\n`
-js+=prefix+`var resolved_bases = $B.resolve_mro_entries(bases)\n`
-js+=prefix+`var metaclass = $B.get_metaclass(name, resolved_bases`
+js+=prefix+`let resolved_bases = $B.resolve_mro_entries(bases)\n`
+js+=prefix+`let metaclass = $B.get_metaclass(name, resolved_bases`
 if(metaclass){js+=`, keywords.metaclass`}
 js+=')\n'
-js+=prefix+`var class_dict = $B.make_class_namespace(metaclass, `+
+js+=prefix+`let class_dict = $B.make_class_namespace(metaclass, `+
 `name, "${qualname}", bases, resolved_bases)\n`+
-prefix+`var ${locals_name} = $B.dict_proxy(class_dict),\n`
+prefix+`let ${locals_name} = $B.dict_proxy(class_dict),\n`
 indent(2)
 js+=prefix+`locals = ${locals_name}\n`
 dedent(2)
@@ -17784,7 +17785,7 @@ js+=prefix+`locals.__doc__ = ${docstring}\n`+
 prefix+`locals.__module__ = $B.frame_obj.frame[3].__name__\n`+
 prefix+`locals.__qualname__ = "${qualname}"\n`+
 prefix+`locals.__firstlineno__ = ${this.lineno}\n`
-js+=prefix+`var frame = [name, locals, ${JSON.stringify(glob)}, ${globals_name}]\n`+
+js+=prefix+`let frame = [name, locals, ${JSON.stringify(glob)}, ${globals_name}]\n`+
 prefix+`let ${make_frame_name(scopes, class_scope)} = frame\n`+
 prefix+`frame.enclosing = ${make_frame_name(scopes, enclosing_scope)}\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
@@ -17809,7 +17810,7 @@ js.substr(index_for_positions)}
 scopes.pop()
 js+=annotation_code(scopes,class_scope)
 js+=prefix+`$B.make_annotate_func(class_dict, annotate, frame)\n`
-js+=prefix+`var kls = $B.$class_constructor('${qualname}', `+
+js+=prefix+`let kls = $B.$class_constructor('${qualname}', `+
 `class_dict, metaclass, resolved_bases, bases, `+
 `keywords)\n`+
 prefix+'$B.trace_return_and_leave(frame, _b_.None)\n'+
@@ -17861,10 +17862,10 @@ comps.push(`$B.rich_comp('${op}', ${left}, `+
 if(len > 1){left='locals.$op'}}
 return comps.join(' && ')}
 $B.ast.comprehension.prototype.to_js=function(scopes){var id=make_id(),iter=$B.js_from_ast(this.iter,scopes)
-var js=prefix+`var next_func_${id} = $B.make_js_iterator(${iter}, `+
+var js=prefix+`let next_func_${id} = $B.make_js_iterator(${iter}, `+
 `frame, ${this.lineno})\n`+
 loop_turns(id)+
-prefix+`for (var next_${id} of next_func_${id}) {\n`
+prefix+`for (let next_${id} of next_func_${id}) {\n`
 indent()
 js+=loop_check(id)
 var name=new $B.ast.Name(`next_${id}`,new $B.ast.Load())
@@ -17946,6 +17947,7 @@ push_loop(scopes,this,id)
 var inum=add_to_positions(scopes,this.iter)
 if(this instanceof $B.ast.AsyncFor){js+=prefix+`let no_break_${id} = true\n`+
 prefix+`let iter_${id} = ${iter}\n`+
+prefix+`let next_${id}\n`+
 prefix+`let type_${id} = _b_.type.$factory(iter_${id})\n`+
 prefix+`iter_${id} = $B.$call($B.$getattr(type_${id}, `+
 `"__aiter__"), iter_${id})\n`+
@@ -17954,7 +17956,7 @@ prefix+`while (true) {\n`
 indent()
 js+=loop_check(id)+
 prefix+`try {\n`+
-prefix+tab+`var next_${id} = await `+
+prefix+tab+`next_${id} = await `+
 `$B.promise($B.$call(_b_.anext, iter_${id}))\n`+
 prefix+`} catch (err) {\n`+
 prefix+tab+`if ($B.is_exc(err, [_b_.StopAsyncIteration])) {\n`+
@@ -17964,10 +17966,10 @@ prefix+tab+tab+`throw err\n`+
 prefix+tab+'}\n'+
 prefix+`}\n`
 dedent()}else{
-js+=prefix+`var no_break_${id} = true,\n`+
+js+=prefix+`let no_break_${id} = true,\n`+
 prefix+tab+tab+`iterator_${id} = ${iter}\n`
 js+=loop_turns(id)+
-prefix+`for(var next_${id} of $B.make_js_iterator(`+
+prefix+`for(let next_${id} of $B.make_js_iterator(`+
 `iterator_${id}, frame, ${this.lineno}, ${this.iter.inum})){\n`}
 var name=new $B.ast.Name(`next_${id}`,new $B.ast.Load())
 copy_position(name,this.iter)
@@ -18023,21 +18025,21 @@ if(tp.bound){
 var typevarscope=new Scope(name,'typevarbound',tp)
 scopes.push(typevarscope)
 js+=`function BOUND_OF_${name}() {\n`+
-`var current_frame = $B.frame_obj.frame,\n`+
+`let current_frame = $B.frame_obj.frame,\n`+
 `frame = ['BOUND_OF_${name}', {}, ${JSON.stringify(gname)}, ${globals_name}]\n`+
 `$B.enter_frame(frame, __file__, ${tp.bound.lineno})\n`+
 `try {\n`+
-`var res = ${tp.bound.to_js(scopes)}\n`+
+`let res = ${tp.bound.to_js(scopes)}\n`+
 `$B.leave_frame()\nreturn res\n`+
 `} catch (err) {\n`+
 `$B.leave_frame()\n`+
 `throw err\n}\n}\n`
 scopes.pop()}
-js+=prefix+`var ptype = $B.module_getattr(_typing, '${param_type}')\n`+
+js+=prefix+`let ptype = $B.module_getattr(_typing, '${param_type}')\n`+
 prefix+`locals_${ref}.${name} = `+
 `$B.$call(ptype, '${name}', {[$B.KW]: [{infer_variance: true}]})\n`+
 prefix+`type_params.push(locals_${ref}.${name})\n`+
-prefix+`var _set_lazy_eval = $B.$getattr(ptype, '_set_lazy_eval')\n`
+prefix+`let _set_lazy_eval = $B.$getattr(ptype, '_set_lazy_eval')\n`
 if(tp.bound){if(! tp.bound.elts){js+=`$B.$call(_set_lazy_eval, locals_${ref}.${name}, `+
 `'__bound__', BOUND_OF_${name})\n`}else{
 js+=`$B.$call(_set_lazy_eval, locals_${ref}.${name}, `+
@@ -18064,7 +18066,7 @@ for(let dec of this.decorator_list){decorated=true
 var dec_id='decorator'+make_id()
 decorators.push(dec_id)
 decs_declare+=prefix+`$B.set_lineno(frame, ${dec.lineno})\n`
-decs_declare+=prefix+`var ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
+decs_declare+=prefix+`let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
 var docstring=extract_docstring(this,scopes)
 var parsed_args=transform_args.bind(this)(scopes),positional=parsed_args.positional,kw_defaults=parsed_args.kw_defaults,kw_default_names=parsed_args.kw_default_names
 var defaults=this.args.defaults.length==0 ? '_b_.None' :
@@ -18081,8 +18083,8 @@ scopes.push(type_params_scope)
 var type_params_ref=qualified_scope_name(scopes,type_params_scope)
 var type_params_func=`function TYPE_PARAMS_OF_${name2}() {\n`
 type_params=prefix+`$B.import('_typing')\n`+
-prefix+`var _typing = $B.imported._typing\n`+
-prefix+`var locals_${type_params_ref} = $B.empty_dict(),\n`+
+prefix+`let _typing = $B.imported._typing\n`+
+prefix+`let locals_${type_params_ref} = $B.empty_dict(),\n`+
 prefix+tab+tab+`locals = locals_${type_params_ref},\n`+
 prefix+tab+tab+`frame = ['${type_params_ref}', locals, `+
 `${JSON.stringify(gname)}, ${globals_name}],\n`+
@@ -18125,29 +18127,30 @@ indent()
 if(is_generator){
 js+=prefix+'if ($B.frame_obj) { $B.frame_obj.frame.$has_generators = true }\n'}
 var locals_name=make_scope_name(scopes,func_scope)
-js+=prefix+`var locals\n`
+js+=prefix+`let locals\n`
 parse_args.push('arguments')
 var args_vararg=vararg===_b_.None ? 'null' :
 "'"+mangle_arg(vararg.arg)+"'",args_kwarg=kwarg===_b_.None ? 'null':
 "'"+mangle_arg(kwarg.arg)+"'"
 if(positional.length==0 && slots.length==0 &&
 vararg===_b_.None &&
-kwarg===_b_.None){js+=prefix+`var ${locals_name} = locals = $B.empty_dict();\n`
+kwarg===_b_.None){js+=prefix+`let ${locals_name} = locals = $B.empty_dict();\n`
 js+=prefix+`if (arguments.length !== 0) {\n`+
 prefix+tab+`$B.args_parser(${name2}, arguments)\n`+
 prefix+`}\n`}else if(vararg===_b_.None &&
 kwarg===_b_.None &&
 this.args.posonlyargs.length==0 &&
 defaults==='_b_.None' &&
-kw_defaults==='_b_.None'){js+=prefix+`if(arguments.length == ${positional.length} && `+
+kw_defaults==='_b_.None'){js+=prefix+`let ${locals_name}\n`+
+prefix+`if(arguments.length == ${positional.length} && `+
 `! _${positional[positional.length -1].arg}?.[$B.KW]){\n`+
-prefix+tab+`var ${locals_name} = locals = `+
+prefix+tab+`${locals_name} = locals = `+
 `{${positional.map(x => x.arg + ': _' + x.arg).join(', ')}}\n`+
 prefix+`} else {\n`+
-prefix+tab+`var ${locals_name} = locals = `+
+prefix+tab+`${locals_name} = locals = `+
 `$B.args_parser(${name2}, arguments)\n`+
 prefix+`}\n`}else{
-js+=prefix+`var ${locals_name} = locals = `+
+js+=prefix+`let ${locals_name} = locals = `+
 `$B.args_parser(${name2}, arguments)\n`}
 var free_idents=[]
 for(var[ident,flag]of Object.entries(symtable_block.symbols)){if(((flag >> SF.SCOPE_OFF)& SF.SCOPE_MASK)==SF.FREE &&
@@ -18159,18 +18162,18 @@ js+=prefix+`Object.defineProperty(locals, '${free_ident}', `+
 `set: function(){}, `+
 `enumerable: true, configurable: true})\n`}}
 let enclosing_frame_name=make_frame_name(scopes,enclosing_scope)
-js+=prefix+`var frame = ["${this.$is_lambda ? '<lambda>': this.name}", `+
+js+=prefix+`let frame = ["${this.$is_lambda ? '<lambda>': this.name}", `+
 `locals, ${JSON.stringify(gname)}, ${globals_name}, ${name2}]\n`+
 prefix+`let ${make_frame_name(scopes, func_scope)} = frame\n`+
 prefix+`frame.enclosing = ${enclosing_frame_name}\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`
 if(func_scope.positions){js+=prefix+`frame.positions = [${func_scope.positions}]\n`}
-if(func_scope.needs_stack_length){js+=prefix+`var stack_length = $B.count_frames()\n`}
+if(func_scope.needs_stack_length){js+=prefix+`let stack_length = $B.count_frames()\n`}
 if(func_scope.needs_frames ||is_async){js+=prefix+`let _frame_obj = $B.frame_obj\n`}
 if(is_async){js+=prefix+'frame.$async = true\n'}
 if(is_generator){js+=prefix+`locals.$is_generator = true\n`
-if(is_async){js+=prefix+`var gen_${id} = async function*(){\n`}else{
-js+=prefix+`var gen_${id} = function*(){\n`}
+if(is_async){js+=prefix+`let gen_${id} = async function*(){\n`}else{
+js+=prefix+`let gen_${id} = function*(){\n`}
 indent()}
 js+=prefix+`try {\n`
 indent()
@@ -18201,7 +18204,7 @@ if(is_generator){js+='\n'+prefix+`gen_${id} = `
 if(is_async){js+=`$B.async_generator.$factory(`}else{
 js+=`$B.generator.$factory(`}
 js+=`gen_${id}, '${this.name}')\n`
-js+=prefix+`var _gen_${id} = gen_${id}()\n`+
+js+=prefix+`let _gen_${id} = gen_${id}()\n`+
 prefix+`_gen_${id}.$frame = frame\n`+
 prefix+`$B.leave_frame()\n`+
 prefix+`return _gen_${id}\n` 
@@ -18270,8 +18273,8 @@ if(anns && ! postponed){
 var inum=add_to_positions(scopes,this)
 js+=prefix+`${name2}.__annotate__ = function(format) {\n`
 indent()
-js+=prefix+`var locals = {format}\n`+
-prefix+`var frame = ['__annotate__', locals, `+
+js+=prefix+`let locals = {format}\n`+
+prefix+`let frame = ['__annotate__', locals, `+
 `${JSON.stringify(gname)}, ${globals_name}]\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
 prefix+`frame.positions = $B.frame_obj.prev.frame.positions\n`+
@@ -18281,7 +18284,7 @@ prefix+`frame.positions.push([${this.lineno}, `+
 prefix+'try {\n'
 indent()
 js+=prefix+`if (format == 1 || format == 2) {\n`+
-prefix+tab+`var res = _b_.dict.$literal(${anns_values})\n`+
+prefix+tab+`let res = _b_.dict.$literal(${anns_values})\n`+
 prefix+tab+`return $B.trace_return_and_leave(frame, res)\n`+
 prefix+'}\n'+
 prefix+`frame.inum = 2 * frame.positions.length - 1\n`+
@@ -18299,7 +18302,7 @@ if(is_async && ! is_generator){js+=prefix+`${name2} = $B.make_async(${name2})\n`
 var mangled=mangle(scopes,func_name_scope,this.name),scope_name=make_scope_name(scopes,func_name_scope),func_ref
 if(this.$is_lambda){
 this.$js_name=name2}else if(decorated){func_ref=`decorated${make_id()}`
-js+=prefix+`var ${func_ref} = ${name2}\n`}else{
+js+=prefix+`let ${func_ref} = ${name2}\n`}else{
 js+=prefix+`${scope_name}.${mangled} = ${name2}\n`}
 if(has_type_params){scopes.pop()}
 if(decorated && ! has_type_params){js+=prefix+`${scope_name}.${mangled} = `
@@ -18313,12 +18316,12 @@ type_params_func+='\n'+js+'\n'+
 `return ${name2}\n}\n`
 js=type_params_func
 if(decorated){
-js+=`var ${func_ref} = TYPE_PARAMS_OF_${name2}()\n`+
+js+=`let ${func_ref} = TYPE_PARAMS_OF_${name2}()\n`+
 `${make_scope_name(scopes, func_name_scope)}.${mangled} = `
 let decorate=func_ref
 for(let dec of decorators.reverse()){decorate=`$B.$call(${dec}, ${decorate})`}
 js+=decorate}else{
-js+=`var locals_${type_params_ref} = TYPE_PARAMS_OF_${name2}()\n`}}
+js+=`let locals_${type_params_ref} = TYPE_PARAMS_OF_${name2}()\n`}}
 js=decs_declare+js
 return js}
 $B.ast.FunctionDef.prototype._check=function(){for(var arg of this.args.args){if(arg instanceof $B.ast.arg){if(arg.arg=='__debug__'){compiler_error(arg,'cannot assign to __debug__')}}}
@@ -18326,10 +18329,10 @@ for(var arg of this.args.kwonlyargs){if(arg instanceof $B.ast.arg){if(arg.arg=='
 if(this.args.kwarg && this.args.kwarg.arg=='__debug__'){compiler_error(this.args.kwarg,'cannot assign to __debug__')}}
 function genexpr_iterator(genexpr,scopes,comp,head,outmost_expr){
 var id=comp.id,clauses=genexpr.generators,last=clauses.length-1
-var js=prefix+`var iterators_${id} = [],\n`+
+var js=prefix+`let iterators_${id} = [],\n`+
 prefix+tab+tab+`level_${id} = 0\n`+
 loop_turns(id)+
-prefix+`var gen${id} = $B.generator.$iterator(function() {\n`
+prefix+`let gen${id} = $B.generator.$iterator(function() {\n`
 indent()
 js+=prefix+`if ($B.tracefunc !== _b_.None) {\n`+
 prefix+tab+`$B.enter_frame(frame, __file__, ${genexpr.lineno})\n`+
@@ -18341,7 +18344,7 @@ prefix+`}\n`+
 prefix+`while (true) {\n`
 indent()
 js+=loop_check(id)+
-prefix+`var next_${id} = iterators_${id}[level_${id}].next()\n`+
+prefix+`let next_${id} = iterators_${id}[level_${id}].next()\n`+
 prefix+`if (next_${id}.done) {\n`+
 prefix+tab+`if (level_${id} == 0) {\n`+
 prefix+tab+tab+`return next_${id}\n`+
@@ -18350,12 +18353,14 @@ prefix+tab+`level_${id}--\n`+
 prefix+tab+`continue\n`+
 prefix+`}\n`+
 prefix+`switch (level_${id}) {\n`
-for(var[level,clause]of clauses.entries()){js+=prefix+tab+`case ${level}:\n`
+let cid=0
+for(var[level,clause]of clauses.entries()){cid++
+js+=prefix+tab+`case ${level}:\n`
 indent(2)
-js+=prefix+`var item_${id} = next_${id}.value\n`
-var name=new $B.ast.Name(`item_${id}`,new $B.ast.Load())
+js+=prefix+`let item${cid} = next_${id}.value\n`
+var name=new $B.ast.Name(`item${cid}`,new $B.ast.Load())
 copy_position(name,level==0 ? clause.iter :clause.target)
-name.to_js=function(){return `item_${id}`}
+name.to_js=function(){return `item${cid}`}
 var assign=new $B.ast.Assign([clause.target],name)
 if(level==0){assign.lineno=genexpr.lineno}else{
 copy_position(assign,clause.target)}
