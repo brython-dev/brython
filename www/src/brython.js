@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-09 14:39:28.827723"
-__BRYTHON__.timestamp=1796823568827
+__BRYTHON__.compiled_date="2026-12-10 09:04:07.573939"
+__BRYTHON__.timestamp=1796889847573
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -6551,9 +6551,11 @@ $B.frame_obj=save_frame_obj
 throw err}
 if(mode=='eval'){
 if($B.get_class(src)===$B.code){js+=`\nreturn locals.${expr_name}`}else{
-js=`var __file__ = '${filename}'\n`+
-`var locals = ${local_name};\n`+
-`var frame = ${frame_name}\n`+
+js=`let $B = __BRYTHON__\n`+
+`let _b_ = $B.builtins\n`+
+`let __file__ = '${filename}'\n`+
+`let locals = ${local_name};\n`+
+`let frame = ${frame_name}\n`+
 'return '+js}}else if(src.single_expression){if($B.get_class(src)===$B.code){js+=`var result = locals.${expr_name}\n`+
 `if (result !== _b_.None) {\n`+
 `_b_.print(result)\n`+
@@ -6564,15 +6566,16 @@ js=`var __file__ = '${filename}'\n`+
 `_b_.print(result)\n`+
 `}`}}
 try{
-var exec_func=new Function('$B','_b_','locals',local_name,global_name,frame_name,'_frame_obj',js)}catch(err){if(true){
+var exec_func=new Function(local_name,global_name,frame_name,'_frame_obj',js)}catch(err){if(true){
 console.log('eval() error\n',js)}
 $B.frame_obj=save_frame_obj
 throw err}
 try{
-var res=exec_func($B,_b_,exec_locals,exec_locals,exec_globals,frame,_frame_obj)}catch(err){if(err.ob_type===undefined ||err.ob_type==_b_.JavascriptError){console.log('JS error')
+var res=exec_func(exec_locals,exec_globals,frame,_frame_obj)}catch(err){if(err.ob_type===undefined ||err.ob_type==_b_.JavascriptError){console.log('JS error')
 console.log(err)
 console.log('frame obj',$B.frame_obj)
-console.log('filename',filename)}
+console.log('filename',filename)
+console.log(exec_func)}
 if($B.get_option('debug')> 2){console.log(
 'Python code\n',src,'\nexec func',$B.format_indent(exec_func+'',0),'\n    filename',filename,'\n    name from filename',$B.url2name[filename],'\n    local_name',local_name,'\n    exec_locals',exec_locals,'\n    global_name',global_name,'\n    exec_globals',exec_globals,'\n    frame',frame,'\n    _ast',_ast,'\n    js',js,'\n    err',$B.get_class(err),err.args,err.$frame_obj)}
 $B.set_exc(err,frame)
@@ -15133,7 +15136,7 @@ $B.module_setattr(mod,'__file__',path)
 try{
 var parent_id=$B.scope_name(parent),prefix='locals_'
 mod_js+="return "+prefix+parent_id
-var $module=new Function(prefix+parent_id,mod_js)(
+var $module=new Function(mod_js)(
 mod)}catch(err){if($B.get_option('debug')> 1){console.log('error in module',mod)
 console.log(err)
 for(var k in err){console.log(k,err[k])}
@@ -18675,7 +18678,7 @@ compiler_error(this,'patterns may only match literals and attribute lookups')}}
 $B.ast.Module.prototype.to_js=function(scopes){if(prefix.length !=0){console.log('prefix length at start',prefix.length)}
 let name=init_scopes.bind(this)('module',scopes),namespaces=scopes.namespaces
 let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
-let js=`var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
+let js=`let $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
 if(! namespaces){js+=`    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n`+
 `    locals = ${global_name},\n`+
 `    frame = [${JSON.stringify(module_id)}, locals, `+

@@ -654,7 +654,7 @@ VFSLoader_funcs.exec_module = function(self, modobj) {
                 var parent_id = $B.scope_name(parent),
                     prefix = 'locals_'
                 mod_js += "return " + prefix + parent_id
-                var $module = new Function(prefix + parent_id, mod_js)(
+                var $module = new Function(mod_js)(
                     mod)
             } catch (err) {
                 if ($B.get_option('debug') > 1) {
