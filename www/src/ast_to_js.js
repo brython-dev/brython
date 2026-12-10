@@ -3857,7 +3857,7 @@ $B.ast.Module.prototype.to_js = function(scopes) {
         global_name = make_scope_name(scopes),
         mod_name = module_name(scopes)
 
-    let js = `var $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
+    let js = `let $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
     if (! namespaces) {
         js += `    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n` +
               `    locals = ${global_name},\n` +
