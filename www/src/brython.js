@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-10 22:34:23.440638"
-__BRYTHON__.timestamp=1796938463440
+__BRYTHON__.compiled_date="2026-12-11 08:16:46.292667"
+__BRYTHON__.timestamp=1796973406292
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -18403,15 +18403,15 @@ if(free_scope instanceof Scope){head+=prefix+`Object.defineProperty(locals, '${i
 `${make_scope_name(scopes, free_scope)}.${ident}}, `+
 `set: function(){}, enumerable: true, configurable: true})\n`}}}
 if(comp.as_iterator){return genexpr_iterator(this,scopes,comp,head,outmost_expr)}
-var js=prefix+`var gen${id} = $B.generator.$factory(`+
+var js=prefix+`let gen${id} = $B.generator.$factory(`+
 `${has_await ? 'async ' : ''}function*(expr){\n`
 var first=this.generators[0]
 indent()
 js+=prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
-prefix+`var next_func_${id} = $B.make_js_iterator(expr, frame, `+
+prefix+`let next_func_${id} = $B.make_js_iterator(expr, frame, `+
 `${this.lineno})\n`+
 loop_turns(id)+
-prefix+`for (var next_${id} of next_func_${id}) {\n`
+prefix+`for (let next_${id} of next_func_${id}) {\n`
 indent()
 js+=loop_check(id)+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`
@@ -18433,10 +18433,10 @@ if(this.elt instanceof $B.ast.Starred){elt=$B.js_from_ast(this.elt.value,scopes)
 var has_await=comp_scope.has_await
 dedent()
 indent(3)
-js+=has_await ? prefix+'var save_frame_obj = $B.frame_obj;\n' :''
+js+=has_await ? prefix+'let save_frame_obj = $B.frame_obj;\n' :''
 js+=prefix+`try{\n`
 indent()
-if(this.elt instanceof $B.ast.Starred){js+=prefix+`for(var item_${id} of $B.make_js_iterator(${elt})){\n`
+if(this.elt instanceof $B.ast.Starred){js+=prefix+`for(let item_${id} of $B.make_js_iterator(${elt})){\n`
 indent()
 js+=prefix+`yield item_${id}\n`
 dedent()
@@ -18534,7 +18534,7 @@ $B.ast.Interactive.prototype.to_js=function(scopes){
 let name=init_scopes.bind(this)('module',scopes)
 let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scopes)
 let js=`// Javascript code generated from ast\n`+
-`var $B = __BRYTHON__,\n_b_ = $B.builtins,\n`
+`let $B = __BRYTHON__,\n_b_ = $B.builtins,\n`
 js+=`${global_name} = {}, // $B.imported["${mod_name}"],\n`+
 `locals = ${global_name},\n`+
 `frame = ["${module_id}", locals, "${module_id}", locals]`
@@ -18545,7 +18545,7 @@ if(! scopes.imported){js+=`locals.__annotations__ = locals.__annotations__ || `+
 `$B.empty_dict()\n`}
 js+=`$B.enter_frame(frame, __file__, 1)\n`
 js+='\nlet _frame_obj = $B.frame_obj\n'
-js+='var stack_length = $B.count_frames()\n'
+js+='let stack_length = $B.count_frames()\n'
 js+=`try {\n`+
 add_body(this.body,scopes)+'\n'+
 `$B.leave_frame({locals, value: _b_.None})\n`+
@@ -18630,9 +18630,9 @@ if(_bindings.length !==bindings.length ||
 !bindings.every((_,j)=> bindings[j]===_bindings[j])){compiler_error(pattern,err_msg)}}
 break}
 return bindings.sort()}
-$B.ast.Match.prototype.to_js=function(scopes){var irrefutable
-var js=prefix+`var subject = ${$B.js_from_ast(this.subject, scopes)}\n`,first=true
-for(var _case of this.cases){if($B.is_none(_case.guard)){if(irrefutable){irrefutable_error(irrefutable)}
+$B.ast.Match.prototype.to_js=function(scopes){let irrefutable
+let js=prefix+`let subject = ${$B.js_from_ast(this.subject, scopes)}\n`,first=true
+for(let _case of this.cases){if($B.is_none(_case.guard)){if(irrefutable){irrefutable_error(irrefutable)}
 irrefutable=is_irrefutable(_case.pattern)}
 if(first){js+=prefix+'if'
 first=false}else{

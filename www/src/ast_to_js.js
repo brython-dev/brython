@@ -3234,17 +3234,17 @@ $B.ast.GeneratorExp.prototype.to_js = function(scopes) {
         return genexpr_iterator(this, scopes, comp, head, outmost_expr)
     }
 
-    var js = prefix + `var gen${id} = $B.generator.$factory(` +
+    var js = prefix + `let gen${id} = $B.generator.$factory(` +
         `${has_await ? 'async ' : ''}function*(expr){\n`
 
     // special case for first generator
     var first = this.generators[0]
     indent()
     js += prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
-          prefix + `var next_func_${id} = $B.make_js_iterator(expr, frame, ` +
+          prefix + `let next_func_${id} = $B.make_js_iterator(expr, frame, ` +
               `${this.lineno})\n` +
           loop_turns(id) +
-          prefix + `for (var next_${id} of next_func_${id}) {\n`
+          prefix + `for (let next_${id} of next_func_${id}) {\n`
     indent()
     js += loop_check(id) +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n`
@@ -3288,11 +3288,11 @@ $B.ast.GeneratorExp.prototype.to_js = function(scopes) {
 
     indent(3)
 
-    js += has_await ? prefix + 'var save_frame_obj = $B.frame_obj;\n' : ''
+    js += has_await ? prefix + 'let save_frame_obj = $B.frame_obj;\n' : ''
     js += prefix + `try{\n`
     indent()
     if(this.elt instanceof $B.ast.Starred){
-        js += prefix + `for(var item_${id} of $B.make_js_iterator(${elt})){\n`
+        js += prefix + `for(let item_${id} of $B.make_js_iterator(${elt})){\n`
         indent()
         js += prefix + `yield item_${id}\n`
         dedent()
@@ -3488,7 +3488,7 @@ $B.ast.Interactive.prototype.to_js = function(scopes) {
         mod_name = module_name(scopes)
 
     let js = `// Javascript code generated from ast\n` +
-             `var $B = __BRYTHON__,\n_b_ = $B.builtins,\n`
+             `let $B = __BRYTHON__,\n_b_ = $B.builtins,\n`
 
     js += `${global_name} = {}, // $B.imported["${mod_name}"],\n` +
           `locals = ${global_name},\n` +
@@ -3509,7 +3509,7 @@ $B.ast.Interactive.prototype.to_js = function(scopes) {
 
     js += `$B.enter_frame(frame, __file__, 1)\n`
     js += '\nlet _frame_obj = $B.frame_obj\n'
-    js += 'var stack_length = $B.count_frames()\n'
+    js += 'let stack_length = $B.count_frames()\n'
 
     js += `try {\n` +
               add_body(this.body, scopes) + '\n' +
@@ -3675,10 +3675,10 @@ function pattern_bindings(pattern) {
 }
 
 $B.ast.Match.prototype.to_js = function(scopes) {
-    var irrefutable
-    var js = prefix + `var subject = ${$B.js_from_ast(this.subject, scopes)}\n`,
+    let irrefutable
+    let js = prefix + `let subject = ${$B.js_from_ast(this.subject, scopes)}\n`,
         first = true
-    for (var _case of this.cases) {
+    for (let _case of this.cases) {
         if ($B.is_none(_case.guard)) {
             if (irrefutable) {
                 irrefutable_error(irrefutable)
