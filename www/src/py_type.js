@@ -780,8 +780,23 @@ $B.type_getattribute = function(klass, attr) {
     }
 }
 
+// The subclasses of a class, held weakly: iterating yields the live ones.
+// The dead references are swept once the list has doubled since the last
+// sweep, so that adding a subclass takes constant time on average
 $B.subclasses = function() {
-    return []
+    var refs = [],
+        sweep_at = 8
+    return {
+        push: cls => {
+            if (refs.length >= sweep_at) {
+                refs = refs.filter(ref => ref.deref())
+                sweep_at = 2 * refs.length + 8
+            }
+            refs.push(new WeakRef(cls))
+        },
+        remove: cls => refs = refs.filter(ref => ! [cls, undefined].includes(ref.deref())),
+        [Symbol.iterator]: () => refs.map(ref => ref.deref()).filter(cls => cls).values()
+    }
 }
 
 function update_subclasses(kls, name, alias, value) {
@@ -1768,10 +1783,7 @@ type_funcs.__bases___set = function() {
     // Remove cls from subclasses of previous bases
     var old_bases = cls.tp_bases
     for (var base of old_bases) {
-        let ix = base.tp_subclasses.indexOf(cls)
-        if (ix > -1) {
-            base.tp_subclasses.splice(ix, 1)
-        }
+        base.tp_subclasses.remove(cls)
     }
     // Reset bases and mro
     cls.tp_bases = bases
