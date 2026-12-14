@@ -750,7 +750,7 @@ $B.search_in_dict = function(obj, attr, _default) {
 }
 
 
-$B.$getattr_pep657 = function(obj, attr, inum) {
+$B.GETATTR = function(obj, attr, inum) {
     try {
         return $B.$getattr(obj, attr)
     } catch (err) {

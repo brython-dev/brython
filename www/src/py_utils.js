@@ -1370,7 +1370,7 @@ $B.call_attr = function(obj, attr, inum, ...args) {
             if (in_klass_dict?.ob_type === $B.function) {
                 $B.nb_call_attr++
                 if (own_dict && Object.hasOwn(own_dict, attr)) {
-                    return $B.$call_with_position(own_dict[attr], inum, ...args)
+                    return $B.CALL(own_dict[attr], inum, ...args)
                 } else {
                     try {
                         return in_klass_dict.bind(null, obj)(...args)
@@ -1382,14 +1382,14 @@ $B.call_attr = function(obj, attr, inum, ...args) {
             }
         }
     }
-    return $B.$call_with_position($B.$getattr_pep657(obj, attr, inum), inum, ...args)
+    return $B.CALL($B.GETATTR(obj, attr, inum), inum, ...args)
 }
 
 var counter = 0
 
 $B.nb_call_factory = 0
 
-$B.$call_with_position = function(callable, inum, ...args) {
+$B.CALL = function(callable, inum, ...args) {
     var test = false // callable.ob_type === $B.coroutine
     if (test) {
         console.log('call', callable, inum)

@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-14 07:49:00.878333"
-__BRYTHON__.timestamp=1797230940878
+__BRYTHON__.compiled_date="2026-12-14 08:07:08.496947"
+__BRYTHON__.timestamp=1797232028496
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -2035,14 +2035,14 @@ throw err}}}
 var own_dict=$B.get_dict(obj)
 if($B.get_class(klass)===_b_.type){var in_klass_dict=$B.get_dict(klass)[attr]
 if(in_klass_dict?.ob_type===$B.function){$B.nb_call_attr++
-if(own_dict && Object.hasOwn(own_dict,attr)){return $B.$call_with_position(own_dict[attr],inum,...args)}else{
+if(own_dict && Object.hasOwn(own_dict,attr)){return $B.CALL(own_dict[attr],inum,...args)}else{
 try{
 return in_klass_dict.bind(null,obj)(...args)}catch(err){$B.set_inum(inum)
 throw err}}}}}
-return $B.$call_with_position($B.$getattr_pep657(obj,attr,inum),inum,...args)}
+return $B.CALL($B.GETATTR(obj,attr,inum),inum,...args)}
 var counter=0
 $B.nb_call_factory=0
-$B.$call_with_position=function(callable,inum,...args){var test=false 
+$B.CALL=function(callable,inum,...args){var test=false 
 if(test){console.log('call',callable,inum)}
 try{
 return $B.$call(callable,...args)}catch(err){$B.set_inum(inum)
@@ -5766,7 +5766,7 @@ var v=$B.get_from_dict(obj,attr,$B.NULL)}catch(err){console.log('error',obj,attr
 throw err}
 if(v !==$B.NULL){return v}}
 return _default}
-$B.$getattr_pep657=function(obj,attr,inum){try{
+$B.GETATTR=function(obj,attr,inum){try{
 return $B.$getattr(obj,attr)}catch(err){$B.set_inum(inum)
 throw err}}
 $B.time_getattr=0
@@ -17612,7 +17612,7 @@ for(let item of this.items.slice().reverse()){js=add_item(item,js)}
 return prefix+`$B.set_lineno(frame, ${this.lineno})\n`+js}
 $B.ast.Attribute.prototype.to_js=function(scopes){let attr=mangle(scopes,last_scope(scopes),this.attr)
 let inum=add_to_positions(scopes,this)
-return `$B.$getattr_pep657(${$B.js_from_ast(this.value, scopes)}, `+
+return `$B.GETATTR(${$B.js_from_ast(this.value, scopes)}, `+
 `'${attr}', ${inum})`}
 $B.ast.AugAssign.prototype.to_js=function(scopes){let js,op_class=this.op.$name ? this.op :this.op.constructor,iop
 for(var op in $B.op2ast_class){if($B.op2ast_class[op][1]===op_class){iop=op+'='
@@ -17702,9 +17702,9 @@ consumed_genexpr(this,scopes)){return `$B.call_attr(${obj}, 'join', ${inum}, `+
 `${make_comp.bind(this.args[0])(scopes, 'list')})`}
 js=`$B.call_attr(${obj}, '${attr}', ${inum}, `}else{
 var func=$B.js_from_ast(this.func,scopes)
-if(Object.hasOwn(CONSUMERS,func)&& consumed_genexpr(this,scopes)){return `$B.$call_with_position(${func}, ${inum}, `+
+if(Object.hasOwn(CONSUMERS,func)&& consumed_genexpr(this,scopes)){return `$B.CALL(${func}, ${inum}, `+
 `${make_comp.bind(this.args[0])(scopes, CONSUMERS[func])})`}
-js=`$B.$call_with_position(${func}, ${inum}, `}
+js=`$B.CALL(${func}, ${inum}, `}
 var args=make_args.bind(this)(scopes)
 return js+`${args})`}
 $B.ast.Call.prototype._check=function(){for(var kw of this.keywords){if(kw.arg=='__debug__'){compiler_error(this,"cannot assign to __debug__",kw)}}}

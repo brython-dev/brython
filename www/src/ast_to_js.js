@@ -1654,7 +1654,7 @@ $B.ast.AsyncWith.prototype.to_js = function(scopes) {
 $B.ast.Attribute.prototype.to_js = function(scopes) {
     let attr = mangle(scopes, last_scope(scopes), this.attr)
     let inum = add_to_positions(scopes, this)
-    return `$B.$getattr_pep657(${$B.js_from_ast(this.value, scopes)}, ` +
+    return `$B.GETATTR(${$B.js_from_ast(this.value, scopes)}, ` +
            `'${attr}', ${inum})`
 }
 
@@ -1865,10 +1865,10 @@ $B.ast.Call.prototype.to_js = function(scopes) {
     } else {
         var func =  $B.js_from_ast(this.func, scopes)
         if (Object.hasOwn(CONSUMERS, func) && consumed_genexpr(this, scopes)) {
-            return `$B.$call_with_position(${func}, ${inum}, ` +
+            return `$B.CALL(${func}, ${inum}, ` +
                 `${make_comp.bind(this.args[0])(scopes, CONSUMERS[func])})`
         }
-        js = `$B.$call_with_position(${func}, ${inum}, `
+        js = `$B.CALL(${func}, ${inum}, `
     }
     var args = make_args.bind(this)(scopes)
 
