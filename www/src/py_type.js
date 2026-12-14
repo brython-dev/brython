@@ -425,7 +425,8 @@ $B.make_annotate_func = function(dict, annotations, class_frame) {
             __module__: class_frame[2],
             __qualname__: class_frame[0] + '.__annotate__',
             __file__: class_frame.__file__,
-            free_vars: $B.fast_tuple(['__classdict__'])
+            free_vars: $B.fast_tuple(['__classdict__']),
+            arg_names: $B.fast_tuple(['format'])
         }
     )
     $B.set_func_attrs(__annotate_func__, $B.frame_obj.frame, class_frame[2])

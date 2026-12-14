@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-11 08:16:46.292667"
-__BRYTHON__.timestamp=1796973406292
+__BRYTHON__.compiled_date="2026-12-14 07:49:00.878333"
+__BRYTHON__.timestamp=1797230940878
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -2825,7 +2825,7 @@ var __annotate_func__=annotations
 __annotate_func__.ob_type=$B.function
 $B.init_dict(__annotate_func__)
 $B.str_dict_set(dict,'__annotate_func__',__annotate_func__)
-$B.set_function_infos(__annotate_func__,{__defaults__:_b_.None,__doc__:_b_.None,__globals__:$B.frame_obj.frame,__kwdefaults__:_b_.None,__name__:'__annotate__',__module__:class_frame[2],__qualname__:class_frame[0]+'.__annotate__',__file__:class_frame.__file__,free_vars:$B.fast_tuple(['__classdict__'])}
+$B.set_function_infos(__annotate_func__,{__defaults__:_b_.None,__doc__:_b_.None,__globals__:$B.frame_obj.frame,__kwdefaults__:_b_.None,__name__:'__annotate__',__module__:class_frame[2],__qualname__:class_frame[0]+'.__annotate__',__file__:class_frame.__file__,free_vars:$B.fast_tuple(['__classdict__']),arg_names:$B.fast_tuple(['format'])}
 )
 $B.set_func_attrs(__annotate_func__,$B.frame_obj.frame,class_frame[2])}
 $B.check_annotate_format=function(format){if(! $B.is_int(format)){$B.RAISE(_b_.TypeError,'__annotate__ argument should be '+
@@ -4829,7 +4829,7 @@ $B.set_func_attrs=function(f,frame,module){f.func_globals=$B.obj_dict(frame[3])
 f.func_module=module}
 $B.check_infos=function(f){if(! f.$infos){if(f.$function_infos){$B.make_function_infos(f,...f.$function_infos)}else{
 console.log('no $infos, no $function_infos')}}}
-$B.make_function_infos=function(f,__module__,co_name,co_qualname,co_filename,__defaults__,__kwdefaults__,__doc__,arg_names,vararg,kwarg,co_argcount,co_firstlineno,co_flags,co_freevars,co_kwonlyargcount,co_posonlyargcount,co_varnames,annotations,type_params
+$B.make_function_infos=function(f,__module__,co_name,co_qualname,co_filename,__defaults__,__kwdefaults__,__doc__,arg_names,vararg,kwarg,co_argcount,co_firstlineno,co_flags,co_freevars,co_kwonlyargcount,co_posonlyargcount,locals,annotations,type_params
 ){f.$is_func=true
 f.$args_parser=$B.make_args_parser_and_parse
 if(co_flags & $B.COMPILER_FLAGS.COROUTINE){f.$is_async=true}
@@ -4845,7 +4845,10 @@ type_params.ob_type=_b_.tuple
 f.$infos.__type_params__=type_params
 co_freevars=co_freevars ??[]
 co_freevars.ob_type=_b_.tuple
-co_varnames=co_varnames ??[]
+let co_varnames=arg_names.slice()
+if(vararg){co_varnames.push(vararg)}
+if(kwarg){co_varnames.push(kwarg)}
+co_varnames=co_varnames.concat(locals)
 co_varnames.ob_type=_b_.tuple
 if(annotations){
 f.__annotations__=_b_.dict.$literal(annotations)}
@@ -18220,7 +18223,7 @@ if(is_generator){flags |=$B.COMPILER_FLAGS.GENERATOR}
 if(is_async){flags |=$B.COMPILER_FLAGS.COROUTINE}
 var parameters=[],locals=[]
 var free_vars=free_idents.map(x=> `'${x}'`)
-for(var[ident,flag]of Object.entries(symtable_block.symbols)){if(flag & SF.DEF_PARAM){parameters.push(`'${ident}'`)}else if(flag & SF.DEF_LOCAL){locals.push(`'${ident}'`)}}
+for(var[ident,flag]of Object.entries(symtable_block.symbols)){if(flag & SF.DEF_PARAM){parameters.push(`'${ident}'`)}else if(flag & SF.DEF_LOCAL){locals.push(`'${mangle_arg(ident)}'`)}}
 var varnames=parameters.concat(locals)
 if(in_class){js+=prefix+`${name2}.$is_method = true\n`}
 var anns,anns_values,anns_strings,postponed
@@ -18264,7 +18267,7 @@ prefix+tab+`${positional.length}, `+
 `[${free_vars}], `+
 `${this.args.kwonlyargs.length}, `+
 `${this.args.posonlyargs.length}, `+
-`[${varnames}], `+
+`[${locals}], `+
 `${annotations}, `+
 `${has_type_params ? 'type_params' : '[]'}, frame]\n`
 js+=prefix+`$B.set_func_attrs(${name2}, frame, ${JSON.stringify(gname)})\n`

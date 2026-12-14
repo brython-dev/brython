@@ -2916,7 +2916,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         if (flag & SF.DEF_PARAM) {
             parameters.push(`'${ident}'`)
         } else if (flag & SF.DEF_LOCAL) {
-            locals.push(`'${ident}'`)
+            locals.push(`'${mangle_arg(ident)}'`)
         }
     }
     var varnames = parameters.concat(locals)
@@ -2993,7 +2993,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         `[${free_vars}], ` +
         `${this.args.kwonlyargs.length}, ` +
         `${this.args.posonlyargs.length}, ` +
-        `[${varnames}], ` +
+        `[${locals}], ` +
         `${annotations}, ` +
         `${has_type_params ? 'type_params' : '[]'}, frame]\n`
     js += prefix + `$B.set_func_attrs(${name2}, frame, ${JSON.stringify(gname)})\n`

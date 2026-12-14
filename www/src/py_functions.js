@@ -618,7 +618,7 @@ $B.make_function_infos = function(f, __module__, co_name, co_qualname,
         vararg, kwarg,
         co_argcount, co_firstlineno,
         co_flags, co_freevars, co_kwonlyargcount,
-        co_posonlyargcount, co_varnames,
+        co_posonlyargcount, locals,
         annotations, type_params
         ){
     f.$is_func = true
@@ -640,7 +640,14 @@ $B.make_function_infos = function(f, __module__, co_name, co_qualname,
     f.$infos.__type_params__ = type_params
     co_freevars = co_freevars ?? []
     co_freevars.ob_type = _b_.tuple
-    co_varnames = co_varnames ?? []
+    let co_varnames = arg_names.slice()
+    if (vararg) {
+        co_varnames.push(vararg)
+    }
+    if (kwarg) {
+        co_varnames.push(kwarg)
+    }
+    co_varnames = co_varnames.concat(locals)
     co_varnames.ob_type = _b_.tuple
     if (annotations) {
         // passed with 'from __future__ import annotations'
