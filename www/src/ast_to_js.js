@@ -109,18 +109,20 @@ function compiler_error(ast_obj, message, end) {
     throw exc
 }
 
-var uuid = Math.floor(Math.random() * 1000000)
-function make_id() {
-    uuid += 1
-    return uuid
+function scope_id(scopes, id_name) {
+    let scope = $B.last(scopes)
+    if (Object.hasOwn(scope, id_name)) {
+        return ++scope[id_name]
+    }
+    return scope[id_name] = 0
 }
+
+var uuid = $B.UUID()
 
 function fast_id(obj) {
     // faster than calling _b_.id
-    if (obj[$B.ID] !== undefined) {
-        return obj[$B.ID]
-    }
-    return obj[$B.ID] = make_id()
+    obj[$B.ID] = obj[$B.ID] ?? uuid++
+    return obj[$B.ID]
 }
 
 function copy_position(target, origin) {
@@ -935,7 +937,7 @@ function make_comp(scopes, consumed) {
     let plen = prefix.length
     let kind = consumed ?? (this instanceof $B.ast.ListComp ? 'list' :
                             this instanceof $B.ast.SetComp ? 'set' : 'dict')
-    let id = make_id(),
+    let id = scope_id(scopes, 'comp_id'),
         type = this.constructor.$name,
         symtable_block = scopes.symtable.table.blocks.get(fast_id(this)),
         varnames = Object.keys($B.dict_as_jsobj(symtable_block.symbols)).map(x => `"${x}"`)
@@ -1460,7 +1462,7 @@ $B.ast.Assign.prototype.to_js = function(scopes) {
                 break
             }
         }
-        let iter_id = 'it_' + make_id()
+        let iter_id = 'it_' + scope_id(scopes, 'assign_id')
         let inum = add_to_positions(scopes, target)
         js += prefix + `let ${iter_id} = $B.unpacker(${value}, ${nb_targets}, ` +
              `${has_starred}`
@@ -1490,7 +1492,7 @@ $B.ast.Assign.prototype.to_js = function(scopes) {
         if (target instanceof $B.ast.Subscript ||
                 target instanceof $B.ast.Attribute) {
             // the value first, then the target's object and subscript
-            let value_id = 'v' + make_id()
+            let value_id = 'v' + scope_id(scopes, 'assign_id')
             js += prefix + `let ${value_id} = ${value}\n`
             js += assign_one(target, value_id)
             return js
@@ -1501,7 +1503,7 @@ $B.ast.Assign.prototype.to_js = function(scopes) {
             return js
         }
     }
-    let value_id = 'v' + make_id()
+    let value_id = 'v' + scope_id(scopes, 'assign_id')
     js += prefix + `let ${value_id} = ${value}\n`
 
     let assigns = []
@@ -1572,7 +1574,7 @@ $B.ast.AsyncWith.prototype.to_js = function(scopes) {
     }
 
     function add_item(item, js) {
-        let id = make_id()
+        let id = scope_id(scopes, 'with_id')
         let s = prefix + `var mgr_${id} = ` +
               $B.js_from_ast(item.context_expr, scopes) + ',\n'
         indent(2)
@@ -1937,14 +1939,14 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
 
     let js = '',
         locals_name = 'locals_' + qualified_scope_name(scopes, class_scope),
-        ref = this.name + make_id(),
+        ref = this.name + scope_id(scopes, 'class_id'),
         glob = scopes[0].name,
         globals_name = make_globals_name(scopes),
         decorators = [],
         decorated = false
     for (let dec of this.decorator_list) {
         decorated = true
-        var dec_id = 'decorator' + make_id()
+        var dec_id = 'decorator' + scope_id(scopes, 'decorator_id')
         decorators.push(dec_id)
         js += prefix + `$B.set_lineno(frame, ${dec.lineno})\n` +
               prefix + `let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`
@@ -2112,7 +2114,7 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
 
     js += prefix
     if (decorated) {
-        class_ref = `decorated${make_id()}`
+        class_ref = `decorated${scope_id(scopes, 'decorator_id')}`
         js += 'var '
     }
 
@@ -2180,7 +2182,7 @@ $B.ast.Compare.prototype.to_js = function(scopes) {
 }
 
 $B.ast.comprehension.prototype.to_js = function(scopes) {
-    var id = make_id(),
+    var id = scope_id(scopes, 'comp_id'),
         iter = $B.js_from_ast(this.iter, scopes)
 
     var js = prefix + `let next_func_${id} = $B.make_js_iterator(${iter}, ` +
@@ -2381,8 +2383,8 @@ $B.ast.Expression.prototype.to_js = function(scopes) {
 $B.ast.For.prototype.to_js = function(scopes) {
     // Create a new scope with the same name to avoid binding in the enclosing
     // scope.
-    var id = make_id(),
-        iter = $B.js_from_ast(this.iter, scopes),
+    let id = scope_id(scopes, 'loop_id')
+    let iter = $B.js_from_ast(this.iter, scopes),
         js = prefix + `frame.$lineno = ${this.lineno}\n`
 
     push_loop(scopes, this, id)
@@ -2412,10 +2414,10 @@ $B.ast.For.prototype.to_js = function(scopes) {
         dedent()
     } else {
         js += prefix + `let no_break_${id} = true,\n` +
-              prefix + tab + tab + `iterator_${id} = ${iter}\n`
+              prefix + tab + tab + `iterable_${id} = ${iter}\n`
         js += loop_turns(id) +
               prefix + `for(let next_${id} of $B.make_js_iterator(` +
-                  `iterator_${id}, frame, ${this.lineno}, ${this.iter.inum})){\n`
+                  `iterable_${id}, frame, ${this.lineno}, ${this.iter.inum})){\n`
     }
     // assign result of iteration to target
     var name = new $B.ast.Name(`next_${id}`, new $B.ast.Load())
@@ -2609,7 +2611,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
     // evaluate decorator in enclosing scope
     for (let dec of this.decorator_list) {
         decorated = true
-        var dec_id = 'decorator' + make_id()
+        var dec_id = 'decorator' + scope_id(scopes, 'decorator_id')
         decorators.push(dec_id)
         decs_declare += prefix + `$B.set_lineno(frame, ${dec.lineno})\n`
         decs_declare += prefix + `let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`
@@ -2629,7 +2631,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
     kw_defaults = kw_default_names.length == 0 ? '_b_.None' :
             `{${kw_defaults.join(', ')}}`
 
-    var id = make_id(),
+    var id = scope_id(scopes, 'func_id'),
         name2 = this.name + id
 
     // Type params (PEP 695)
@@ -3047,7 +3049,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         // nothing is added to the namespace that globals() or locals() read
         this.$js_name = name2
     } else if (decorated) {
-        func_ref = `decorated${make_id()}`
+        func_ref = `decorated${scope_id(scopes, 'decorator_id')}`
         js += prefix + `let ${func_ref} = ${name2}\n`
     } else {
         js += prefix + `${scope_name}.${mangled} = ${name2}\n`
@@ -3193,7 +3195,7 @@ function genexpr_iterator(genexpr, scopes, comp, head, outmost_expr) {
 }
 
 $B.ast.GeneratorExp.prototype.to_js = function(scopes) {
-    var id = make_id(),
+    var id = scope_id(scopes, 'genexp_id'),
         symtable_block = scopes.symtable.table.blocks.get(fast_id(this)),
         varnames = symtable_block.varnames.map(x => `"${x}"`)
 
@@ -3544,7 +3546,7 @@ $B.ast.JoinedStr.prototype.to_js = function(scopes) {
 
 $B.ast.Lambda.prototype.to_js = function(scopes) {
     // Reuse FunctionDef, with a specific name
-    var id = make_id(),
+    var id = scope_id(scopes, 'func_id'),
         name = 'lambda_' + $B.lambda_magic + '_' + id
     var f = new $B.ast.FunctionDef(name, this.args, this.body, [])
     f.lineno = this.lineno
@@ -4135,7 +4137,7 @@ function handler_to_js(handler, scopes, err) {
 
 $B.ast.Try.prototype.to_js = function(scopes) {
     compiler_check(this)
-    let id = make_id(),
+    let id = scope_id(scopes, 'try_id'),
         has_except_handlers = this.handlers.length > 0,
         has_else = this.orelse.length > 0,
         has_finally = this.finalbody.length > 0
@@ -4261,7 +4263,7 @@ $B.ast.Try.prototype.to_js = function(scopes) {
 
 $B.ast.TryStar.prototype.to_js = function(scopes) {
     // PEP 654 try...except*...
-    let id = make_id(),
+    let id = scope_id(scopes, 'try_id'),
         has_except_handlers = this.handlers.length > 0,
         has_else = this.orelse.length > 0,
         has_finally = this.finalbody.length > 0
@@ -4499,7 +4501,7 @@ $B.ast.UnaryOp.prototype.to_js = function(scopes) {
 }
 
 $B.ast.While.prototype.to_js = function(scopes) {
-    let id = make_id()
+    let id = scope_id(scopes, 'loop_id')
 
     push_loop(scopes, this, id)
 
@@ -4688,7 +4690,7 @@ $B.ast.YieldFrom.prototype.to_js = function(scopes) {
     }
     scope.is_generator = true
     let value = $B.js_from_ast(this.value, scopes)
-    let n = make_id()
+    let n = scope_id(scopes, 'yield_from_id')
     let res = `yield* (function* f(){\n`
     indent()
     let js = `

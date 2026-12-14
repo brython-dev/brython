@@ -748,8 +748,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-14 08:07:08.496947"
-__BRYTHON__.timestamp=1797232028496
+__BRYTHON__.compiled_date="2026-12-14 10:55:58.876881"
+__BRYTHON__.timestamp=1797242158876
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1770,15 +1770,15 @@ $B.clip_index=function(state,low,high){
 if(! $B.is_int(state)){$B.RAISE(_b_.TypeError,"an integer is required")}
 var index=$B.PyNumber_Index(state)
 return index < low ? low :index > high ? high :index}
-$B.make_js_iterator=function(iterator,frame,lineno,inum){
+$B.make_js_iterator=function(iterable,frame,lineno,inum){
 var set_lineno=$B.set_lineno
 if(frame===undefined){if(! $B.frame_obj){set_lineno=function(){}}else{
 frame=$B.frame_obj.frame
 lineno=frame.$lineno}}else if(frame===$B.NULL){
 set_lineno=()=> null}
-var cls=$B.get_class(iterator)
-if(Object.hasOwn(cls,$B.FAST_ITER)){return cls[$B.FAST_ITER](iterator,set_lineno,frame,lineno,inum)}
-var it=$B.$iter(iterator)
+var cls=$B.get_class(iterable)
+if(Object.hasOwn(cls,$B.FAST_ITER)){return cls[$B.FAST_ITER](iterable,set_lineno,frame,lineno,inum)}
+var it=$B.$iter(iterable)
 var test=false 
 if(test){console.log('make js iterator',it)}
 var next_func=$B.$getattr($B.get_class(it),'__next__',null)
@@ -16947,12 +16947,13 @@ exc.end_offset=end.end_col_offset+1
 exc.args[1]=[exc.filename,exc.lineno,exc.offset,exc.text,exc.end_lineno,exc.end_offset]
 exc.__traceback__=$B.make_tb()
 throw exc}
-var uuid=Math.floor(Math.random()*1000000)
-function make_id(){uuid+=1
-return uuid}
+function scope_id(scopes,id_name){let scope=$B.last(scopes)
+if(Object.hasOwn(scope,id_name)){return++scope[id_name]}
+return scope[id_name]=0}
+var uuid=$B.UUID()
 function fast_id(obj){
-if(obj[$B.ID]!==undefined){return obj[$B.ID]}
-return obj[$B.ID]=make_id()}
+obj[$B.ID]=obj[$B.ID]?? uuid++
+return obj[$B.ID]}
 function copy_position(target,origin){target.lineno=origin.lineno
 target.col_offset=origin.col_offset
 target.end_lineno=origin.end_lineno
@@ -17272,7 +17273,7 @@ function make_comp(scopes,consumed){
 let plen=prefix.length
 let kind=consumed ??(this instanceof $B.ast.ListComp ? 'list' :
 this instanceof $B.ast.SetComp ? 'set' :'dict')
-let id=make_id(),type=this.constructor.$name,symtable_block=scopes.symtable.table.blocks.get(fast_id(this)),varnames=Object.keys($B.dict_as_jsobj(symtable_block.symbols)).map(x=> `"${x}"`)
+let id=scope_id(scopes,'comp_id'),type=this.constructor.$name,symtable_block=scopes.symtable.table.blocks.get(fast_id(this)),varnames=Object.keys($B.dict_as_jsobj(symtable_block.symbols)).map(x=> `"${x}"`)
 let first_for=this.generators[0],
 outmost_expr=$B.js_from_ast(first_for.iter,scopes),nb_paren=1
 let comp={ast:this,id,type,varnames,module_name:scopes[0].name,locals_name:make_scope_name(scopes),globals_name:make_globals_name(scopes)}
@@ -17515,7 +17516,7 @@ let nb_targets=target.elts.length,has_starred=false,nb_after_starred
 for(let i=0,len=nb_targets;i < len;i++){if(target.elts[i]instanceof $B.ast.Starred){has_starred=true
 nb_after_starred=len-i-1
 break}}
-let iter_id='it_'+make_id()
+let iter_id='it_'+scope_id(scopes,'assign_id')
 let inum=add_to_positions(scopes,target)
 js+=prefix+`let ${iter_id} = $B.unpacker(${value}, ${nb_targets}, `+
 `${has_starred}`
@@ -17530,14 +17531,14 @@ return js}
 if(this.targets.length==1){let target=this.targets[0]
 if(target instanceof $B.ast.Subscript ||
 target instanceof $B.ast.Attribute){
-let value_id='v'+make_id()
+let value_id='v'+scope_id(scopes,'assign_id')
 js+=prefix+`let ${value_id} = ${value}\n`
 js+=assign_one(target,value_id)
 return js}
 if(!(target instanceof $B.ast.Tuple)&&
 !(target instanceof $B.ast.List)){js+=assign_one(this.targets[0],value)
 return js}}
-let value_id='v'+make_id()
+let value_id='v'+scope_id(scopes,'assign_id')
 js+=prefix+`let ${value_id} = ${value}\n`
 let assigns=[]
 for(let target of this.targets){if(!(target instanceof $B.ast.Tuple)&&
@@ -17552,7 +17553,7 @@ $B.ast.AsyncFunctionDef.prototype.to_js=function(scopes){return $B.ast.FunctionD
 $B.ast.AsyncWith.prototype.to_js=function(scopes){
 if(!(last_scope(scopes).ast instanceof $B.ast.AsyncFunctionDef)){compiler_error(this,"'async with' outside async function")}
 function bind_vars(vars,scopes){if(vars instanceof $B.ast.Name){bind(vars.id,scopes)}else if(vars instanceof $B.ast.Tuple){for(var var_item of vars.elts){bind_vars(var_item,scopes)}}}
-function add_item(item,js){let id=make_id()
+function add_item(item,js){let id=scope_id(scopes,'with_id')
 let s=prefix+`var mgr_${id} = `+
 $B.js_from_ast(item.context_expr,scopes)+',\n'
 indent(2)
@@ -17728,9 +17729,9 @@ $B.ast.ClassDef.prototype.to_js=function(scopes){
 let binding_scope=bind(this.name,scopes)
 let enclosing_scope=get_enclosing_scope(scopes,binding_scope)
 let class_scope=new Scope(this.name,'class',this)
-let js='',locals_name='locals_'+qualified_scope_name(scopes,class_scope),ref=this.name+make_id(),glob=scopes[0].name,globals_name=make_globals_name(scopes),decorators=[],decorated=false
+let js='',locals_name='locals_'+qualified_scope_name(scopes,class_scope),ref=this.name+scope_id(scopes,'class_id'),glob=scopes[0].name,globals_name=make_globals_name(scopes),decorators=[],decorated=false
 for(let dec of this.decorator_list){decorated=true
-var dec_id='decorator'+make_id()
+var dec_id='decorator'+scope_id(scopes,'decorator_id')
 decorators.push(dec_id)
 js+=prefix+`$B.set_lineno(frame, ${dec.lineno})\n`+
 prefix+`let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
@@ -17833,7 +17834,7 @@ js+=prefix+'}\n'}
 let scope_name=make_scope_name(scopes,binding_scope)
 let class_ref=scope_name+'.'+mangle(scopes,binding_scope,this.name)
 js+=prefix
-if(decorated){class_ref=`decorated${make_id()}`
+if(decorated){class_ref=`decorated${scope_id(scopes, 'decorator_id')}`
 js+='var '}
 js+=`${class_ref} = `
 if(has_type_params){js+=`TYPE_PARAMS_OF_${this.name}()\n`}else{
@@ -17864,7 +17865,7 @@ comps.push(`$B.rich_comp('${op}', ${left}, `+
 `${prefix}${$B.js_from_ast(right, scopes)})`)}
 if(len > 1){left='locals.$op'}}
 return comps.join(' && ')}
-$B.ast.comprehension.prototype.to_js=function(scopes){var id=make_id(),iter=$B.js_from_ast(this.iter,scopes)
+$B.ast.comprehension.prototype.to_js=function(scopes){var id=scope_id(scopes,'comp_id'),iter=$B.js_from_ast(this.iter,scopes)
 var js=prefix+`let next_func_${id} = $B.make_js_iterator(${iter}, `+
 `frame, ${this.lineno})\n`+
 loop_turns(id)+
@@ -17945,7 +17946,8 @@ if(positions){res=prefix+`(frame.positions = [${positions}], `+
 res+')'}
 return res}
 $B.ast.For.prototype.to_js=function(scopes){
-var id=make_id(),iter=$B.js_from_ast(this.iter,scopes),js=prefix+`frame.$lineno = ${this.lineno}\n`
+let id=scope_id(scopes,'loop_id')
+let iter=$B.js_from_ast(this.iter,scopes),js=prefix+`frame.$lineno = ${this.lineno}\n`
 push_loop(scopes,this,id)
 var inum=add_to_positions(scopes,this.iter)
 if(this instanceof $B.ast.AsyncFor){js+=prefix+`let no_break_${id} = true\n`+
@@ -17970,10 +17972,10 @@ prefix+tab+'}\n'+
 prefix+`}\n`
 dedent()}else{
 js+=prefix+`let no_break_${id} = true,\n`+
-prefix+tab+tab+`iterator_${id} = ${iter}\n`
+prefix+tab+tab+`iterable_${id} = ${iter}\n`
 js+=loop_turns(id)+
 prefix+`for(let next_${id} of $B.make_js_iterator(`+
-`iterator_${id}, frame, ${this.lineno}, ${this.iter.inum})){\n`}
+`iterable_${id}, frame, ${this.lineno}, ${this.iter.inum})){\n`}
 var name=new $B.ast.Name(`next_${id}`,new $B.ast.Load())
 copy_position(name,this.iter)
 name.to_js=function(){return `next_${id}`}
@@ -18066,7 +18068,7 @@ var gname=scopes[0].name,globals_name=make_globals_name(scopes)
 var decorators=[],decorated=false,decs_declare=this.decorator_list.length > 0 ?
 prefix+'// declare decorators\n' :''
 for(let dec of this.decorator_list){decorated=true
-var dec_id='decorator'+make_id()
+var dec_id='decorator'+scope_id(scopes,'decorator_id')
 decorators.push(dec_id)
 decs_declare+=prefix+`$B.set_lineno(frame, ${dec.lineno})\n`
 decs_declare+=prefix+`let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
@@ -18076,7 +18078,7 @@ var defaults=this.args.defaults.length==0 ? '_b_.None' :
 `[${this.args.defaults.map(x => x.to_js(scopes))}]`
 kw_defaults=kw_default_names.length==0 ? '_b_.None' :
 `{${kw_defaults.join(', ')}}`
-var id=make_id(),name2=this.name+id
+var id=scope_id(scopes,'func_id'),name2=this.name+id
 var has_type_params=this.type_params.length > 0,type_params=''
 if(has_type_params){
 check_type_params(this)
@@ -18304,7 +18306,7 @@ js+=prefix+`${name2}.__annotate__ = _b_.None\n`}
 if(is_async && ! is_generator){js+=prefix+`${name2} = $B.make_async(${name2})\n`}
 var mangled=mangle(scopes,func_name_scope,this.name),scope_name=make_scope_name(scopes,func_name_scope),func_ref
 if(this.$is_lambda){
-this.$js_name=name2}else if(decorated){func_ref=`decorated${make_id()}`
+this.$js_name=name2}else if(decorated){func_ref=`decorated${scope_id(scopes, 'decorator_id')}`
 js+=prefix+`let ${func_ref} = ${name2}\n`}else{
 js+=prefix+`${scope_name}.${mangled} = ${name2}\n`}
 if(has_type_params){scopes.pop()}
@@ -18391,7 +18393,7 @@ var func=`${head}\n${js}\n`+prefix+`return gen${id}`
 dedent()
 return prefix+`(function(expr) {\n${func}\n`+
 prefix+`})(${outmost_expr})\n`}
-$B.ast.GeneratorExp.prototype.to_js=function(scopes){var id=make_id(),symtable_block=scopes.symtable.table.blocks.get(fast_id(this)),varnames=symtable_block.varnames.map(x=> `"${x}"`)
+$B.ast.GeneratorExp.prototype.to_js=function(scopes){var id=scope_id(scopes,'genexp_id'),symtable_block=scopes.symtable.table.blocks.get(fast_id(this)),varnames=symtable_block.varnames.map(x=> `"${x}"`)
 var first_for=this.generators[0],
 outmost_expr=$B.js_from_ast(first_for.iter,scopes),nb_paren=1
 var comp_scope=new Scope(`genexpr_${id}`,'comprehension',this)
@@ -18567,7 +18569,7 @@ $B.ast.JoinedStr.prototype.to_js=function(scopes){var items=this.values.map(s=> 
 if(items.length==0){return "''"}
 return '$B.String('+items.join(' + ')+')'}
 $B.ast.Lambda.prototype.to_js=function(scopes){
-var id=make_id(),name='lambda_'+$B.lambda_magic+'_'+id
+var id=scope_id(scopes,'func_id'),name='lambda_'+$B.lambda_magic+'_'+id
 var f=new $B.ast.FunctionDef(name,this.args,this.body,[])
 f.lineno=this.lineno
 f[$B.ID]=fast_id(this)
@@ -18841,7 +18843,7 @@ scope.locals.delete(mangled)
 return js+prefix+'} finally {\n'+
 prefix+tab+`delete locals.${mangled}\n`+prefix+'}\n'}
 $B.ast.Try.prototype.to_js=function(scopes){compiler_check(this)
-let id=make_id(),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
+let id=scope_id(scopes,'try_id'),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
 let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+`try {\n`
 indent()
@@ -18911,7 +18913,7 @@ js+=prefix+'}\n' }else{
 js+=prefix+'}\n' }
 return js}
 $B.ast.TryStar.prototype.to_js=function(scopes){
-let id=make_id(),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
+let id=scope_id(scopes,'try_id'),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
 let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+`try {\n`
 indent()
@@ -19051,7 +19053,7 @@ if(this.op instanceof $B.ast.Not){return `! $B.$bool(${operand})`}
 if(typeof operand=="number" ||operand instanceof Number){if(this.op instanceof $B.ast.UAdd){return operand+''}else if(this.op instanceof $B.ast.USub){return-operand+''}}
 let method=opclass2dunder[this.op.constructor.$name],op_repr={UAdd:'+',USub:'-',Invert:'~'}[this.op.constructor.$name]
 return `$B.call_special_unary(${operand}, '${method}', 'unary ${op_repr}')`}
-$B.ast.While.prototype.to_js=function(scopes){let id=make_id()
+$B.ast.While.prototype.to_js=function(scopes){let id=scope_id(scopes,'loop_id')
 push_loop(scopes,this,id)
 var js=prefix+`var no_break_${id} = true\n`+loop_turns(id)
 js+=prefix+`while($B.set_lineno(frame, ${this.lineno}) && `
@@ -19129,7 +19131,7 @@ let scope=last_scope(scopes)
 if(scope.type !='def'){compiler_error(this,"'yield' outside function")}
 scope.is_generator=true
 let value=$B.js_from_ast(this.value,scopes)
-let n=make_id()
+let n=scope_id(scopes,'yield_from_id')
 let res=`yield* (function* f(){\n`
 indent()
 let js=`

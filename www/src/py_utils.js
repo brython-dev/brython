@@ -664,7 +664,7 @@ $B.clip_index = function(state, low, high) {
     return index < low ? low : index > high ? high : index
 }
 
-$B.make_js_iterator = function(iterator, frame, lineno, inum) {
+$B.make_js_iterator = function(iterable, frame, lineno, inum) {
     // return a Javascript iterator usable in a loop
     // "for (item of $B.make_js_iterator(...)) {"
     var set_lineno = $B.set_lineno
@@ -683,12 +683,12 @@ $B.make_js_iterator = function(iterator, frame, lineno, inum) {
         set_lineno = () => null
     }
 
-    var cls = $B.get_class(iterator)
+    var cls = $B.get_class(iterable)
     if (Object.hasOwn(cls, $B.FAST_ITER)) {
-        return cls[$B.FAST_ITER](iterator, set_lineno, frame, lineno, inum)
+        return cls[$B.FAST_ITER](iterable, set_lineno, frame, lineno, inum)
     }
 
-    var it = $B.$iter(iterator)
+    var it = $B.$iter(iterable)
     var test = false // $B.get_class(iterator) === $B.js_array //.tp_name == 'FlagBoundary'
     if (test) {
         console.log('make js iterator', it)
