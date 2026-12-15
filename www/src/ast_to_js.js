@@ -1952,7 +1952,7 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
               prefix + `let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`
     }
 
-    js += prefix + `$B.set_lineno(frame, ${this.lineno}, 'ClassDef')\n`
+    js += prefix + `$B.set_lineno(frame, ${this.lineno})\n`
     let qualname = lexical_qualname(this.name, scopes)
 
     let bases = this.bases.map(x =>
@@ -3546,8 +3546,7 @@ $B.ast.JoinedStr.prototype.to_js = function(scopes) {
 
 $B.ast.Lambda.prototype.to_js = function(scopes) {
     // Reuse FunctionDef, with a specific name
-    var id = scope_id(scopes, 'func_id'),
-        name = 'lambda_' + $B.lambda_magic + '_' + id
+    var name = 'lambda'
     var f = new $B.ast.FunctionDef(name, this.args, this.body, [])
     f.lineno = this.lineno
     f[$B.ID] = fast_id(this) // FunctionDef accesses symtable through id
