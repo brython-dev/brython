@@ -741,12 +741,12 @@ $B.special_string_repr = {
 // py_builtin_functions.js)
 $B.$py_next_hash = Math.pow(2, 53) - 1
 
-// $py_UUID guarantees a unique id.  Do not use this variable
-// directly, use the $B.UUID function defined in py_utils.js
-$B.$py_UUID = Math.floor(Math.random() * 2 ** 50)
+// py_UUID guarantees a unique id
+var py_UUID = Math.floor(Math.random() * 2 ** 50)
 
-// Magic name used in lambdas
-$B.lambda_magic = Math.random().toString(36).substr(2, 8)
+$B.UUID = function() {
+    return py_UUID++
+}
 
 // Function attributes
 const func_attrs = ['__module__', '__name__', '__qualname__', '__file__',

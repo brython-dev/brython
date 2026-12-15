@@ -253,8 +253,8 @@ $B.FAST_ITER=Symbol('FAST_ITER')
 $B.KW=Symbol('KW')
 $B.special_string_repr={8:"\\x08",9:"\\t",10:"\\n",11:"\\x0b",12:"\\x0c",13:"\\r",92:"\\\\",160:"\\xa0"}
 $B.$py_next_hash=Math.pow(2,53)-1
-$B.$py_UUID=Math.floor(Math.random()*2**50)
-$B.lambda_magic=Math.random().toString(36).substr(2,8)
+var py_UUID=Math.floor(Math.random()*2**50)
+$B.UUID=function(){return py_UUID++}
 const func_attrs=['__module__','__name__','__qualname__','__file__','__defaults__','__kwdefaults__','__doc__','arg_names','args_vararg','args_kwarg','positional_length','lineno','flags','free_vars','kwonlyargs_length','posonlyargs_length','varnames','__annotations__','__type_params__','__globals__','method_class'
 ]
 var i=0
@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-15 16:43:42.258147"
-__BRYTHON__.timestamp=1797349422256
+__BRYTHON__.compiled_date="2026-12-15 20:12:25.655692"
+__BRYTHON__.timestamp=1797361945655
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1576,12 +1576,8 @@ var res=t.slice(t.index,t.length-nb_after_starred)
 t.index=t.length-nb_after_starred-1
 return $B.$list(res)}
 return t}
-$B.nb_set_lineno_type=0
 $B.set_lineno=function(frame,lineno,type){frame.$lineno=lineno
 if(frame.$f_trace !==_b_.None){$B.trace_line()}
-if(type){$B.nb_set_lineno_type++
-frame[type]=frame[type]||{}
-frame[type][lineno]=true}
 return true}
 var loop_frozen_since
 $B.loop_timeout_check=function(timeout){var now=performance.now()
@@ -1603,14 +1599,6 @@ $B.finalize_type(cls)
 return cls}
 klass=klass[ref]}
 return klass}
-$B.warn=function(klass,message,filename,token){var warning=$B.EXC(klass,message)
-if(filename===undefined && $B.frame_obj){filename=$B.frame_obj.frame.__file__}
-if(filename){$B.set_to_dict(warning,'filename',filename)}
-if(klass===_b_.SyntaxWarning){let line=token.line ?? _b_.None
-$B.assign_dict(warning,{lineno:token.lineno,offset:token.col_offset,end_lineno:token.end_lineno,end_offset:token.end_coloffset,text:line}
-)
-warning.args=$B.fast_tuple([message])}
-$B.$call($B.module_getattr($B.imported._warnings,'warn'),warning)}
 $B.assert=function(test,msg,inum){if(! $B.$bool(test)){var exc=$B.EXC(_b_.AssertionError,msg)
 $B.set_inum(inum)
 throw exc}}
@@ -1776,7 +1764,6 @@ it=$B.make_js_iterator(_set)}catch(err){$B.RAISE(_b_.TypeError,`argument of type
 for(let elt of it){if($B.is_or_equals(item,elt)){return true}}
 return false}
 return $B.$call(contains,_set,item)}
-$B.nb_call_attr=0
 $B.call_attr=function(obj,attr,inum,...args){
 var is_class=obj?.tp_name !==undefined
 var klass=is_class ? undefined :$B.get_class(obj)
@@ -1787,17 +1774,12 @@ return func(obj,...args)}catch(err){$B.set_inum(inum)
 throw err}}}
 var own_dict=$B.get_dict(obj)
 if($B.get_class(klass)===_b_.type){var in_klass_dict=$B.get_dict(klass)[attr]
-if(in_klass_dict?.[$B.OB_TYPE]===$B.function){$B.nb_call_attr++
-if(own_dict && Object.hasOwn(own_dict,attr)){return $B.CALL(own_dict[attr],inum,...args)}else{
+if(in_klass_dict?.[$B.OB_TYPE]===$B.function){if(own_dict && Object.hasOwn(own_dict,attr)){return $B.CALL(own_dict[attr],inum,...args)}else{
 try{
 return in_klass_dict.bind(null,obj)(...args)}catch(err){$B.set_inum(inum)
 throw err}}}}}
 return $B.CALL($B.GETATTR(obj,attr,inum),inum,...args)}
-var counter=0
-$B.nb_call_factory=0
-$B.CALL=function(callable,inum,...args){var test=false
-if(test){console.log('call',callable,inum)}
-try{
+$B.CALL=function(callable,inum,...args){try{
 return $B.$call(callable,...args)}catch(err){$B.set_inum(inum)
 throw err}}
 $B.$call=function(callable,...args){var test=false 
@@ -1846,7 +1828,6 @@ try{
 $B.$call(exit,_b_.None,_b_.None,_b_.None)}catch(err){
 if($B.count_frames()< stack_length){$B.frame_obj=$B.push_frame(frame)}
 throw err}}}
-$B.UUID=function(){return $B.$py_UUID++}
 $B.to_num=function(obj,methods){
 var expected_class={"__complex__":_b_.complex,"__float__":_b_.float,"__index__":_b_.int,"__int__":_b_.int}
 var klass=$B.get_class(obj)
@@ -7444,6 +7425,14 @@ ExceptionGroup_funcs.__weakref___get=function(self){}
 ExceptionGroup_funcs.__weakref___set=function(self){}
 _b_.ExceptionGroup.tp_getset=["__weakref__"]
 $B.set_func_names(_b_.ExceptionGroup,"builtins")
+$B.warn=function(klass,message,filename,token){var warning=$B.EXC(klass,message)
+if(filename===undefined && $B.frame_obj){filename=$B.frame_obj.frame.__file__}
+if(filename){$B.set_to_dict(warning,'filename',filename)}
+if(klass===_b_.SyntaxWarning){let line=token.line ?? _b_.None
+$B.assign_dict(warning,{lineno:token.lineno,offset:token.col_offset,end_lineno:token.end_lineno,end_offset:token.end_coloffset,text:line}
+)
+warning.args=$B.fast_tuple([message])}
+$B.$call($B.module_getattr($B.imported._warnings,'warn'),warning)}
 _b_.JavascriptError=$B.make_builtin_class('JavascriptError',[_b_.Exception])
 function make_report(lines,positions){
 var[lineno,end_lineno,col_offset,end_col_offset]=positions
@@ -17728,7 +17717,7 @@ var dec_id='decorator'+scope_id(scopes,'decorator_id')
 decorators.push(dec_id)
 js+=prefix+`$B.set_lineno(frame, ${dec.lineno})\n`+
 prefix+`let ${dec_id} = ${$B.js_from_ast(dec, scopes)}\n`}
-js+=prefix+`$B.set_lineno(frame, ${this.lineno}, 'ClassDef')\n`
+js+=prefix+`$B.set_lineno(frame, ${this.lineno})\n`
 let qualname=lexical_qualname(this.name,scopes)
 let bases=this.bases.map(x=>
 x instanceof $B.ast.Starred ?
@@ -18562,7 +18551,7 @@ $B.ast.JoinedStr.prototype.to_js=function(scopes){var items=this.values.map(s=> 
 if(items.length==0){return "''"}
 return '$B.String('+items.join(' + ')+')'}
 $B.ast.Lambda.prototype.to_js=function(scopes){
-var id=scope_id(scopes,'func_id'),name='lambda_'+$B.lambda_magic+'_'+id
+var name='lambda'
 var f=new $B.ast.FunctionDef(name,this.args,this.body,[])
 f.lineno=this.lineno
 f[$B.ID]=fast_id(this)

@@ -151,17 +151,10 @@ $B.unpacker = function(obj, nb_targets, has_starred) {
     return t
 }
 
-$B.nb_set_lineno_type = 0
-
 $B.set_lineno = function(frame, lineno, type) {
     frame.$lineno = lineno
     if (frame.$f_trace !== _b_.None) {
         $B.trace_line()
-    }
-    if (type) {
-        $B.nb_set_lineno_type++
-        frame[type] = frame[type] || {}
-        frame[type][lineno] = true
     }
     return true
 }
@@ -224,32 +217,6 @@ $B.get_method_class = function(method, ns, qualname, refs) {
         klass = klass[ref]
     }
     return klass
-}
-
-
-// warning
-$B.warn = function(klass, message, filename, token) {
-    var warning = $B.EXC(klass, message)
-    if (filename === undefined && $B.frame_obj) {
-        filename = $B.frame_obj.frame.__file__
-    }
-    if (filename) {
-        $B.set_to_dict(warning, 'filename', filename)
-    }
-    if (klass === _b_.SyntaxWarning) {
-        let line = token.line ?? _b_.None
-        $B.assign_dict(warning,
-            {
-                lineno: token.lineno,
-                offset: token.col_offset,
-                end_lineno: token.end_lineno,
-                end_offset: token.end_coloffset,
-                text: line
-            }
-        )
-        warning.args = $B.fast_tuple([message])
-    }
-    $B.$call($B.module_getattr($B.imported._warnings, 'warn'), warning)
 }
 
 // assert
@@ -708,8 +675,6 @@ $B.$is_member = function(item, _set) {
     return $B.$call(contains, _set, item)
 }
 
-$B.nb_call_attr = 0
-
 $B.call_attr = function(obj, attr, inum, ...args) {
     // shortcut for obj.attr(...args)
     // avoids having to explicitely get obj.attr in usual cases when it is a
@@ -733,7 +698,6 @@ $B.call_attr = function(obj, attr, inum, ...args) {
         if ($B.get_class(klass) === _b_.type) {
             var in_klass_dict = $B.get_dict(klass)[attr]
             if (in_klass_dict?.[$B.OB_TYPE] === $B.function) {
-                $B.nb_call_attr++
                 if (own_dict && Object.hasOwn(own_dict, attr)) {
                     return $B.CALL(own_dict[attr], inum, ...args)
                 } else {
@@ -750,15 +714,7 @@ $B.call_attr = function(obj, attr, inum, ...args) {
     return $B.CALL($B.GETATTR(obj, attr, inum), inum, ...args)
 }
 
-var counter = 0
-
-$B.nb_call_factory = 0
-
 $B.CALL = function(callable, inum, ...args) {
-    var test = false
-    if (test) {
-        console.log('call', callable, inum)
-    }
     try {
         return $B.$call(callable, ...args)
     } catch (err) {
@@ -825,6 +781,8 @@ $B.$call = function(callable, ...args) {
     return res
 }
 
+/* Functions called by code generated for "with" */
+
 $B.open_context_manager = function(manager, klass, frame, inum) {
     let enter, exit
     try {
@@ -868,13 +826,6 @@ $B.handle_cm_finally = function(exc, frame, lineno, exit, satck_length) {
             throw err
         }
     }
-}
-
-// UUID is a function to produce a unique id.
-// the variable $B.py_UUID is defined in brython_builtins.js
-// It is a random number, reset at each Brython run
-$B.UUID = function() {
-    return $B.$py_UUID++
 }
 
 $B.to_num = function(obj, methods) {

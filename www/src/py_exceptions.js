@@ -1202,6 +1202,31 @@ _b_.ExceptionGroup.tp_getset = ["__weakref__"]
 
 $B.set_func_names(_b_.ExceptionGroup, "builtins")
 
+// warning
+$B.warn = function(klass, message, filename, token) {
+    var warning = $B.EXC(klass, message)
+    if (filename === undefined && $B.frame_obj) {
+        filename = $B.frame_obj.frame.__file__
+    }
+    if (filename) {
+        $B.set_to_dict(warning, 'filename', filename)
+    }
+    if (klass === _b_.SyntaxWarning) {
+        let line = token.line ?? _b_.None
+        $B.assign_dict(warning,
+            {
+                lineno: token.lineno,
+                offset: token.col_offset,
+                end_lineno: token.end_lineno,
+                end_offset: token.end_coloffset,
+                text: line
+            }
+        )
+        warning.args = $B.fast_tuple([message])
+    }
+    $B.$call($B.module_getattr($B.imported._warnings, 'warn'), warning)
+}
+
 // Brython-specific
 _b_.JavascriptError = $B.make_builtin_class('JavascriptError',
     [_b_.Exception])
