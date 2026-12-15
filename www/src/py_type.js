@@ -6,6 +6,108 @@ var _b_ = $B.builtins
 const TPFLAGS = $B.TPFLAGS // defined ib brython_builtins.js
 const MARKERS = ['__dict__', '__weakref__']
 
+
+/* Functions related to types */
+
+$B.get_class = function(obj) {
+    // generally we get the type of an object by obj[$B.OB_TYPE]
+    // but Javascript builtins used by Brython (functions, numbers, strings...)
+    // don't have this attribute so we must return it
+    if (obj === null) {
+        return $B.NullType // in builtin_modules.js
+    } else if (obj === undefined) {
+        return $B.UndefinedType // idem
+    }
+
+    if (obj[$B.OB_TYPE]) {
+        return obj[$B.OB_TYPE]
+    }
+
+    switch (typeof obj) {
+        case "number":
+            if (Number.isInteger(obj)) {
+                return _b_.int
+            }
+            break
+        case "bigint":
+            return _b_.int
+        case "string":
+            return _b_.str
+        case "boolean":
+            return _b_.bool
+        case "function":
+            // Python functions have OB_TYPE set
+            return $B.JSFunction
+        case "object":
+            if (Array.isArray(obj)) {
+                return $B.js_array
+            } else if (typeof Node !== "undefined") { // undefined in Web Workers
+                if (obj instanceof Node) {
+                    if (obj.tagName) {
+                        var res = $B.module_getattr($B.imported['browser.html'], obj.tagName)
+                        return res === $B.NULL ? $B.DOMNode : res
+                    }
+                    return $B.DOMNode
+                } else if (obj instanceof Event) {
+                    return $B.DOMEvent
+                } else if (obj.ownerDocument) {
+                    var view = obj.ownerDocument.defaultView
+                    if (obj instanceof view.Node) {
+                        if (obj.tagName) {
+                            var res = $B.module_getattr($B.imported['browser.html'], obj.tagName)
+                            return res === $B.NULL ? $B.DOMNode : res
+                        }
+                        return $B.DOMNode
+                    } else if (obj instanceof view.event) {
+                        return $B.DOMEvent
+                    }
+                } else if (obj.defaultView) {
+                    // document in an iframe
+                    return $B.DOMNode
+                }
+            } else if (obj instanceof Event) {
+                return $B.DOMEvent
+            }
+            break
+    }
+    return $B.get_jsobj_class(obj)
+}
+
+$B.set_type = function(obj, type) {
+    obj[$B.OB_TYPE] = type
+}
+
+$B.exact_type = function(obj, cls) {
+    // Returns true if type of obj is cls, or inside cls if it's a list
+    var klass = $B.get_class(obj)
+    if (Array.isArray(cls)) {
+        for (var item of cls) {
+            if (klass === item) {
+                return true
+            }
+        }
+        return false
+    } else {
+        return klass === cls
+    }
+}
+
+$B.class_name = function(obj) {
+    var klass = $B.get_class(obj)
+    if (klass === $B.JSObj) {
+        return 'Javascript ' + obj.constructor.name
+    } else {
+        return klass.tp_name ?? klass.__name__
+    }
+}
+
+$B.get_mro = function(klass) {
+    return klass.tp_mro ?? klass.__mro__
+}
+$B.get_name = function(klass) {
+    return klass.tp_name ?? klass.__name__
+}
+
 // generic code for class constructor
 $B.$class_constructor = function(qualname, dict, metaclass, resolved_bases,
         bases, extra_kwargs){
@@ -81,8 +183,6 @@ $B.$class_constructor = function(qualname, dict, metaclass, resolved_bases,
         $B.make_getattr(kls)
     }
 
-    //$B.make_annotate_class(kls, annotate, frame)
-
     if ($B.get_class(kls) === metaclass) {
         // Initialize the class object by a call to metaclass __init__
         var meta_init = _b_.type.tp_getattro(metaclass, "__init__")
@@ -145,14 +245,6 @@ function set_type_getattro(cls) {
         }
     }
 
-    //cls.tp_getattro = tp_getattro
-}
-
-function current_module() {
-    if ($B.frame_obj === null) {
-        return '<unknown>'
-    }
-    return $B.frame_obj.frame[2]
 }
 
 $B.get_metaclass = function(class_name, bases, kw_meta) {

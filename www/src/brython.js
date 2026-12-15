@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-15 16:11:35.611044"
-__BRYTHON__.timestamp=1797347495610
+__BRYTHON__.compiled_date="2026-12-15 16:43:42.258147"
+__BRYTHON__.timestamp=1797349422256
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1517,233 +1517,6 @@ $B.has_indexedDB=self.indexedDB !==undefined})(__BRYTHON__);
 ;(function($B){var _b_=$B.builtins,_window=globalThis,isWebWorker=('undefined' !==typeof WorkerGlobalScope)&&
 ("function"===typeof importScripts)&&
 (navigator instanceof WorkerNavigator)
-function missing_required_kwonly(fname,args){var plural=args.length==1 ? '' :'s',arg_list
-args=args.map(x=> `'${x}'`)
-if(args.length==1){arg_list=args[0]}else if(args.length==2){arg_list=args[0]+' and '+args[1]}else{
-arg_list=args.slice(0,args.length-1).join(', ')+', and '+
-args[args.length-1]}
-$B.RAISE(_b_.TypeError,fname+'() '+
-`missing ${args.length} required keyword-only argument${plural}: `+
-arg_list)}
-function missing_required_pos(fname,args){var plural=args.length==1 ? '' :'s',arg_list
-args=args.map(x=> `'${x}'`)
-if(args.length==1){arg_list=args[0]}else if(args.length==2){arg_list=args[0]+' and '+args[1]}else{
-arg_list=args.slice(0,args.length-1).join(', ')+', and '+
-args[args.length-1]}
-$B.RAISE(_b_.TypeError,fname+'() '+
-`missing ${args.length} required positional argument${plural}: `+
-arg_list)}
-function multiple_values(fname,arg){$B.RAISE(_b_.TypeError,fname+'() '+
-`got multiple values for argument '${arg}'`)}
-function pos_only_passed_as_keyword(fname,arg){return $B.EXC(_b_.TypeError,fname+
-`() got some positional-only arguments passed as keyword arguments:`+
-` '${arg}'`)}
-function too_many_pos_args(fname,kwarg,arg_names,nb_kwonly,defaults,args,slots){var nb_pos=args.length,last=$B.last(args)
-if(last !==null && last !==undefined && last[$B.KW]){
-if(! kwarg){var kw=$B.parse_kwargs(last[$B.KW],fname)
-for(var k in kw){if(! slots.hasOwnProperty(k)){var suggestion=$B.offer_suggestions_for_unexpected_keyword_error(arg_names,k)
-throw unexpected_keyword(fname,k,suggestion)}}}
-nb_pos--}
-var nb_def=defaults.length
-var expected=arg_names.length-nb_kwonly,plural=expected==1 ? '' :'s'
-if(nb_def){expected=`from ${expected - nb_def} to ${expected}`
-plural='s'}
-var verb=nb_pos==1 ? 'was' :'were'
-return $B.EXC(_b_.TypeError,fname+'() takes '+
-`${expected} positional argument${plural} but ${nb_pos} ${verb} given`)}
-$B.check_expected_keywords=function(name,kw,expected){for(let[k,v]of $B.dict_key_values(kw)){if(! expected.includes(k)){var suggestion=
-$B.offer_suggestions_for_unexpected_keyword_error(expected,k)
-throw unexpected_keyword(name,k,suggestion)}}}
-function unexpected_keyword(fname,k,suggestion){var msg=`${fname}() got an unexpected keyword argument '${k}'`
-if(suggestion !==_b_.None){msg+=`. Did you mean: '${suggestion}'?`}
-return $B.EXC(_b_.TypeError,msg)}
-$B.unexpected_keyword=unexpected_keyword
-var empty={empty:true}
-$B.args=function(fname,argcount,slots,args,$dobj,vararg,kwarg,nb_posonly){
-var var_names=Object.keys(slots)
-if(! vararg && ! kwarg && var_names.length==argcount &&
-args.length <=argcount){for(var i=0;i < argcount;i++){if(i < args.length){var arg=args[i]
-if(arg && arg[$B.KW]){break}
-if(arg && $B.get_class(arg)===$B.generator){slots.$has_generators=true}
-slots[var_names[i]]=arg}else if($dobj && Object.hasOwn($dobj,var_names[i])){slots[var_names[i]]=$dobj[var_names[i]]}else{
-break}}
-if(i==argcount){return slots}}
-var nb_posonly=nb_posonly ||0,nb_kwonly=var_names.length-argcount,defaults=[],kwdefaults=$B.empty_dict()
-if($dobj){for(var i=0,len=var_names.length;i < len;i++){var var_name=var_names[i]
-if(Object.hasOwn($dobj,var_name)){if(i < argcount){defaults.push($dobj[var_name])}else{
-$B.str_dict_set(kwdefaults,var_name,$dobj[var_name])}}}}
-for(var k in slots){slots[k]=empty}
-return $B.parse_args(args,fname,argcount,slots,var_names,defaults,kwdefaults,vararg,kwarg,nb_posonly,nb_kwonly)}
-$B.single_arg=function(fname,arg,args){var slots={}
-slots[arg]=null
-var $=$B.args(fname,1,slots,args)
-return $[arg]}
-$B.parse_args=function(args,fname,argcount,slots,arg_names,defaults,kwdefaults,vararg,kwarg,nb_posonly,nb_kwonly){
-var nb_passed=args.length,nb_passed_pos=nb_passed,
-nb_expected=arg_names.length,nb_pos_or_kw=nb_expected-nb_kwonly,posonly_set,nb_def=defaults.length,varargs=vararg ?[]:undefined,extra_kw=kwarg ?{}:undefined,kw
-for(var i=0;i < nb_passed;i++){var arg=args[i]
-if(arg && $B.get_class(arg)===$B.generator){slots.$has_generators=true}
-if(arg && arg[$B.KW]){
-nb_passed_pos--
-kw=$B.parse_kwargs(arg[$B.KW],fname)}else{
-var arg_name=arg_names[i]
-if(arg_name !==undefined){if(i >=nb_pos_or_kw){if(vararg){varargs.push(arg)}else{
-throw too_many_pos_args(
-fname,kwarg,arg_names,nb_kwonly,defaults,args,slots)}}else{
-if(i < nb_posonly){posonly_set=posonly_set ??{}
-posonly_set[arg_name]=true}
-slots[arg_name]=arg}}else if(vararg){varargs.push(arg)}else{
-throw too_many_pos_args(
-fname,kwarg,arg_names,nb_kwonly,defaults,args,slots)}}}
-for(var j=nb_passed_pos;j < nb_pos_or_kw;j++){var arg_name=arg_names[j]
-if(kw && kw.hasOwnProperty(arg_name)){
-if(j < nb_posonly){
-if(! kwarg){throw pos_only_passed_as_keyword(fname,arg_name)}}else{
-slots[arg_name]=kw[arg_name]
-kw[arg_name]=empty}}
-if(slots[arg_name]===empty){
-var def_value=defaults[j-(nb_pos_or_kw-nb_def)]
-if(def_value !==undefined){slots[arg_name]=def_value
-if(j < nb_posonly){
-if(kw && kw.hasOwnProperty(arg_name)&& kwarg){extra_kw[arg_name]=kw[arg_name]
-kw[arg_name]=empty}}}else{
-var missing_pos=arg_names.slice(j,nb_pos_or_kw-nb_def)
-throw missing_required_pos(fname,missing_pos)}}}
-var missing_kwonly
-for(var i=nb_pos_or_kw;i < nb_expected;i++){var arg_name=arg_names[i]
-if(kw && kw.hasOwnProperty(arg_name)){slots[arg_name]=kw[arg_name]
-kw[arg_name]=empty}else{
-var kw_def=$B.str_dict_get(kwdefaults,arg_name)
-if(kw_def !==$B.NULL){slots[arg_name]=kw_def}else{
-missing_kwonly=missing_kwonly ??[]
-missing_kwonly.push(arg_name)}}}
-if(missing_kwonly){throw missing_required_kwonly(fname,missing_kwonly)}
-if(! kwarg){for(var k in kw){if(! slots.hasOwnProperty(k)){var suggestion=$B.offer_suggestions_for_unexpected_keyword_error(
-arg_names,k)
-throw unexpected_keyword(fname,k,suggestion)}}}
-for(var k in kw){if(kw[k]===empty){continue}
-if(! slots.hasOwnProperty(k)){if(kwarg){extra_kw[k]=kw[k]}}else if(slots[k]!==empty){if(posonly_set && posonly_set[k]&& kwarg){
-extra_kw[k]=kw[k]}else{
-throw multiple_values(fname,k)}}else{
-slots[k]=kw[k]}}
-if(kwarg){slots[kwarg]=_b_.dict.$from_js(extra_kw)}
-if(vararg){slots[vararg]=$B.fast_tuple(varargs)}
-return slots}
-$B.parse_kwargs=function(kw_args,fname){var kwa=kw_args[0]
-for(var i=1,len=kw_args.length;i < len;i++){var kw_arg=kw_args[i],key,value
-if($B.get_class(kw_arg)===_b_.dict){for(let[k,v]of $B.dict_key_values(kw_arg)){if($B.is_str(k)){k=_b_.str.$to_string(k)}else{
-$B.RAISE(_b_.TypeError,`${fname}() keywords must be strings`
-)}
-if(kwa[k]!==undefined){$B.RAISE(_b_.TypeError,`${fname}() got multiple values for keyword argument '${k}'`
-)}else{
-kwa[k]=v}}}else{
-var cls=$B.get_class(kw_arg)
-try{
-var keys_method=$B.$getattr(cls,'keys')}catch(err){$B.RAISE(_b_.TypeError,`${fname}() argument `+
-`after ** must be a mapping, not ${$B.class_name(kw_arg)}`)}
-var keys_iter=$B.make_js_iterator($B.$call(keys_method,kw_arg)),getitem
-for(var k of keys_iter){if(typeof k !=="string"){$B.RAISE(_b_.TypeError,fname+
-"() keywords must be strings")}
-if(kwa[k]!==undefined){$B.RAISE(_b_.TypeError,fname+
-"() got multiple values for argument '"+
-k+"'")}
-if(! getitem){try{
-getitem=$B.$getattr(cls,'__getitem__')}catch(err){$B.RAISE(_b_.TypeError,`'${$B.class_name(kw_arg)}' object is not subscriptable`)}}
-kwa[k]=$B.$getitem1(kw_arg,k)}}}
-return kwa}
-$B.parse_tuple=function(args,start,types){
-if(args.length-start !==types.length){$B.RAISE(_b_.TypeError,`function takes exactly ${types.length} arguments `+
-`(${args.length - start} given)`
-)}
-for(let i=0,len=types.length;i < len;i++){let type=types[i]
-let arg=args[start+i]
-switch(type){case 'O':
-break
-case 'U':
-if(! $B.is_str(arg)){$B.RAISE(_b_.TypeError,`argument ${i + 1} must be str, `+
-`not ${$B.class_name(arg)}`
-)}
-break
-case 'n':
-$B.PyNumber_Index(arg)
-break}}}
-$B.check_nb_args=function(name,expected,args){
-var len=args.length,last=args[len-1]
-if(last && last[$B.KW]){var kw=last[$B.KW]
-if(kw[1]){if(_b_.len(kw[1])==0){len--}}}
-if(len !=expected){nb_args_error(name,expected,len)}}
-function nb_args_error(name,expected,given){
-if(expected==0){$B.RAISE(_b_.TypeError,name+"() takes no arguments"+
-" ("+given+" given)")}else if(expected==1){$B.RAISE(_b_.TypeError,name+"() takes exactly one argument"+
-" ("+given+" given)")}
-$B.RAISE(_b_.TypeError,name.split('.').pop()+" expected "+
-expected+" arguments, got "+given)}
-$B.check_no_kw=function(name,x,y){
-if((x[$B.KW]&& x[$B.KW][0]&& Object.keys(x[$B.KW][0]).length > 0)||
-(y !==undefined && y[$B.KW])){$B.RAISE(_b_.TypeError,name+"() takes no keyword arguments")}}
-$B.keyword_is_empty=function(kw){var first=kw[0]
-for(var key in first){return false}
-for(var i=1;i < kw.length;i++){if(_b_.dict.mp_length(kw[i])> 0){return false}}
-return true}
-$B.check_nb_args_no_kw=function(name,expected,args,method){
-var len=args.length,last=args[len-1]
-if(last && last[$B.KW]){len--
-if(! $B.keyword_is_empty(last[$B.KW])){$B.RAISE(_b_.TypeError,name+"() takes no keyword arguments")}}
-if(method){len--}
-if(len !=expected){nb_args_error(name,expected,len)}}
-$B.meth_noargs=function(qualname,args){
-var len=args.length,last=args[len-1]
-if(last && last[$B.KW]){len--
-if(! $B.keyword_is_empty(last[$B.KW])){$B.RAISE(_b_.TypeError,qualname+"() takes no keyword arguments")}}
-if(len !=1){$B.RAISE(_b_.TypeError,`${qualname}() takes no arguments`+
-` (${len - 1} given)`)}}
-$B.unpack_args=function(name,args,vars,defaults){var args_length=args.length
-for(var i=0,len=vars.length;i < len;i++){if(i >=args.length){if(! defaults ||! defaults.hasOwnProperty(vars[i])){$B.RAISE(_b_.TypeError,`${name}() missing argument '${vars[i]}'`)}
-args[i]=defaults[vars[i]]}}
-return args}
-$B.check_kw_empty=function(name,kw){if(kw && _b_.dict.mp_length(kw)> 0){$B.RAISE(_b_.TypeError,`${name}() takes no keyword arguments`)}}
-$B.parse_args_kw=function(fname,args){var last=args[args.length-1]
-if(last?.[$B.KW]){var kw=$B.parse_kwargs(last[$B.KW],fname)
-kw[$B.OB_TYPE]=_b_.dict
-args=Array.from(args)
-args.pop()
-return[args,kw]}
-return[args,$B.empty_dict()]}
-$B.get_class=function(obj){
-if(obj===null){return $B.NullType }else if(obj===undefined){return $B.UndefinedType }
-if(obj[$B.OB_TYPE]){return obj[$B.OB_TYPE]}
-switch(typeof obj){case "number":
-if(Number.isInteger(obj)){return _b_.int}
-break
-case "bigint":
-return _b_.int
-case "string":
-return _b_.str
-case "boolean":
-return _b_.bool
-case "function":
-return $B.JSFunction
-case "object":
-if(Array.isArray(obj)){return $B.js_array}else if(typeof Node !=="undefined"){
-if(obj instanceof Node){if(obj.tagName){var res=$B.module_getattr($B.imported['browser.html'],obj.tagName)
-return res===$B.NULL ? $B.DOMNode :res}
-return $B.DOMNode}else if(obj instanceof Event){return $B.DOMEvent}else if(obj.ownerDocument){var view=obj.ownerDocument.defaultView
-if(obj instanceof view.Node){if(obj.tagName){var res=$B.module_getattr($B.imported['browser.html'],obj.tagName)
-return res===$B.NULL ? $B.DOMNode :res}
-return $B.DOMNode}else if(obj instanceof view.event){return $B.DOMEvent}}else if(obj.defaultView){
-return $B.DOMNode}}else if(obj instanceof Event){return $B.DOMEvent}
-break}
-return $B.get_jsobj_class(obj)}
-$B.set_type=function(obj,type){obj[$B.OB_TYPE]=type}
-$B.exact_type=function(obj,cls){var klass=$B.get_class(obj)
-if(Array.isArray(cls)){for(var item of cls){if(klass===item){return true}}
-return false}else{
-return klass===cls}}
-$B.class_name=function(obj){var klass=$B.get_class(obj)
-if(klass===$B.JSObj){return 'Javascript '+obj.constructor.name}else{
-return klass.tp_name ?? klass.__name__}}
-$B.get_mro=function(klass){return klass.tp_mro ?? klass.__mro__}
-$B.get_name=function(klass){return klass.tp_name ?? klass.__name__}
 $B.make_js_iterator_no_trace=function(iterator){if(Array.isArray(iterator)){if([_b_.list,_b_.tuple].includes($B.iterator[$B.OB_TYPE])){return iterator[Symbol.iterator]()}else if(! iterator[$B.OB_TYPE]){return iterator.map($B.jsobj2pyobj)[Symbol.iterator]()}}
 return $B.make_js_iterator(iterator,$B.NULL)}
 $B.clip_index=function(state,low,high){
@@ -2109,69 +1882,6 @@ return v
 default:
 $B.RAISE(_b_.TypeError,"'"+$B.class_name(v)+
 "' object cannot be interpreted as an integer")}}
-$B.enter_frame=function(frame,__file__,lineno){
-var count=$B.frame_obj===null ? 0 :$B.frame_obj.count
-if(count > $B.recursion_limit){var exc=$B.EXC(_b_.RecursionError,"maximum recursion depth exceeded")
-$B.set_exc(exc,frame)
-throw exc}
-frame[$B.OB_TYPE]=$B.frame
-frame.__file__=__file__
-frame.$lineno=lineno
-frame.$f_trace=_b_.None
-$B.frame_obj={prev:$B.frame_obj,frame,count:count+1}
-if($B.tracefunc !==_b_.None){if(frame[4]===$B.tracefunc ||
-($B.tracefunc.$infos && frame[4]&&
-frame[4]===$B.tracefunc.$infos.__func__)){
-$B.tracefunc.$frame_id=frame[0]
-frame.$f_trace=_b_.None
-return}else{
-var frame_obj=$B.frame_obj
-while(frame_obj !==null){if(frame_obj.frame[0]==$B.tracefunc.$frame_id){frame.$f_trace=_b_.None
-return}
-frame_obj=frame_obj.prev}
-try{
-var res=$B.tracefunc(frame,'call',_b_.None)
-var frame_obj=$B.frame_obj
-while(frame_obj !==null){if(frame_obj.frame[4]==res){return _b_.None}
-frame_obj=frame_obj.prev}
-frame.$f_trace=res
-return}catch(err){$B.set_exc(err,frame)
-$B.frame_obj=$B.frame_obj.prev
-err.$in_trace_func=true
-throw err}}}}
-$B.trace_exception=function(){var frame=$B.frame_obj.frame
-if(frame[0]==$B.tracefunc.$current_frame_id){return _b_.None}
-var trace_func=frame.$f_trace,exc=frame.$current_exception
-return trace_func(frame,'exception',$B.fast_tuple([$B.get_class(exc),exc,$B.traceback.$factory(exc)]))}
-$B.trace_line=function(){var frame=$B.frame_obj.frame
-if(frame[0]==$B.tracefunc.$current_frame_id){return _b_.None}
-var trace_func=frame.$f_trace
-if(trace_func===undefined){console.log('trace line, frame',frame)}
-return trace_func(frame,'line',_b_.None)}
-$B.trace_return=function(value){var frame=$B.frame_obj.frame,trace_func=frame.$f_trace
-if(frame[0]==$B.tracefunc.$current_frame_id){
-return _b_.None}
-trace_func(frame,'return',value)}
-$B.leave_frame=function(arg){
-if($B.frame_obj===null){return}
-if(arg && arg.value !==undefined && $B.tracefunc !==_b_.None){if($B.frame_obj.frame.$f_trace===undefined){$B.frame_obj.frame.$f_trace=$B.tracefunc}
-if($B.frame_obj.frame.$f_trace !==_b_.None){$B.trace_return(arg.value)}}
-if($B.frame_obj===undefined){throw Error('no frame_obj')}
-var frame=$B.frame_obj.frame
-$B.frame_obj=$B.frame_obj.prev
-if(frame.$has_generators){for(var key in frame[1]){if(frame[1][key]&& $B.get_class(frame[1][key])===$B.generator){var gen=frame[1][key]
-if(gen.$frame===undefined){continue}
-var ctx_managers=gen.$frame[1].$context_managers
-if(ctx_managers){for(var cm of ctx_managers){console.log('call exit on context manager',$B.frame_obj)
-$B.$call($B.$getattr(cm,'__exit__'),_b_.None,_b_.None,_b_.None)}}}}}
-if(frame.$current_exception){delete frame.$current_exception}
-return _b_.None}
-$B.trace_return_and_leave=function(frame,return_value){if(frame.$f_trace !==_b_.None){$B.trace_return(return_value)}
-$B.leave_frame()
-return return_value}
-$B.push_frame=function(frame){var count=$B.frame_obj===null ? 0 :$B.frame_obj.count
-return{
-prev:$B.frame_obj,frame,count:count+1}}
 var reversed_op={"__lt__":"__gt__","__le__":"__ge__","__gt__":"__lt__","__ge__":"__le__"}
 var method2comp={"__lt__":"<","__le__":"<=","__gt__":">","__ge__":">="}
 $B.rich_comp=function(op,x,y){
@@ -2654,6 +2364,42 @@ $B.set_func_names(object,"builtins")})(__BRYTHON__);
 (function($B){var _b_=$B.builtins
 const TPFLAGS=$B.TPFLAGS 
 const MARKERS=['__dict__','__weakref__']
+$B.get_class=function(obj){
+if(obj===null){return $B.NullType }else if(obj===undefined){return $B.UndefinedType }
+if(obj[$B.OB_TYPE]){return obj[$B.OB_TYPE]}
+switch(typeof obj){case "number":
+if(Number.isInteger(obj)){return _b_.int}
+break
+case "bigint":
+return _b_.int
+case "string":
+return _b_.str
+case "boolean":
+return _b_.bool
+case "function":
+return $B.JSFunction
+case "object":
+if(Array.isArray(obj)){return $B.js_array}else if(typeof Node !=="undefined"){
+if(obj instanceof Node){if(obj.tagName){var res=$B.module_getattr($B.imported['browser.html'],obj.tagName)
+return res===$B.NULL ? $B.DOMNode :res}
+return $B.DOMNode}else if(obj instanceof Event){return $B.DOMEvent}else if(obj.ownerDocument){var view=obj.ownerDocument.defaultView
+if(obj instanceof view.Node){if(obj.tagName){var res=$B.module_getattr($B.imported['browser.html'],obj.tagName)
+return res===$B.NULL ? $B.DOMNode :res}
+return $B.DOMNode}else if(obj instanceof view.event){return $B.DOMEvent}}else if(obj.defaultView){
+return $B.DOMNode}}else if(obj instanceof Event){return $B.DOMEvent}
+break}
+return $B.get_jsobj_class(obj)}
+$B.set_type=function(obj,type){obj[$B.OB_TYPE]=type}
+$B.exact_type=function(obj,cls){
+var klass=$B.get_class(obj)
+if(Array.isArray(cls)){for(var item of cls){if(klass===item){return true}}
+return false}else{
+return klass===cls}}
+$B.class_name=function(obj){var klass=$B.get_class(obj)
+if(klass===$B.JSObj){return 'Javascript '+obj.constructor.name}else{
+return klass.tp_name ?? klass.__name__}}
+$B.get_mro=function(klass){return klass.tp_mro ?? klass.__mro__}
+$B.get_name=function(klass){return klass.tp_name ?? klass.__name__}
 $B.$class_constructor=function(qualname,dict,metaclass,resolved_bases,bases,extra_kwargs){var test=false 
 if(test){console.log('class constructor',class_name,'dict',dict)
 console.log('metaclass',metaclass)}
@@ -2699,8 +2445,6 @@ cls.tp_getattro=function tp_getattro(){var res
 try{
 return $B.$call(getattribute,...arguments)}catch(err){$B.RAISE_IF_NOT(err,_b_.AttributeError)
 return $B.$call(getattr,...arguments)}}}}
-function current_module(){if($B.frame_obj===null){return '<unknown>'}
-return $B.frame_obj.frame[2]}
 $B.get_metaclass=function(class_name,bases,kw_meta){
 var metaclass
 if(kw_meta===undefined && bases.length==0){return _b_.type}else if(kw_meta){if(! $B.$isinstance(kw_meta,_b_.type)){return kw_meta}
@@ -4588,6 +4332,459 @@ fmt.align=fmt.align ||'>'
 return format_width(res,fmt).string}})(__BRYTHON__)
 ;
 "use strict";
+(function($B){let _b_=$B.builtins
+let frame=$B.frame
+$B.frame.tp_repr=function(self){return '<frame object, file '+self.__file__+
+', line '+self.$lineno+', code '+
+frame.tp_funcs.f_code_get(self).co_name+'>'}
+var frame_funcs=$B.frame.tp_funcs={}
+frame_funcs.__sizeof__=function(self){$B.meth_noargs('frame.__sizeof__',arguments)}
+frame_funcs.clear=function(self){$B.meth_noargs('frame.clear',arguments)}
+frame_funcs.f_back_get=function(self){
+var frame_obj=$B.frame_obj
+while(frame_obj !==null){if(frame_obj.frame===self){break}
+frame_obj=frame_obj.prev}
+if(frame_obj.prev !==null){return frame_obj.prev.frame}
+return _b_.None}
+frame_funcs.f_back_set=_b_.None
+frame_funcs.f_builtins_get=function(self){let res
+if(self[3].hasOwnProperty('__builtins__')){res=self[3].__builtins__}else{
+res=$B.obj_dict(_b_)}
+return res}
+frame_funcs.f_builtins_set=_b_.None
+frame_funcs.f_code_get=function(self){var res
+var positions=[[0,0,0,0]]
+if(self[4]){res=$B.$getattr(self[4],'__code__')
+positions=self.positions ?? positions}else if(self.f_code){
+res=self.f_code}else{
+var infos={co_name:(self[0]==self[2]? '<module>' :self[0]),co_filename:self.__file__,co_varnames:$B.fast_tuple([]),co_firstlineno:1}
+infos.co_qualname=infos.co_name 
+res={[$B.OB_TYPE]:$B.code}
+$B.init_dict(res)
+for(var attr in infos){res[attr]=infos[attr]}
+positions=self.positions ?? positions}
+res[$B.OB_TYPE]=$B.code
+positions=positions.map($B.decode_position)
+var co_positions=()=> $B.$list(positions)
+co_positions[$B.OB_TYPE]=$B.function
+res.co_positions=co_positions
+return res}
+frame_funcs.f_code_set=_b_.None
+frame_funcs.f_generator_get=function(self){}
+frame_funcs.f_generator_set=_b_.None
+frame_funcs.f_globals_get=function(self){if(self.f_globals){return self.f_globals}else if(self.f_locals && self[1]==self[3]){return self.f_globals=self.f_locals}else{
+return self.f_globals=$B.obj_dict(self[3])}}
+frame_funcs.f_globals_set=_b_.None
+frame_funcs.f_lasti_get=function(self){return 0}
+frame_funcs.f_lasti_set=_b_.None
+frame_funcs.f_lineno_get=function(self){return self.$lineno}
+frame_funcs.f_lineno_set=function(self,value){$B.RAISE(_b_.ValueError,'f_lineno can only be set in a trace function')}
+frame_funcs.f_locals_get=function(self){
+if(self.f_locals){return self.f_locals}else if(self.f_globals && self[1]==self[3]){return self.f_locals=self.f_globals}else{
+return self.f_locals=$B.obj_dict(self[1])}}
+frame_funcs.f_locals_set=_b_.None
+frame_funcs.f_trace_get=function(self){return self.$f_trace}
+frame_funcs.f_trace_opcodes_get=function(self){}
+frame_funcs.f_trace_opcodes_set=_b_.None
+frame_funcs.f_trace_set=function(self,value){self.$f_trace=value}
+$B.frame.tp_methods=["clear","__sizeof__"]
+$B.frame.tp_members=[["f_trace_lines",$B.TYPES.BOOL,"f_trace_lines",0]
+]
+$B.frame.tp_getset=["f_back","f_locals","f_lineno","f_trace","f_lasti","f_globals","f_builtins","f_code","f_trace_opcodes","f_generator"
+]
+$B.set_func_names(frame,"builtins")
+$B._frame=frame 
+$B.make_f_code=function(frame,varnames){
+frame.f_code={[$B.OB_TYPE]:$B.code}
+$B.init_dict(frame.f_code)
+Object.assign(frame.f_code,{co_argcount:1,co_firstlineno:frame.$lineno,co_name:"<genexpr>",co_filename:frame.__file__,co_flags:115,co_freevars:$B.fast_tuple([]),co_kwonlyargcount:0,co_posonlyargount:0,co_qualname:"genexpr",co_varnames:$B.fast_tuple(['.0'].concat(varnames))}
+)}
+$B.restore_frame_obj=function(frame_obj,locals){$B.frame_obj=frame_obj
+$B.frame_obj.frame[1]=locals}
+var make_frames_stack=$B.make_frames_stack=function(frame_obj){var stack=[]
+while(frame_obj !==null){stack[stack.length]=frame_obj.frame
+frame_obj=frame_obj.prev}
+stack.reverse()
+return stack}
+$B.enter_frame=function(frame,__file__,lineno){
+var count=$B.frame_obj===null ? 0 :$B.frame_obj.count
+if(count > $B.recursion_limit){var exc=$B.EXC(_b_.RecursionError,"maximum recursion depth exceeded")
+$B.set_exc(exc,frame)
+throw exc}
+frame[$B.OB_TYPE]=$B.frame
+frame.__file__=__file__
+frame.$lineno=lineno
+frame.$f_trace=_b_.None
+$B.frame_obj={prev:$B.frame_obj,frame,count:count+1}
+if($B.tracefunc !==_b_.None){if(frame[4]===$B.tracefunc ||
+($B.tracefunc.$infos && frame[4]&&
+frame[4]===$B.tracefunc.$infos.__func__)){
+$B.tracefunc.$frame_id=frame[0]
+frame.$f_trace=_b_.None
+return}else{
+var frame_obj=$B.frame_obj
+while(frame_obj !==null){if(frame_obj.frame[0]==$B.tracefunc.$frame_id){frame.$f_trace=_b_.None
+return}
+frame_obj=frame_obj.prev}
+try{
+var res=$B.tracefunc(frame,'call',_b_.None)
+var frame_obj=$B.frame_obj
+while(frame_obj !==null){if(frame_obj.frame[4]==res){return _b_.None}
+frame_obj=frame_obj.prev}
+frame.$f_trace=res
+return}catch(err){$B.set_exc(err,frame)
+$B.frame_obj=$B.frame_obj.prev
+err.$in_trace_func=true
+throw err}}}}
+$B.trace_exception=function(){var frame=$B.frame_obj.frame
+if(frame[0]==$B.tracefunc.$current_frame_id){return _b_.None}
+var trace_func=frame.$f_trace,exc=frame.$current_exception
+return trace_func(frame,'exception',$B.fast_tuple([$B.get_class(exc),exc,$B.traceback.$factory(exc)]))}
+$B.trace_line=function(){var frame=$B.frame_obj.frame
+if(frame[0]==$B.tracefunc.$current_frame_id){return _b_.None}
+var trace_func=frame.$f_trace
+if(trace_func===undefined){console.log('trace line, frame',frame)}
+return trace_func(frame,'line',_b_.None)}
+$B.trace_return=function(value){var frame=$B.frame_obj.frame,trace_func=frame.$f_trace
+if(frame[0]==$B.tracefunc.$current_frame_id){
+return _b_.None}
+trace_func(frame,'return',value)}
+$B.leave_frame=function(arg){
+if($B.frame_obj===null){return}
+if(arg && arg.value !==undefined && $B.tracefunc !==_b_.None){if($B.frame_obj.frame.$f_trace===undefined){$B.frame_obj.frame.$f_trace=$B.tracefunc}
+if($B.frame_obj.frame.$f_trace !==_b_.None){$B.trace_return(arg.value)}}
+if($B.frame_obj===undefined){throw Error('no frame_obj')}
+var frame=$B.frame_obj.frame
+$B.frame_obj=$B.frame_obj.prev
+if(frame.$has_generators){for(var key in frame[1]){if(frame[1][key]&& $B.get_class(frame[1][key])===$B.generator){var gen=frame[1][key]
+if(gen.$frame===undefined){continue}
+var ctx_managers=gen.$frame[1].$context_managers
+if(ctx_managers){for(var cm of ctx_managers){console.log('call exit on context manager',$B.frame_obj)
+$B.$call($B.$getattr(cm,'__exit__'),_b_.None,_b_.None,_b_.None)}}}}}
+if(frame.$current_exception){delete frame.$current_exception}
+return _b_.None}
+$B.trace_return_and_leave=function(frame,return_value){if(frame.$f_trace !==_b_.None){$B.trace_return(return_value)}
+$B.leave_frame()
+return return_value}
+$B.push_frame=function(frame){var count=$B.frame_obj===null ? 0 :$B.frame_obj.count
+return{
+prev:$B.frame_obj,frame,count:count+1}}})(__BRYTHON__)
+;
+"use strict";
+(function($B){let _b_=$B.builtins
+function missing_required_kwonly(fname,args){var plural=args.length==1 ? '' :'s',arg_list
+args=args.map(x=> `'${x}'`)
+if(args.length==1){arg_list=args[0]}else if(args.length==2){arg_list=args[0]+' and '+args[1]}else{
+arg_list=args.slice(0,args.length-1).join(', ')+', and '+
+args[args.length-1]}
+$B.RAISE(_b_.TypeError,fname+'() '+
+`missing ${args.length} required keyword-only argument${plural}: `+
+arg_list)}
+function missing_required_pos(fname,args){var plural=args.length==1 ? '' :'s',arg_list
+args=args.map(x=> `'${x}'`)
+if(args.length==1){arg_list=args[0]}else if(args.length==2){arg_list=args[0]+' and '+args[1]}else{
+arg_list=args.slice(0,args.length-1).join(', ')+', and '+
+args[args.length-1]}
+$B.RAISE(_b_.TypeError,fname+'() '+
+`missing ${args.length} required positional argument${plural}: `+
+arg_list)}
+function multiple_values(fname,arg){$B.RAISE(_b_.TypeError,fname+'() '+
+`got multiple values for argument '${arg}'`)}
+function pos_only_passed_as_keyword(fname,arg){return $B.EXC(_b_.TypeError,fname+
+`() got some positional-only arguments passed as keyword arguments:`+
+` '${arg}'`)}
+function too_many_pos_args(fname,kwarg,arg_names,nb_kwonly,defaults,args,slots){var nb_pos=args.length,last=$B.last(args)
+if(last !==null && last !==undefined && last[$B.KW]){
+if(! kwarg){var kw=$B.parse_kwargs(last[$B.KW],fname)
+for(var k in kw){if(! slots.hasOwnProperty(k)){var suggestion=$B.offer_suggestions_for_unexpected_keyword_error(arg_names,k)
+throw unexpected_keyword(fname,k,suggestion)}}}
+nb_pos--}
+var nb_def=defaults.length
+var expected=arg_names.length-nb_kwonly,plural=expected==1 ? '' :'s'
+if(nb_def){expected=`from ${expected - nb_def} to ${expected}`
+plural='s'}
+var verb=nb_pos==1 ? 'was' :'were'
+return $B.EXC(_b_.TypeError,fname+'() takes '+
+`${expected} positional argument${plural} but ${nb_pos} ${verb} given`)}
+$B.check_expected_keywords=function(name,kw,expected){for(let[k,v]of $B.dict_key_values(kw)){if(! expected.includes(k)){var suggestion=
+$B.offer_suggestions_for_unexpected_keyword_error(expected,k)
+throw unexpected_keyword(name,k,suggestion)}}}
+function unexpected_keyword(fname,k,suggestion){var msg=`${fname}() got an unexpected keyword argument '${k}'`
+if(suggestion !==_b_.None){msg+=`. Did you mean: '${suggestion}'?`}
+return $B.EXC(_b_.TypeError,msg)}
+$B.unexpected_keyword=unexpected_keyword
+var empty={empty:true}
+$B.args=function(fname,argcount,slots,args,$dobj,vararg,kwarg,nb_posonly){
+var var_names=Object.keys(slots)
+if(! vararg && ! kwarg && var_names.length==argcount &&
+args.length <=argcount){for(var i=0;i < argcount;i++){if(i < args.length){var arg=args[i]
+if(arg && arg[$B.KW]){break}
+if(arg && $B.get_class(arg)===$B.generator){slots.$has_generators=true}
+slots[var_names[i]]=arg}else if($dobj && Object.hasOwn($dobj,var_names[i])){slots[var_names[i]]=$dobj[var_names[i]]}else{
+break}}
+if(i==argcount){return slots}}
+var nb_posonly=nb_posonly ||0,nb_kwonly=var_names.length-argcount,defaults=[],kwdefaults=$B.empty_dict()
+if($dobj){for(var i=0,len=var_names.length;i < len;i++){var var_name=var_names[i]
+if(Object.hasOwn($dobj,var_name)){if(i < argcount){defaults.push($dobj[var_name])}else{
+$B.str_dict_set(kwdefaults,var_name,$dobj[var_name])}}}}
+for(var k in slots){slots[k]=empty}
+return $B.parse_args(args,fname,argcount,slots,var_names,defaults,kwdefaults,vararg,kwarg,nb_posonly,nb_kwonly)}
+$B.single_arg=function(fname,arg,args){var slots={}
+slots[arg]=null
+var $=$B.args(fname,1,slots,args)
+return $[arg]}
+$B.parse_args=function(args,fname,argcount,slots,arg_names,defaults,kwdefaults,vararg,kwarg,nb_posonly,nb_kwonly){
+var nb_passed=args.length,nb_passed_pos=nb_passed,
+nb_expected=arg_names.length,nb_pos_or_kw=nb_expected-nb_kwonly,posonly_set,nb_def=defaults.length,varargs=vararg ?[]:undefined,extra_kw=kwarg ?{}:undefined,kw
+for(var i=0;i < nb_passed;i++){var arg=args[i]
+if(arg && $B.get_class(arg)===$B.generator){slots.$has_generators=true}
+if(arg && arg[$B.KW]){
+nb_passed_pos--
+kw=$B.parse_kwargs(arg[$B.KW],fname)}else{
+var arg_name=arg_names[i]
+if(arg_name !==undefined){if(i >=nb_pos_or_kw){if(vararg){varargs.push(arg)}else{
+throw too_many_pos_args(
+fname,kwarg,arg_names,nb_kwonly,defaults,args,slots)}}else{
+if(i < nb_posonly){posonly_set=posonly_set ??{}
+posonly_set[arg_name]=true}
+slots[arg_name]=arg}}else if(vararg){varargs.push(arg)}else{
+throw too_many_pos_args(
+fname,kwarg,arg_names,nb_kwonly,defaults,args,slots)}}}
+for(var j=nb_passed_pos;j < nb_pos_or_kw;j++){var arg_name=arg_names[j]
+if(kw && kw.hasOwnProperty(arg_name)){
+if(j < nb_posonly){
+if(! kwarg){throw pos_only_passed_as_keyword(fname,arg_name)}}else{
+slots[arg_name]=kw[arg_name]
+kw[arg_name]=empty}}
+if(slots[arg_name]===empty){
+var def_value=defaults[j-(nb_pos_or_kw-nb_def)]
+if(def_value !==undefined){slots[arg_name]=def_value
+if(j < nb_posonly){
+if(kw && kw.hasOwnProperty(arg_name)&& kwarg){extra_kw[arg_name]=kw[arg_name]
+kw[arg_name]=empty}}}else{
+var missing_pos=arg_names.slice(j,nb_pos_or_kw-nb_def)
+throw missing_required_pos(fname,missing_pos)}}}
+var missing_kwonly
+for(var i=nb_pos_or_kw;i < nb_expected;i++){var arg_name=arg_names[i]
+if(kw && kw.hasOwnProperty(arg_name)){slots[arg_name]=kw[arg_name]
+kw[arg_name]=empty}else{
+var kw_def=$B.str_dict_get(kwdefaults,arg_name)
+if(kw_def !==$B.NULL){slots[arg_name]=kw_def}else{
+missing_kwonly=missing_kwonly ??[]
+missing_kwonly.push(arg_name)}}}
+if(missing_kwonly){throw missing_required_kwonly(fname,missing_kwonly)}
+if(! kwarg){for(var k in kw){if(! slots.hasOwnProperty(k)){var suggestion=$B.offer_suggestions_for_unexpected_keyword_error(
+arg_names,k)
+throw unexpected_keyword(fname,k,suggestion)}}}
+for(var k in kw){if(kw[k]===empty){continue}
+if(! slots.hasOwnProperty(k)){if(kwarg){extra_kw[k]=kw[k]}}else if(slots[k]!==empty){if(posonly_set && posonly_set[k]&& kwarg){
+extra_kw[k]=kw[k]}else{
+throw multiple_values(fname,k)}}else{
+slots[k]=kw[k]}}
+if(kwarg){slots[kwarg]=_b_.dict.$from_js(extra_kw)}
+if(vararg){slots[vararg]=$B.fast_tuple(varargs)}
+return slots}
+$B.parse_kwargs=function(kw_args,fname){var kwa=kw_args[0]
+for(var i=1,len=kw_args.length;i < len;i++){var kw_arg=kw_args[i],key,value
+if($B.get_class(kw_arg)===_b_.dict){for(let[k,v]of $B.dict_key_values(kw_arg)){if($B.is_str(k)){k=_b_.str.$to_string(k)}else{
+$B.RAISE(_b_.TypeError,`${fname}() keywords must be strings`
+)}
+if(kwa[k]!==undefined){$B.RAISE(_b_.TypeError,`${fname}() got multiple values for keyword argument '${k}'`
+)}else{
+kwa[k]=v}}}else{
+var cls=$B.get_class(kw_arg)
+try{
+var keys_method=$B.$getattr(cls,'keys')}catch(err){$B.RAISE(_b_.TypeError,`${fname}() argument `+
+`after ** must be a mapping, not ${$B.class_name(kw_arg)}`)}
+var keys_iter=$B.make_js_iterator($B.$call(keys_method,kw_arg)),getitem
+for(var k of keys_iter){if(typeof k !=="string"){$B.RAISE(_b_.TypeError,fname+
+"() keywords must be strings")}
+if(kwa[k]!==undefined){$B.RAISE(_b_.TypeError,fname+
+"() got multiple values for argument '"+
+k+"'")}
+if(! getitem){try{
+getitem=$B.$getattr(cls,'__getitem__')}catch(err){$B.RAISE(_b_.TypeError,`'${$B.class_name(kw_arg)}' object is not subscriptable`)}}
+kwa[k]=$B.$getitem1(kw_arg,k)}}}
+return kwa}
+$B.parse_tuple=function(args,start,types){
+if(args.length-start !==types.length){$B.RAISE(_b_.TypeError,`function takes exactly ${types.length} arguments `+
+`(${args.length - start} given)`
+)}
+for(let i=0,len=types.length;i < len;i++){let type=types[i]
+let arg=args[start+i]
+switch(type){case 'O':
+break
+case 'U':
+if(! $B.is_str(arg)){$B.RAISE(_b_.TypeError,`argument ${i + 1} must be str, `+
+`not ${$B.class_name(arg)}`
+)}
+break
+case 'n':
+$B.PyNumber_Index(arg)
+break}}}
+$B.check_nb_args=function(name,expected,args){
+var len=args.length,last=args[len-1]
+if(last && last[$B.KW]){var kw=last[$B.KW]
+if(kw[1]){if(_b_.len(kw[1])==0){len--}}}
+if(len !=expected){nb_args_error(name,expected,len)}}
+function nb_args_error(name,expected,given){
+if(expected==0){$B.RAISE(_b_.TypeError,name+"() takes no arguments"+
+" ("+given+" given)")}else if(expected==1){$B.RAISE(_b_.TypeError,name+"() takes exactly one argument"+
+" ("+given+" given)")}
+$B.RAISE(_b_.TypeError,name.split('.').pop()+" expected "+
+expected+" arguments, got "+given)}
+$B.check_no_kw=function(name,x,y){
+if((x[$B.KW]&& x[$B.KW][0]&& Object.keys(x[$B.KW][0]).length > 0)||
+(y !==undefined && y[$B.KW])){$B.RAISE(_b_.TypeError,name+"() takes no keyword arguments")}}
+$B.keyword_is_empty=function(kw){var first=kw[0]
+for(var key in first){return false}
+for(var i=1;i < kw.length;i++){if(_b_.dict.mp_length(kw[i])> 0){return false}}
+return true}
+$B.check_nb_args_no_kw=function(name,expected,args,method){
+var len=args.length,last=args[len-1]
+if(last && last[$B.KW]){len--
+if(! $B.keyword_is_empty(last[$B.KW])){$B.RAISE(_b_.TypeError,name+"() takes no keyword arguments")}}
+if(method){len--}
+if(len !=expected){nb_args_error(name,expected,len)}}
+$B.meth_noargs=function(qualname,args){
+var len=args.length,last=args[len-1]
+if(last && last[$B.KW]){len--
+if(! $B.keyword_is_empty(last[$B.KW])){$B.RAISE(_b_.TypeError,qualname+"() takes no keyword arguments")}}
+if(len !=1){$B.RAISE(_b_.TypeError,`${qualname}() takes no arguments`+
+` (${len - 1} given)`)}}
+$B.unpack_args=function(name,args,vars,defaults){var args_length=args.length
+for(var i=0,len=vars.length;i < len;i++){if(i >=args.length){if(! defaults ||! defaults.hasOwnProperty(vars[i])){$B.RAISE(_b_.TypeError,`${name}() missing argument '${vars[i]}'`)}
+args[i]=defaults[vars[i]]}}
+return args}
+$B.check_kw_empty=function(name,kw){if(kw && _b_.dict.mp_length(kw)> 0){$B.RAISE(_b_.TypeError,`${name}() takes no keyword arguments`)}}
+$B.parse_args_kw=function(fname,args){var last=args[args.length-1]
+if(last?.[$B.KW]){var kw=$B.parse_kwargs(last[$B.KW],fname)
+kw[$B.OB_TYPE]=_b_.dict
+args=Array.from(args)
+args.pop()
+return[args,kw]}
+return[args,$B.empty_dict()]}
+function missing_names(missing){var len=missing.length
+var plural=len==1 ? '' :'s'
+var report
+switch(len){case 1:
+report=`${missing[0]}`
+break
+case 2:
+report=`${missing[0]} and ${missing[1]}`
+break
+default:
+report=`${missing.slice(0, len - 1).join(', ')}, and `+
+`${missing[len - 1]}`
+break}
+return report}
+function add_to_kwargs(kw_dict,key,value){_b_.dict.$setitem(kw_dict,key,value)}
+$B.reset_args_parser=function(self){self.$arguments_parser=make_arguments_parser(self)}
+$B.args_parser=function(f,args){if(! f.$arguments_parser){f.$arguments_parser=make_arguments_parser(f)}
+return f.$arguments_parser(f,args)}
+function make_arguments_parser(f){
+var infos=f.$function_infos
+var name=infos[$B.func_attrs.__name__]
+var arg_names=infos[$B.func_attrs.arg_names]
+var positional_length=infos[$B.func_attrs.positional_length]
+var kwonly_length=infos[$B.func_attrs.kwonlyargs_length]
+var vararg=infos[$B.func_attrs.args_vararg]
+var kwarg=infos[$B.func_attrs.args_kwarg]
+var defaults=infos[$B.func_attrs.__defaults__]
+var posonly_length=infos[$B.func_attrs.posonlyargs_length]
+var kwonly_defs=infos[$B.func_attrs.__kwdefaults__]
+var nb_formal=positional_length+kwonly_length
+var parser=function(f,args){var def_obj
+if(defaults !==_b_.None){def_obj={}
+var start_defs=positional_length-defaults.length
+for(var i=start_defs;i < positional_length;i++){def_obj[arg_names[i]]=defaults[i-start_defs]}}
+if(kwonly_defs !==_b_.None){def_obj=def_obj ??{}
+for(var key in kwonly_defs){def_obj[key]=kwonly_defs[key]}}
+var too_many_pos=0
+var posonly_as_keywords
+const locals=$B.empty_dict()
+var filled_pos=0
+var vargs
+if(kwarg !==null){locals[kwarg]=$B.empty_dict()}
+const args_length=args.length
+const last_arg=args[args_length-1]
+const has_kw=last_arg?.[$B.KW]
+const nb_pos=has_kw ? args_length-1 :args_length
+if(vararg !==null){locals[vararg]=vargs=$B.fast_tuple()}
+if(nb_pos <=positional_length){for(let iarg=0;iarg < nb_pos;iarg++){locals[arg_names[iarg]]=args[iarg]}
+filled_pos=nb_pos}else{
+for(let iarg=0;iarg < positional_length;iarg++){locals[arg_names[iarg]]=args[iarg]}
+filled_pos=positional_length
+if(vararg !==null){for(let j=positional_length;j < nb_pos;j++){vargs.push(args[j])}}else{
+too_many_pos=nb_pos-positional_length}}
+if(has_kw){function add_key(key,value){let kw_key=key
+if(typeof key !='string'){if($B.is_str(key)){
+key=key.$brython_value}else{
+$B.RAISE(_b_.TypeError,'keywords must be strings')}}
+var index=arg_names.indexOf(key)
+if(index==-1){if(kwarg){add_to_kwargs(locals[kwarg],kw_key,value)
+return}else{
+let qualname=infos[$B.func_attrs.__qualname__]
+$B.RAISE(_b_.TypeError,qualname+
+`() got an unexpected keyword argument '${key}'`)}}
+if(locals.hasOwnProperty(key)){if(kwarg && index < posonly_length){$B.str_dict_set(locals[kwarg],key,value)
+return}
+$B.RAISE(_b_.TypeError,name+
+`() got multiple values for argument '${key}'`)}
+if(index < posonly_length){if(defaults===_b_.None ||
+index <=positional_length-defaults.length){
+if(kwarg){$B.str_dict_set(locals[kwarg],key,value)}else{
+posonly_as_keywords=posonly_as_keywords ??[]
+posonly_as_keywords.push(key)}}}else{
+locals[key]=value
+filled_pos++}}
+var elt=last_arg
+for(let key in elt[$B.KW][0]){add_key(key,elt[$B.KW][0][key])}
+for(let i=1;i< elt[$B.KW].length;i++){let mapping=elt[$B.KW][i]
+let klass=$B.get_class(mapping)
+if(klass===_b_.dict){for(let[k,v]of $B.dict_key_values(mapping)){add_key(k,v)}}else{
+let keys_method=$B.$getattr(klass,'keys',null)
+let getitem=$B.$getattr(mapping,'__getitem__',null)
+if(keys_method===null ||getitem===null){$B.RAISE(_b_.TypeError,`${name} argument after ** must be a mapping, `+
+`not ${$B.class_name(elt[$B.KW][i])}`)}
+for(let key of $B.make_js_iterator(keys_method(elt[$B.KW][i]))){add_key(key,$B.$call(getitem,key))}}}}
+if(too_many_pos > 0){var plural=positional_length==1 ? '' :'s'
+var nb=positional_length+too_many_pos
+var report=positional_length
+if(defaults.length){var nb_min=positional_length-defaults.length
+report=`from ${nb_min} to ${positional_length}`
+plural='s'}
+$B.RAISE(_b_.TypeError,`${name}() takes ${report} positional argument`+
+`${plural} but ${nb} ${nb == 1 ? 'was' : 'were'} given`)}
+if(posonly_as_keywords){$B.RAISE(_b_.TypeError,`${name}() got some positional-only arguments passed as keyword `+
+`arguments: '${posonly_as_keywords.join(', ')}'`)}
+if(nb_formal==0){
+return locals}
+if(filled_pos < nb_formal){for(let key in def_obj){if(! locals.hasOwnProperty(key)){locals[key]=def_obj[key]
+filled_pos++}}
+if(filled_pos < nb_formal){
+var missing_positional=[]
+var missing_kwonly=[]
+for(let i=0;i < nb_formal;i++){let arg_name=arg_names[i]
+if(! locals.hasOwnProperty(arg_name)){if(i < positional_length){missing_positional.push(`'${arg_name}'`)}else{
+missing_kwonly.push(`'${arg_name}'`)}}}
+var missing
+var missing_type
+var report
+if(missing_positional.length){missing=missing_positional
+missing_type='positional'}else{
+missing=missing_kwonly
+missing_type='keyword-only'}
+var report=missing_names(missing)
+var nb_missing=missing.length
+var plural=nb_missing==1 ? '' :'s'
+$B.RAISE(_b_.TypeError,name+
+`() missing ${nb_missing} required ${missing_type} `+
+`argument${plural}: ${report}`)}}
+return locals}
+return parser}})(__BRYTHON__)
+;
+"use strict";
 (function($B){var _b_=$B.builtins
 var classmethod=_b_.classmethod
 classmethod.$factory=function(func){$B.check_nb_args_no_kw('classmethod',1,arguments)
@@ -4775,7 +4972,7 @@ function_funcs.__defaults___set=function(self,value){$B.check_infos(self)
 if(value===_b_.None){value=[]}else if(! $B.is_tuple(value)){$B.RAISE(_b_.TypeError,"__defaults__ must be set to a tuple object")}
 self.$infos.__defaults__=value
 self.$function_infos[$B.func_attrs.__defaults__]=value
-reset_args_parser(self)}
+$B.reset_args_parser(self)}
 function_funcs.__dict___get=function(self){return $B.get_dict(self)}
 function_funcs.__dict___set=function(self,value){if(value===$B.NULL){$B.RAISE(_b_.TypeError,"cannot delete __dict__")}
 if(! $B.is_dict(value)){$B.RAISE(_b_.TypeError,`__dict__ must be set to a dictionary, not a `+
@@ -4792,7 +4989,7 @@ self.$infos.__kwdefaults__=value
 var kwd={}
 for(let[k,v]of $B.dict_key_values(value)){kwd[k]=v}
 self.$function_infos[$B.func_attrs.__kwdefaults__]=kwd
-reset_args_parser(self)}
+$B.reset_args_parser(self)}
 function_funcs.__name___get=function(self){return self.$function_infos[$B.func_attrs.__name__]}
 function_funcs.__name___set=function(self,value){self.$function_infos[$B.func_attrs.__name__]=value}
 function_funcs.__qualname___get=function(self){return self.$function_infos[$B.func_attrs.__qualname__]}
@@ -4836,126 +5033,7 @@ f.__annotations__=_b_.dict.$literal(annotations)}
 f.$infos.__code__={co_argcount,co_filename,co_firstlineno,co_flags,co_freevars,co_kwonlyargcount,co_name,co_nlocals:co_varnames.length,co_posonlyargcount,co_qualname,co_varnames}
 f.$infos.__code__.co_positions=()=> $B.$list([])
 f.$infos.__code__.co_positions[$B.OB_TYPE]=$B.function
-$B.init_dict(f.$infos)}
-function missing_names(missing){var len=missing.length
-var plural=len==1 ? '' :'s'
-var report
-switch(len){case 1:
-report=`${missing[0]}`
-break
-case 2:
-report=`${missing[0]} and ${missing[1]}`
-break
-default:
-report=`${missing.slice(0, len - 1).join(', ')}, and `+
-`${missing[len - 1]}`
-break}
-return report}
-function add_to_kwargs(kw_dict,key,value){_b_.dict.$setitem(kw_dict,key,value)}
-function reset_args_parser(self){self.$arguments_parser=make_arguments_parser(self)}
-$B.args_parser=function(f,args){if(! f.$arguments_parser){f.$arguments_parser=make_arguments_parser(f)}
-return f.$arguments_parser(f,args)}
-function make_arguments_parser(f){
-var infos=f.$function_infos
-var name=infos[$B.func_attrs.__name__]
-var arg_names=infos[$B.func_attrs.arg_names]
-var positional_length=infos[$B.func_attrs.positional_length]
-var kwonly_length=infos[$B.func_attrs.kwonlyargs_length]
-var vararg=infos[$B.func_attrs.args_vararg]
-var kwarg=infos[$B.func_attrs.args_kwarg]
-var defaults=infos[$B.func_attrs.__defaults__]
-var posonly_length=infos[$B.func_attrs.posonlyargs_length]
-var kwonly_defs=infos[$B.func_attrs.__kwdefaults__]
-var nb_formal=positional_length+kwonly_length
-var parser=function(f,args){var def_obj
-if(defaults !==_b_.None){def_obj={}
-var start_defs=positional_length-defaults.length
-for(var i=start_defs;i < positional_length;i++){def_obj[arg_names[i]]=defaults[i-start_defs]}}
-if(kwonly_defs !==_b_.None){def_obj=def_obj ??{}
-for(var key in kwonly_defs){def_obj[key]=kwonly_defs[key]}}
-var too_many_pos=0
-var posonly_as_keywords
-const locals=$B.empty_dict()
-var filled_pos=0
-var vargs
-if(kwarg !==null){locals[kwarg]=$B.empty_dict()}
-const args_length=args.length
-const last_arg=args[args_length-1]
-const has_kw=last_arg?.[$B.KW]
-const nb_pos=has_kw ? args_length-1 :args_length
-if(vararg !==null){locals[vararg]=vargs=$B.fast_tuple()}
-if(nb_pos <=positional_length){for(let iarg=0;iarg < nb_pos;iarg++){locals[arg_names[iarg]]=args[iarg]}
-filled_pos=nb_pos}else{
-for(let iarg=0;iarg < positional_length;iarg++){locals[arg_names[iarg]]=args[iarg]}
-filled_pos=positional_length
-if(vararg !==null){for(let j=positional_length;j < nb_pos;j++){vargs.push(args[j])}}else{
-too_many_pos=nb_pos-positional_length}}
-if(has_kw){function add_key(key,value){let kw_key=key
-if(typeof key !='string'){if($B.is_str(key)){
-key=key.$brython_value}else{
-$B.RAISE(_b_.TypeError,'keywords must be strings')}}
-var index=arg_names.indexOf(key)
-if(index==-1){if(kwarg){add_to_kwargs(locals[kwarg],kw_key,value)
-return}else{
-let qualname=infos[$B.func_attrs.__qualname__]
-$B.RAISE(_b_.TypeError,qualname+
-`() got an unexpected keyword argument '${key}'`)}}
-if(locals.hasOwnProperty(key)){if(kwarg && index < posonly_length){$B.str_dict_set(locals[kwarg],key,value)
-return}
-$B.RAISE(_b_.TypeError,name+
-`() got multiple values for argument '${key}'`)}
-if(index < posonly_length){if(defaults===_b_.None ||
-index <=positional_length-defaults.length){
-if(kwarg){$B.str_dict_set(locals[kwarg],key,value)}else{
-posonly_as_keywords=posonly_as_keywords ??[]
-posonly_as_keywords.push(key)}}}else{
-locals[key]=value
-filled_pos++}}
-var elt=last_arg
-for(let key in elt[$B.KW][0]){add_key(key,elt[$B.KW][0][key])}
-for(let i=1;i< elt[$B.KW].length;i++){let mapping=elt[$B.KW][i]
-let klass=$B.get_class(mapping)
-if(klass===_b_.dict){for(let[k,v]of $B.dict_key_values(mapping)){add_key(k,v)}}else{
-let keys_method=$B.$getattr(klass,'keys',null)
-let getitem=$B.$getattr(mapping,'__getitem__',null)
-if(keys_method===null ||getitem===null){$B.RAISE(_b_.TypeError,`${name} argument after ** must be a mapping, `+
-`not ${$B.class_name(elt[$B.KW][i])}`)}
-for(let key of $B.make_js_iterator(keys_method(elt[$B.KW][i]))){add_key(key,$B.$call(getitem,key))}}}}
-if(too_many_pos > 0){var plural=positional_length==1 ? '' :'s'
-var nb=positional_length+too_many_pos
-var report=positional_length
-if(defaults.length){var nb_min=positional_length-defaults.length
-report=`from ${nb_min} to ${positional_length}`
-plural='s'}
-$B.RAISE(_b_.TypeError,`${name}() takes ${report} positional argument`+
-`${plural} but ${nb} ${nb == 1 ? 'was' : 'were'} given`)}
-if(posonly_as_keywords){$B.RAISE(_b_.TypeError,`${name}() got some positional-only arguments passed as keyword `+
-`arguments: '${posonly_as_keywords.join(', ')}'`)}
-if(nb_formal==0){
-return locals}
-if(filled_pos < nb_formal){for(let key in def_obj){if(! locals.hasOwnProperty(key)){locals[key]=def_obj[key]
-filled_pos++}}
-if(filled_pos < nb_formal){
-var missing_positional=[]
-var missing_kwonly=[]
-for(let i=0;i < nb_formal;i++){let arg_name=arg_names[i]
-if(! locals.hasOwnProperty(arg_name)){if(i < positional_length){missing_positional.push(`'${arg_name}'`)}else{
-missing_kwonly.push(`'${arg_name}'`)}}}
-var missing
-var missing_type
-var report
-if(missing_positional.length){missing=missing_positional
-missing_type='positional'}else{
-missing=missing_kwonly
-missing_type='keyword-only'}
-var report=missing_names(missing)
-var nb_missing=missing.length
-var plural=nb_missing==1 ? '' :'s'
-$B.RAISE(_b_.TypeError,name+
-`() missing ${nb_missing} required ${missing_type} `+
-`argument${plural}: ${report}`)}}
-return locals}
-return parser}})(__BRYTHON__);
+$B.init_dict(f.$infos)}})(__BRYTHON__);
 ;
 
 (function($B){"use strict";
@@ -6985,79 +7063,6 @@ $B.traceback.tp_members=[["tb_frame",$B.TYPES.OBJECT,"tb_frame",1],["tb_lasti",$
 ]
 $B.traceback.tp_getset=["tb_next","tb_lineno"]
 $B.set_func_names(traceback,"builtins")
-var frame=$B.frame
-$B.frame.tp_repr=function(self){return '<frame object, file '+self.__file__+
-', line '+self.$lineno+', code '+
-frame.tp_funcs.f_code_get(self).co_name+'>'}
-var frame_funcs=$B.frame.tp_funcs={}
-frame_funcs.__sizeof__=function(self){$B.meth_noargs('frame.__sizeof__',arguments)}
-frame_funcs.clear=function(self){$B.meth_noargs('frame.clear',arguments)}
-frame_funcs.f_back_get=function(self){
-var frame_obj=$B.frame_obj
-while(frame_obj !==null){if(frame_obj.frame===self){break}
-frame_obj=frame_obj.prev}
-if(frame_obj.prev !==null){return frame_obj.prev.frame}
-return _b_.None}
-frame_funcs.f_back_set=_b_.None
-frame_funcs.f_builtins_get=function(self){let res
-if(self[3].hasOwnProperty('__builtins__')){res=self[3].__builtins__}else{
-res=$B.obj_dict(_b_)}
-return res}
-frame_funcs.f_builtins_set=_b_.None
-frame_funcs.f_code_get=function(self){var res
-var positions=[[0,0,0,0]]
-if(self[4]){res=$B.$getattr(self[4],'__code__')
-positions=self.positions ?? positions}else if(self.f_code){
-res=self.f_code}else{
-var infos={co_name:(self[0]==self[2]? '<module>' :self[0]),co_filename:self.__file__,co_varnames:$B.fast_tuple([]),co_firstlineno:1}
-infos.co_qualname=infos.co_name 
-res={[$B.OB_TYPE]:$B.code}
-$B.init_dict(res)
-for(var attr in infos){res[attr]=infos[attr]}
-positions=self.positions ?? positions}
-res[$B.OB_TYPE]=$B.code
-positions=positions.map($B.decode_position)
-var co_positions=()=> $B.$list(positions)
-co_positions[$B.OB_TYPE]=$B.function
-res.co_positions=co_positions
-return res}
-frame_funcs.f_code_set=_b_.None
-frame_funcs.f_generator_get=function(self){}
-frame_funcs.f_generator_set=_b_.None
-frame_funcs.f_globals_get=function(self){if(self.f_globals){return self.f_globals}else if(self.f_locals && self[1]==self[3]){return self.f_globals=self.f_locals}else{
-return self.f_globals=$B.obj_dict(self[3])}}
-frame_funcs.f_globals_set=_b_.None
-frame_funcs.f_lasti_get=function(self){return 0}
-frame_funcs.f_lasti_set=_b_.None
-frame_funcs.f_lineno_get=function(self){return self.$lineno}
-frame_funcs.f_lineno_set=function(self,value){$B.RAISE(_b_.ValueError,'f_lineno can only be set in a trace function')}
-frame_funcs.f_locals_get=function(self){
-if(self.f_locals){return self.f_locals}else if(self.f_globals && self[1]==self[3]){return self.f_locals=self.f_globals}else{
-return self.f_locals=$B.obj_dict(self[1])}}
-frame_funcs.f_locals_set=_b_.None
-frame_funcs.f_trace_get=function(self){return self.$f_trace}
-frame_funcs.f_trace_opcodes_get=function(self){}
-frame_funcs.f_trace_opcodes_set=_b_.None
-frame_funcs.f_trace_set=function(self,value){self.$f_trace=value}
-$B.frame.tp_methods=["clear","__sizeof__"]
-$B.frame.tp_members=[["f_trace_lines",$B.TYPES.BOOL,"f_trace_lines",0]
-]
-$B.frame.tp_getset=["f_back","f_locals","f_lineno","f_trace","f_lasti","f_globals","f_builtins","f_code","f_trace_opcodes","f_generator"
-]
-$B.set_func_names(frame,"builtins")
-$B._frame=frame 
-$B.make_f_code=function(frame,varnames){
-frame.f_code={[$B.OB_TYPE]:$B.code}
-$B.init_dict(frame.f_code)
-Object.assign(frame.f_code,{co_argcount:1,co_firstlineno:frame.$lineno,co_name:"<genexpr>",co_filename:frame.__file__,co_flags:115,co_freevars:$B.fast_tuple([]),co_kwonlyargcount:0,co_posonlyargount:0,co_qualname:"genexpr",co_varnames:$B.fast_tuple(['.0'].concat(varnames))}
-)}
-$B.restore_frame_obj=function(frame_obj,locals){$B.frame_obj=frame_obj
-$B.frame_obj.frame[1]=locals}
-var make_frames_stack=$B.make_frames_stack=function(frame_obj){var stack=[]
-while(frame_obj !==null){stack[stack.length]=frame_obj.frame
-frame_obj=frame_obj.prev}
-stack.reverse()
-return stack}
 $B.exception=function(js_exc){
 var exc
 var klass=$B.get_class(js_exc)
