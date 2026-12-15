@@ -11,7 +11,7 @@ TokenizerIter.$factory = function(it) {
                 {it: null, encoding: null, extra_tokens:null}, arguments,
                 {encoding: _b_.None, extra_tokens: false})
     return {
-        ob_type: TokenizerIter,
+        [$B.OB_TYPE]: TokenizerIter,
         it: $.it,
         encoding: $.encoding,
         extra_tokens: $.extra_tokens
@@ -25,7 +25,7 @@ TokenizerIter.tp_new = function(cls, args, kw) {
     var encoding = $B.str_dict_get(kw, 'encoding', _b_.None)
     var extra_tokens = $B.str_dict_get(kw, 'extra_tokens', false)
     return {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         it: source,
         encoding,
         extra_tokens

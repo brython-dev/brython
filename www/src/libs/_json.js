@@ -580,7 +580,7 @@ function parse(s) {
                   `column ${1 + tok.i - tok.column_start} (char ${tok.i})`
               )
           }
-          if (err.ob_type) {
+          if (err[$B.OB_TYPE]) {
               throw err
           } else {
               var error = get_error()
@@ -805,7 +805,7 @@ JSONDecoder.$factory = function() {
         }
     }
     return {
-        ob_type: JSONDecoder,
+        [$B.OB_TYPE]: JSONDecoder,
         object_hook: kw.object_hook,
         parse_float: kw.parse_float,
         parse_int: kw.parse_int,
@@ -1238,7 +1238,7 @@ Encoder.tp_new = function(cls, args, kw) {
         )
     }
     let res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         markers,
         defaultfn: $.default,
         encoder: $.encoder,
@@ -1809,7 +1809,7 @@ let Scanner = $B.make_type('_json.Scanner')
 Scanner.tp_new = function(cls, args, kw) {
     let ctx = args[0]
     return {
-        ob_type: Scanner,
+        [$B.OB_TYPE]: Scanner,
         strict: $B.$bool($B.$getattr(ctx, 'strict')),
         object_hook: $B.$getattr(ctx, 'object_hook'),
         object_pairs_hook: $B.$getattr(ctx, 'object_pairs_hook'),

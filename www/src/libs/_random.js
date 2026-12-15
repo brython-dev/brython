@@ -331,14 +331,14 @@ var Random = $B.make_type("Random")
 
 Random.$factory = function() {
     return {
-        ob_type: Random,
+        [$B.OB_TYPE]: Random,
         _random: RandomStream(Date.now())
     }
 }
 
 Random.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         _random: RandomStream(Date.now())
     }
     $B.init_dict(res)

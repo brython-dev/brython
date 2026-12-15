@@ -71,7 +71,7 @@ var wclass = $B.make_type("Worker")
 
 wclass.$factory = function(worker) {
     return {
-        ob_type: wclass,
+        [$B.OB_TYPE]: wclass,
         worker
     }
 }

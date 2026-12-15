@@ -42,7 +42,7 @@ function get_info(dirpath) {
 
 function make_stat_result(infos) {
     let res = {
-        ob_type: stat_result
+        [$B.OB_TYPE]: stat_result
     }
     $B.init_dict(res)
     $B.assign_dict(res, infos)

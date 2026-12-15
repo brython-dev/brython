@@ -11,7 +11,7 @@ var HTMLNode = $B.make_type("HTMLNode")
 
 HTMLNode.$factory = function() {
     return {
-        ob_type: HTMLNode,
+        [$B.OB_TYPE]: HTMLNode,
         nodeType: TEXT_NODE,
         text: ""
     }

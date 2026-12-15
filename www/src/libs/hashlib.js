@@ -87,7 +87,7 @@ var hash = $B.make_type('hash')
 
 hash.$factory = function(alg, obj) {
     let res = {
-        ob_type: hash
+        [$B.OB_TYPE]: hash
     }
     $B.init_dict(res)
     let _hash
@@ -120,7 +120,7 @@ hash.$factory = function(alg, obj) {
 
 hash.tp_new = function(cls, args, kw) {
     let obj = hash.$factory(...args)
-    obj.ob_type = cls
+    obj[$B.OB_TYPE] = cls
     return obj
 }
 

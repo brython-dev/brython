@@ -6,7 +6,7 @@ var MatchObject = $B.make_type("Match")
 
 MatchObject.$factory = function(jsmatch, string, pattern) {
     return {
-        ob_type: MatchObject,
+        [$B.OB_TYPE]: MatchObject,
         jsmatch: jsmatch,
         string: string
     }
@@ -17,7 +17,7 @@ MatchObject.tp_new = function(cls, args, kw) {
     var [jsmatch, string, pattern] = $B.unpack_args('MatchObject', args,
         ['jsmatch', 'string', 'pattern'], {})
     var mo = MatchObject.$factory(jsmatch, string, pattern)
-    mo.ob_type = cls
+    mo[$B.OB_TYPE] = cls
     return mo
 }
 
@@ -149,7 +149,7 @@ function normflags(flags) {
 // TODO: subn()
 obj.compile = function(pattern, flags) {
     return {
-        ob_type: SRE_PatternDict,
+        [$B.OB_TYPE]: SRE_PatternDict,
         pattern: pattern,
         flags: normflags(flags)
     }

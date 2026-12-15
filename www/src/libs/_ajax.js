@@ -358,7 +358,7 @@ ajax.$factory = function() {
         }
     }
     var res = {
-        ob_type: ajax,
+        [$B.OB_TYPE]: ajax,
         js: xmlhttp,
         headers: {}
     }

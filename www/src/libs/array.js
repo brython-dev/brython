@@ -43,7 +43,7 @@ function make_array(args, kw) {
             typecode + " is not implemented")
     }
     var res = {
-        ob_type: array,
+        [$B.OB_TYPE]: array,
         typecode: typecode,
         obj: null
     }
@@ -79,7 +79,7 @@ array.mp_subscript = function(_self, key) {
         } else if ($B.$isinstance(key, _b_.slice)) {
             var t = _self.obj.slice(key.start, key.stop)
             return {
-                ob_type: array,
+                [$B.OB_TYPE]: array,
                 typecode: _self.typecode,
                 obj: t
             }
@@ -91,7 +91,7 @@ array.mp_subscript = function(_self, key) {
 array.tp_iter = function(self) {
     var obj = self.obj ?? []
     return {
-        ob_type: array_iterator,
+        [$B.OB_TYPE]: array_iterator,
         it: obj[Symbol.iterator](),
         obj
     }
@@ -109,7 +109,7 @@ array.sq_repeat = function(self, nb) {
             t = t.concat(copy)
         }
         return {
-            ob_type: array,
+            [$B.OB_TYPE]: array,
             typecode: self.typecode,
             obj: t
         }

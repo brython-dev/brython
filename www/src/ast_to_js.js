@@ -919,7 +919,7 @@ function init_genexpr(comp, scopes) {
            prefix + `locals['.0'] = _b_.iter(expr)\n` +
            prefix + `let frame = ["<${comp.type.toLowerCase()}>", ${comp.locals_name}, ` +
                `${JSON.stringify(comp.module_name)}, ${comp.globals_name}]\n` +
-           (comp.as_iterator ? prefix + `frame.ob_type = $B.frame\n` :
+           (comp.as_iterator ? prefix + `frame[$B.OB_TYPE] = $B.frame\n` :
                                prefix + `frame.$has_generators = true\n`) +
            prefix + `let ${comp.frame_name} = frame\n` +
            prefix + `frame.__file__ = ${JSON.stringify(scopes.filename)}\n` +
@@ -2843,7 +2843,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         var scope_ref = make_scope_name(scopes, parent),
             class_ref = class_scope.name, // XXX qualname
             refs = class_ref.split('.').map(x => `'${x}'`)
-        js += prefix + `locals.ob_type =  locals.__class__ = ` +
+        js += prefix + `locals[$B.OB_TYPE] =  locals.__class__ = ` +
                   `$B.get_method_class(${name2}, ${scope_ref}, ` +
                   `"${class_ref}", [${refs}])\n`
     }
@@ -2999,7 +2999,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         `${annotations}, ` +
         `${has_type_params ? 'type_params' : '[]'}, frame]\n`
     js += prefix + `$B.set_func_attrs(${name2}, frame, ${JSON.stringify(gname)})\n`
-    js += prefix + `${name2}.ob_type = $B.function\n`
+    js += prefix + `${name2}[$B.OB_TYPE] = $B.function\n`
 
     if (anns && ! postponed) {
         //var annotate_scope = new Scope('__annotate__', 'def', this)

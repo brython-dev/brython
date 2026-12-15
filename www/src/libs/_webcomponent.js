@@ -85,7 +85,7 @@ function define(tag_name, cls, options) {
                 for (var i = 0, len = _self.attributes.length; i < len; i++) {
                     attrs_before_init.push(_self.attributes.item(i))
                 }
-                _self.ob_type = cls
+                _self[$B.OB_TYPE] = cls
                 $B.init_dict(_self)
                 $B.$call(init, _self)
                 if (WebComponent.initialized) {

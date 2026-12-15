@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-15 12:44:08.449934"
-__BRYTHON__.timestamp=1797335048449
+__BRYTHON__.compiled_date="2026-12-15 15:55:28.952885"
+__BRYTHON__.timestamp=1797346528952
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17253,7 +17253,7 @@ prefix+tab+tab+`locals = ${comp.locals_name}\n`+
 prefix+`locals['.0'] = _b_.iter(expr)\n`+
 prefix+`let frame = ["<${comp.type.toLowerCase()}>", ${comp.locals_name}, `+
 `${JSON.stringify(comp.module_name)}, ${comp.globals_name}]\n`+
-(comp.as_iterator ? prefix+`frame.ob_type = $B.frame\n` :
+(comp.as_iterator ? prefix+`frame[$B.OB_TYPE] = $B.frame\n` :
 prefix+`frame.$has_generators = true\n`)+
 prefix+`let ${comp.frame_name} = frame\n`+
 prefix+`frame.__file__ = ${JSON.stringify(scopes.filename)}\n`+
@@ -18180,7 +18180,7 @@ if(class_cell){
 var ix=scopes.indexOf(class_scope),parent=scopes[ix-1]
 var scope_ref=make_scope_name(scopes,parent),class_ref=class_scope.name,
 refs=class_ref.split('.').map(x=> `'${x}'`)
-js+=prefix+`locals.ob_type =  locals.__class__ = `+
+js+=prefix+`locals[$B.OB_TYPE] =  locals.__class__ = `+
 `$B.get_method_class(${name2}, ${scope_ref}, `+
 `"${class_ref}", [${refs}])\n`}
 js+=function_body+'\n'
@@ -18266,7 +18266,7 @@ prefix+tab+`${positional.length}, `+
 `${annotations}, `+
 `${has_type_params ? 'type_params' : '[]'}, frame]\n`
 js+=prefix+`$B.set_func_attrs(${name2}, frame, ${JSON.stringify(gname)})\n`
-js+=prefix+`${name2}.ob_type = $B.function\n`
+js+=prefix+`${name2}[$B.OB_TYPE] = $B.function\n`
 if(anns && ! postponed){
 var inum=add_to_positions(scopes,this)
 js+=prefix+`${name2}.__annotate__ = function(format) {\n`

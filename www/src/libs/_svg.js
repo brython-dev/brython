@@ -65,14 +65,14 @@ function makeTagDict(tagName) {
 
     dict.tp_new = function(cls, args, kw) {
         var res = $B.DOMNode.$factory(document.createElementNS($svgNS, tagName))
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         return res
     }
 
     dict.$factory = function() {
         var res = $B.DOMNode.$factory(
             document.createElementNS($svgNS, tagName))
-        res.ob_type = dict
+        res[$B.OB_TYPE] = dict
         // apply __init__
         dict.tp_init(res, ...arguments)
         return res

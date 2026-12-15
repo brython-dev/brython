@@ -985,7 +985,7 @@ var Flag = $B.make_type("Flag")
 
 Flag.$factory = function(value) {
     return {
-        ob_type: Flag,
+        [$B.OB_TYPE]: Flag,
         value
     }
 }
@@ -1013,7 +1013,7 @@ Flag.tp_new = function(cls, args, kw) {
     $B.check_kw_empty('Flag', kw)
     var [value] = $B.unpack_args('Flag', args, ['value'], {})
     var res = Flag.$factory(value)
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     return res
 }
 
@@ -1089,7 +1089,7 @@ Scanner.$factory = function(pattern, string, pos, endpos) {
                 arguments, {pos: 0, endpos: _b_.None})
     var endpos = endpos === _b_.None ? $.string.length : endpos
     return {
-        ob_type: Scanner,
+        [$B.OB_TYPE]: Scanner,
         $string: $.string,
         pattern: $.pattern,
         pos: $.pos,
@@ -1130,7 +1130,7 @@ var GroupIndex = $B.make_type("GroupIndex", [_b_.dict])
 
 GroupIndex.$factory = function(self, _default) {
     var res = $B.empty_dict()
-    res.ob_type = GroupIndex
+    res[$B.OB_TYPE] = GroupIndex
     for (var key in self.$groups) {
         if (isNaN(parseInt(key))) {
             _b_.dict.$setitem(res, key, self.$groups[key].num)
@@ -1170,7 +1170,7 @@ Pattern.$factory = function(pattern) {
         }
     }
     return {
-        ob_type: Pattern,
+        [$B.OB_TYPE]: Pattern,
         pattern: pattern.text,
         groups: nb_groups,
         flags: pattern.flags,
@@ -1207,7 +1207,7 @@ Pattern.tp_new = function(cls, args, kw) {
     $B.check_kw_empty('Pattern', kw)
     var [pattern] = $B.unpack_args('Pattern', args, ['pattern'] , {})
     var res = Pattern.$factory(pattern)
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     return res
 }
 
@@ -3367,7 +3367,7 @@ MatchObject.$factory = function(mo) {
     // pos / re). Previously only `mo` was set, so member-descriptor
     // access for any of those returned UndefinedType.
     return {
-        ob_type: MatchObject,
+        [$B.OB_TYPE]: MatchObject,
         mo,
         endpos: mo && mo.endpos !== undefined ? mo.endpos : _b_.None,
         pos: mo && mo.start !== undefined ? mo.start : 0,
@@ -3398,7 +3398,7 @@ MatchObject.tp_new = function(cls, args, kw) {
     $B.check_kw_empty('MatchObject', kw)
     var [mo] = $B.unpack_args('MatchObject', args, ['mo'], {})
     var res = MatchObject.$factory(mo)
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     // Previously: `self.mo.endpos` etc. — `self` is undefined in tp_new
     // (only `cls` and the args are in scope). The assignments threw
     // ReferenceError; instances had no endpos/pos/re. `$factory` above

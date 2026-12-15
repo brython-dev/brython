@@ -72,7 +72,7 @@ function ensure_literal_complex(exp) {
         return false
     }
     // Check LHS is a real number (potentially signed)
-    switch (left.ob_type) {
+    switch (left[$B.OB_TYPE]) {
         case mod.Constant:
             if (!ensure_literal_number(left, true, false)) {
                 return false
@@ -87,7 +87,7 @@ function ensure_literal_complex(exp) {
             return false
     }
     // Check RHS is an imaginary number (no separate sign allowed)
-    switch (right.ob_type) {
+    switch (right[$B.OB_TYPE]) {
         case mod.Constant:
             if (!ensure_literal_number(right, false, true)) {
                 return false
@@ -125,7 +125,7 @@ function validate_arguments(_args) {
 
 function validate_pattern(p, star_ok) {
     var ret = -1
-    switch (p.ob_type) {
+    switch (p[$B.OB_TYPE]) {
         case mod.MatchValue:
             validate_pattern_match_value(p.value)
             break;
@@ -237,7 +237,7 @@ function validate_patterns(patterns, star_ok) {
 
 function validate_pattern_match_value(exp) {
     validate_expr(exp, Load)
-    switch (exp.ob_type) {
+    switch (exp[$B.OB_TYPE]) {
         case mod.Constant:
             /* Ellipsis and immutable sequences are not allowed.
                For True, False and None, MatchSingleton() should
@@ -356,7 +356,7 @@ function validate_expr(_exp, ctx) {
         actual_ctx
     let exp = proxyfy(_exp)
     /* First check expression context. */
-    switch (_exp.ob_type) {
+    switch (_exp[$B.OB_TYPE]) {
         case mod.Name:
             validate_name(exp.id)
             actual_ctx = exp.ctx
@@ -385,7 +385,7 @@ function validate_expr(_exp, ctx) {
     }
 
     /* Now validate expression. */
-    switch (_exp.ob_type) {
+    switch (_exp[$B.OB_TYPE]) {
         case mod.BoolOp:
             if (exp.values.length < 2) {
                 $B.RAISE(_b_.ValueError, "BoolOp with less than 2 values")
@@ -545,7 +545,7 @@ function validate_stmts(seq) {
 function validate_stmt(_stmt) {
     // use a proxy to simplify code
     let stmt = proxyfy(_stmt)
-    switch (_stmt.ob_type) {
+    switch (_stmt[$B.OB_TYPE]) {
         case mod.FunctionDef:
             validate_body(stmt.body, "FunctionDef")
             validate_arguments(stmt.args)
@@ -740,7 +740,7 @@ mod._validate = function(ast_obj) {
     function getattr(attr) {
         return $B.get_from_dict(ast_obj, attr)
     }
-    switch (ast_obj.ob_type) {
+    switch (ast_obj[$B.OB_TYPE]) {
         case mod.Module:
             validate_stmts(getattr('body'))
             break

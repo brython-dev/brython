@@ -2780,7 +2780,7 @@ var _mod = {
 
 for (var $attr in _mod) {
     if (typeof _mod[$attr] === 'function') {
-        _mod[$attr].ob_type = $B.builtin_function_or_method
+        _mod[$attr][$B.OB_TYPE] = $B.builtin_function_or_method
     }
 }
 
