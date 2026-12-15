@@ -1526,7 +1526,7 @@ _b_.locals = function() {
     var d = $B.empty_dict(),
         free = []
     for (var key in locals_obj) {
-        if (key.startsWith('$') || key == 'ob_type') {
+        if (key.startsWith('$')) {
             continue
         }
         if (key == '__class__' ||

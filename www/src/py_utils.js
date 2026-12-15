@@ -541,19 +541,15 @@ $B.parse_args_kw = function(fname, args) {
 }
 
 $B.get_class = function(obj) {
-    // generally we get the attribute __class__ of an object by obj.__class__
+    // generally we get the type of an object by obj[$B.OB_TYPE]
     // but Javascript builtins used by Brython (functions, numbers, strings...)
     // don't have this attribute so we must return it
     if (obj === null) {
         return $B.NullType // in builtin_modules.js
-    }
-    if (obj === undefined) {
+    } else if (obj === undefined) {
         return $B.UndefinedType // idem
     }
-    let klass = obj.ob_type
-    if (klass?.tp_name !== undefined) {
-        return obj.ob_type
-    }
+
     if (obj[$B.OB_TYPE]) {
         return obj[$B.OB_TYPE]
     }
@@ -571,7 +567,7 @@ $B.get_class = function(obj) {
         case "boolean":
             return _b_.bool
         case "function":
-            // Python functions have ob_type set
+            // Python functions have OB_TYPE set
             return $B.JSFunction
         case "object":
             if (Array.isArray(obj)) {
@@ -609,7 +605,6 @@ $B.get_class = function(obj) {
 }
 
 $B.set_type = function(obj, type) {
-    obj.ob_type = type
     obj[$B.OB_TYPE] = type
 }
 
@@ -1391,7 +1386,7 @@ var counter = 0
 $B.nb_call_factory = 0
 
 $B.CALL = function(callable, inum, ...args) {
-    var test = false // callable.ob_type === $B.coroutine
+    var test = false
     if (test) {
         console.log('call', callable, inum)
     }

@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-15 15:55:28.952885"
-__BRYTHON__.timestamp=1797346528952
+__BRYTHON__.compiled_date="2026-12-15 16:11:35.611044"
+__BRYTHON__.timestamp=1797347495610
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1710,10 +1710,7 @@ args.pop()
 return[args,kw]}
 return[args,$B.empty_dict()]}
 $B.get_class=function(obj){
-if(obj===null){return $B.NullType }
-if(obj===undefined){return $B.UndefinedType }
-let klass=obj.ob_type
-if(klass?.tp_name !==undefined){return obj.ob_type}
+if(obj===null){return $B.NullType }else if(obj===undefined){return $B.UndefinedType }
 if(obj[$B.OB_TYPE]){return obj[$B.OB_TYPE]}
 switch(typeof obj){case "number":
 if(Number.isInteger(obj)){return _b_.int}
@@ -1737,8 +1734,7 @@ return $B.DOMNode}else if(obj instanceof view.event){return $B.DOMEvent}}else if
 return $B.DOMNode}}else if(obj instanceof Event){return $B.DOMEvent}
 break}
 return $B.get_jsobj_class(obj)}
-$B.set_type=function(obj,type){obj.ob_type=type
-obj[$B.OB_TYPE]=type}
+$B.set_type=function(obj,type){obj[$B.OB_TYPE]=type}
 $B.exact_type=function(obj,cls){var klass=$B.get_class(obj)
 if(Array.isArray(cls)){for(var item of cls){if(klass===item){return true}}
 return false}else{
@@ -2026,7 +2022,7 @@ throw err}}}}}
 return $B.CALL($B.GETATTR(obj,attr,inum),inum,...args)}
 var counter=0
 $B.nb_call_factory=0
-$B.CALL=function(callable,inum,...args){var test=false 
+$B.CALL=function(callable,inum,...args){var test=false
 if(test){console.log('call',callable,inum)}
 try{
 return $B.$call(callable,...args)}catch(err){$B.set_inum(inum)
@@ -6059,7 +6055,7 @@ var locals_obj=$B.frame_obj.frame[1]
 var class_locals=locals_obj.$target
 if(class_locals && $B.get_class(class_locals)===_b_.dict){return class_locals}
 var d=$B.empty_dict(),free=[]
-for(var key in locals_obj){if(key.startsWith('$')||key=='ob_type'){continue}
+for(var key in locals_obj){if(key.startsWith('$')){continue}
 if(key=='__class__' ||
 Object.getOwnPropertyDescriptor(locals_obj,key)?.get){free.push(key)
 continue}
@@ -15726,8 +15722,7 @@ if(init !==null){init(res,...arguments)}
 if(k.tp_name=='IFRAME'){
 return new Proxy(res,{get(target,prop){console.log('get IFRAME attr',prop)
 try{
-switch(prop){case 'ob_type':
-case $B.OB_TYPE:
+switch(prop){case $B.OB_TYPE:
 return k
 case '$target':
 return target

@@ -11,7 +11,7 @@ $B.time_getattribute = 0
 $B.time_search_slot = 0
 
 $B.builtin_object_getattro = function(self, klass, attr) {
-    var test = false // attr == '__dict__' // && self.ob_type && self.ob_type.tp_name == 'tuple'
+    var test = false // attr == '__dict__'
     var klass = $B.get_class(self)
     if (test) {
         console.log('getattr', attr, 'of self', self, klass)

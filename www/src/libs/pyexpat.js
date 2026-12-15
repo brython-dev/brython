@@ -25,7 +25,7 @@ var xmlparser = $B.make_type('xmlparser')
 
 xmlparser.$factory = function(encoding, namespace_separator, intern) {
     var res = {
-        ob_type: xmlparser,
+        [$B.OB_TYPE]: xmlparser,
         encoding,
         namespace_separator,
         intern,
@@ -288,7 +288,7 @@ var error = $B.make_type("error", [_b_.Exception])
 
 error.$factory = function(message) {
     return {
-        ob_type: error,
+        [$B.OB_TYPE]: error,
         msg: message,
         args: $B.fast_tuple([message]),
         __cause__: _b_.None,

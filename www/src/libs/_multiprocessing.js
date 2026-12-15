@@ -66,7 +66,7 @@ Process. $factory = function() {
     var worker = new Worker('/src/web_workers/multiprocessing.js')
 
     var res = {
-        ob_type: Process,
+        [$B.OB_TYPE]: Process,
         $worker: worker,
         name: $ns['name'] || _b_.None,
         $target: target + '',
@@ -200,7 +200,7 @@ Pool.$factory = function() {
     }
 
     var res = {
-        ob_type: Pool,
+        [$B.OB_TYPE]: Pool,
         $processes: processes
     }
     return res

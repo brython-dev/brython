@@ -3,7 +3,10 @@
 var _b_=$B.builtins
 var _mod = {}
 
-$ModuleFinderDict = {ob_type:_b_.type,__name__:'ModuleFinder'}
+$ModuleFinderDict = {
+    [$B.OB_TYPE]:_b_.type,
+    __name__:'ModuleFinder'
+}
 $ModuleFinderDict.__mro__ = [_b_.object]
 
 $ModuleFinderDict.run_script = function(self, pathname) {
@@ -40,10 +43,13 @@ $ModuleFinderDict.run_script = function(self, pathname) {
     self.modules = walk(root)
 }
 
-_mod.ModuleFinder = function() {return {ob_type:$ModuleFinderDict}
+_mod.ModuleFinder = function() {
+    return {
+        [$B.OB_TYPE]:$ModuleFinderDict
+    }
 }
 _mod.ModuleFinder.$dict = $ModuleFinderDict
-_mod.ModuleFinder.ob_type = $B.$factory
+_mod.ModuleFinder[$B.OB_TYPE] = $B.$factory
 $ModuleFinderDict.$factory = _mod.ModuleFinder
 
 $B.addToImported('modulefinder', _mod)

@@ -274,7 +274,7 @@
                     // Only called for subclasses of the HTML tag
                     var res = document.createElement(tagName)
                     if (cls !== html[tagName]) {
-                        // Only set ob_type if it is not browser.html.<tagName>
+                        // Only set OB_TYPE if it is not browser.html.<tagName>
                         res[$B.OB_TYPE] = cls
                     }
                     return res
@@ -318,7 +318,6 @@
                                         console.log('get IFRAME attr', prop)
                                         try {
                                             switch (prop) {
-                                                case 'ob_type':
                                                 case $B.OB_TYPE:
                                                     return k
                                                 case '$target':
