@@ -99,7 +99,7 @@ $B.structuredclone2pyobj = function(obj) {
         return Number.isInteger(obj) ?
                    obj :
                    {
-                       ob_type: _b_.float,
+                       [$B.OB_TYPE]: _b_.float,
                        value: obj
                    }
     }else if(Array.isArray(obj) || $B.exact_type(obj, _b_.list) ||
@@ -149,7 +149,7 @@ var JSGenerator = $B.make_builtin_class('JavascriptGenerator')
 
 JSGenerator.$factory = function(js_gen) {
     var res = {
-        ob_type: JSGenerator,
+        [$B.OB_TYPE]: JSGenerator,
         js_gen
     }
     $B.init_dict(res)
@@ -246,11 +246,11 @@ var jsobj2pyobj = $B.jsobj2pyobj = function(jsobj, _this) {
     }
 
     if (typeof jsobj === "function") {
-        // A function that already carries a Brython type (ob_type) is already
+        // A function that already carries a Brython type ([$B.OB_TYPE]) is already
         // a Python callable (e.g. a builtin_function_or_method such as `iter`);
         // return it unchanged instead of building a fresh JavascriptFunction
         // wrapper, which would lose its identity, __name__ and __module__.
-        if (jsobj.ob_type !== undefined) {
+        if (jsobj[$B.OB_TYPE] !== undefined) {
             return jsobj
         }
         // transform Python arguments to equivalent JS arguments
@@ -388,7 +388,7 @@ var pyobj2jsobj = $B.pyobj2jsobj = function(pyobj, memo) {
         for (var item of pyobj) {
             jsobj.push(pyobj2jsobj(item, memo))
         }
-        delete jsobj.ob_type // becomes a js_array
+        delete jsobj[$B.OB_TYPE] // becomes a js_array
         return jsobj
     }
 
@@ -535,7 +535,7 @@ function convert_to_python(obj) {
     if (obj === null || obj === undefined) {
         return $B.jsobj2pyobj(obj)
     }
-    if (obj.ob_type) {
+    if (obj[$B.OB_TYPE]) {
         // already a Python object
         return obj
     }
@@ -609,7 +609,7 @@ $B.JSClass.tp_new = function(cls, args, kw) {
 function jsclass2pyclass(js_class) {
     // Create a Python class based on a Javascript class
     var cls = {
-        ob_type: $B.JSClass,
+        [$B.OB_TYPE]: $B.JSClass,
         tp_bases: [],
         tp_name: js_class.name,
         tp_flags: $B.TPFLAGS.HEAPTYPE | $B.TPFLAGS.BASETYPE,
@@ -620,7 +620,7 @@ function jsclass2pyclass(js_class) {
     $B.set_to_dict(cls, '__new__',
         function(klass, ...args) {
             var res = {
-                ob_type: klass
+                [$B.OB_TYPE]: klass
             }
             $B.init_dict(res)
             return res
@@ -766,7 +766,7 @@ $B.JSObj.tp_hash = function(self) {
 
 $B.JSObj.tp_iter = function(self) {
     return {
-        ob_type: js_iterator,
+        [$B.OB_TYPE]: js_iterator,
         obj: self,
         it: Object.keys(self)[Symbol.iterator](),
         length: Object.keys(self).length
@@ -1108,7 +1108,7 @@ JSObj_funcs.bind = function(_self, evt, func) {
         try {
             return $B.$call(func, jsobj2pyobj(ev))
         } catch (err) {
-            if (err.ob_type !== undefined) {
+            if (err[$B.OB_TYPE] !== undefined) {
                 $B.handle_error(err)
             } else {
                 try {
@@ -1241,7 +1241,7 @@ var js_array_iterator = $B.make_builtin_class('JSArray_iterator')
 
 js_array_iterator.$factory = function(obj) {
     return {
-        ob_type: js_array_iterator,
+        [$B.OB_TYPE]: js_array_iterator,
         it: obj[Symbol.iterator]()
     }
 }
@@ -1329,7 +1329,6 @@ function js_array_lt(self, other) {
 var js_array = $B.js_array = $B.make_builtin_class('JavascriptArray',
     [$B.JSObj])
 
-// js_array.ob_type = js_list_meta
 
 js_array.tp_richcompare = function(self, other, op) {
     if (! $B.$isinstance(other, [_b_.list, _b_.tuple, js_array])) {
@@ -1584,7 +1583,7 @@ $B.JSMeta.tp_getattro = function(cls, attr) {
         if (attr == '__new__') {
             return function() {
                 var res = new cls.$js_func(...Array.from(arguments).slice(1))
-                res.ob_type = cls
+                res[$B.OB_TYPE] = cls
                 return res
             }
         }
@@ -1628,7 +1627,7 @@ $B.JSMeta.tp_new = function(cls, args, kw) {
     new_js_class.prototype.constructor = new_js_class
     Object.defineProperty(new_js_class, '$js_func',
                           {value: bases[0].$js_func})
-    new_js_class.ob_type = $B.JSMeta
+    new_js_class[$B.OB_TYPE] = $B.JSMeta
     new_js_class.tp_bases = [bases[0]]
     new_js_class.__mro__ = [bases[0], _b_.object]
     new_js_class.__qualname__ = new_js_class.__name__ = class_name
@@ -1683,7 +1682,7 @@ $B.JSFunction.tp_call = function(self, ...args) {
 $B.JSFunction.tp_new = function(cls, args, kw) {
     var [name, bases, dict] = args
     var cls = {
-        ob_type: $B.JSConstructor,
+        [$B.OB_TYPE]: $B.JSConstructor,
         tp_name: name,
         tp_bases: bases
     }
@@ -1725,7 +1724,7 @@ JSFunction_funcs.new = function(self, ...args) {
             writable: true
         }
     )
-    new_func.ob_type = $B.builtin_function_or_method
+    new_func[$B.OB_TYPE] = $B.builtin_function_or_method
     new_func.__name__ = 'new'
     return new_func
 }

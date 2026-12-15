@@ -199,7 +199,7 @@ $B.pattern_match = function(subject, pattern) {
 
             missing.$factory = function() {
                 return {
-                    ob_type: missing
+                    [$B.OB_TYPE]: missing
                 }
             }
             $B.finalize_type(missing)

@@ -22,7 +22,7 @@ $B.coroutine.tp_finalize = function(self) {
 
 $B.coroutine.am_await = function(self) {
     return {
-        ob_type: $B.coroutine_wrapper,
+        [$B.OB_TYPE]: $B.coroutine_wrapper,
         coroutine: self,
         state: 'created'
     }
@@ -237,7 +237,7 @@ $B.make_async = func => {
     var f = function() {
         var args = arguments
         var res = {
-            ob_type: coroutine,
+            [$B.OB_TYPE]: coroutine,
             $args: args,
             $func: func
         }
@@ -255,7 +255,7 @@ $B.make_async = func => {
     f.$is_func = true
     f.$is_async = true
     f.$args_parser = func.$args_parser
-    f.ob_type = $B.function
+    f[$B.OB_TYPE] = $B.function
     f.__annotate__ = func.__annotate__
     $B.init_dict(f)
     return f

@@ -49,7 +49,7 @@ memoryview.$factory = function(obj) {
     obj.exports = obj.exports ?? 0
     obj.exports++ // used to prevent resizing
     var res = {
-        ob_type: memoryview,
+        [$B.OB_TYPE]: memoryview,
         obj: obj,
         mbuf: null,
         format: 'B',
@@ -167,7 +167,7 @@ _b_.memoryview.tp_hash = function(self) {
 
 _b_.memoryview.tp_iter = function(self) {
     return {
-        ob_type: $B.memory_iterator,
+        [$B.OB_TYPE]: $B.memory_iterator,
         it: $B.make_js_iterator(self.obj)
     }
 }
@@ -435,7 +435,7 @@ memoryview_funcs.suboffsets_set = _b_.None
 memoryview_funcs.tobytes = function(self) {
     if ($B.$isinstance(self.obj, [_b_.bytes, _b_.bytearray])) {
         return {
-            ob_type: _b_.bytes,
+            [$B.OB_TYPE]: _b_.bytes,
             source: self.obj.source
         }
     } else if ($B.imported.array) {

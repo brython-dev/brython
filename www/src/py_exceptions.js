@@ -9,10 +9,10 @@ $B.del_exc = function(frame) {
 
 $B.set_exc = function(exc, frame) {
     exc.__traceback__ = exc.__traceback__ === _b_.None ? make_tb() : exc.__traceback__
-    if (exc.ob_type === undefined) {
+    if (exc[$B.OB_TYPE] === undefined) {
         console.log('no class', exc)
     }
-    exc.ob_type = exc.ob_type ?? _b_.JavascriptError
+    exc[$B.OB_TYPE] = exc[$B.OB_TYPE] ?? _b_.JavascriptError
     exc.suppress_context = exc.suppress_context ?? false
     exc.args = exc.args ?? [exc.message]
     if (frame === undefined) {
@@ -149,7 +149,7 @@ var make_tb = $B.make_tb = function(frames_list) {
     }
     var _frame = frames_list.pop()
     var res = {
-        ob_type: traceback,
+        [$B.OB_TYPE]: traceback,
         tb_frame: _frame,
         tb_lineno: _frame.$lineno,
         tb_lasti: _frame.inum ?? -1,
@@ -292,7 +292,7 @@ frame_funcs.f_code_get = function(self) {
         }
         infos.co_qualname = infos.co_name // XXX
         res = {
-            ob_type: $B.code
+            [$B.OB_TYPE]: $B.code
         }
         $B.init_dict(res)
         for (var attr in infos) {
@@ -300,10 +300,10 @@ frame_funcs.f_code_get = function(self) {
         }
         positions = self.positions ?? positions
     }
-    res.ob_type = $B.code
+    res[$B.OB_TYPE] = $B.code
     positions = positions.map($B.decode_position)
     var co_positions = () => $B.$list(positions)
-    co_positions.ob_type = $B.function
+    co_positions[$B.OB_TYPE] = $B.function
     res.co_positions = co_positions
     return res
 }
@@ -388,7 +388,7 @@ $B._frame = frame // used in builtin_modules.js
 $B.make_f_code = function(frame, varnames) {
     // create attribute f_code of generator expressions frame
     frame.f_code = {
-        ob_type: $B.code
+        [$B.OB_TYPE]: $B.code
     }
     $B.init_dict(frame.f_code)
     Object.assign(frame.f_code,
@@ -580,7 +580,7 @@ _b_.BaseException.tp_init = function(self, ...args) {
 
 _b_.BaseException.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         args: $B.fast_tuple(args),
         notes: _b_.None,
         __traceback__: _b_.None,
@@ -1264,7 +1264,7 @@ _b_.BaseExceptionGroup.tp_new = function(cls, args, kw) {
         }
     }
     var self = _b_.BaseException.tp_new.apply(null, arguments)
-    self.ob_type = cls
+    self[$B.OB_TYPE] = cls
     self.msg = message
     self.excs = exceptions
     return self
@@ -1356,7 +1356,7 @@ _b_.ExceptionGroup.$factoryXXX = function() {
                     arguments, {exceptions: missing})
     var err = Error()
     err.args = $B.fast_tuple(Array.from(arguments))
-    err.ob_type = _b_.ExceptionGroup
+    err[$B.OB_TYPE] = _b_.ExceptionGroup
     err.__traceback__ = _b_.None
     err.$py_error = true
 

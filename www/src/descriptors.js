@@ -16,7 +16,7 @@ $B.method_wrapper.tp_richcompare = function(self, other, op) {
 
 $B.method_wrapper.tp_repr = function(self) {
     var name = self.d_name
-    var class_name = self.self.ob_type.tp_name
+    var class_name = self.self[$B.OB_TYPE].tp_name
     return `<method-wrapper '${name}' of ${class_name} object>`
 }
 
@@ -141,7 +141,7 @@ $B.set_func_names($B.member_descriptor, "builtins")
 var method = $B.method
 method.$factory = function(func, obj) {
     var res = {
-        ob_type: $B.method,
+        [$B.OB_TYPE]: $B.method,
         im_func: func,
         im_self: obj
     }
@@ -219,7 +219,7 @@ $B.method.tp_descr_get = function(self) {
 $B.method.tp_new = function(cls, args, kw) {
     var [func, obj] = args
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         im_func: func,
         im_self: obj
     }
@@ -290,7 +290,7 @@ $B.method_descriptor.tp_descr_get = function(self, obj, klass) {
     }
     check_receiver(self, obj)
     var f = self.method.bind(null, obj)
-    f.ob_type = $B.builtin_method
+    f[$B.OB_TYPE] = $B.builtin_method
     f.$infos = self.$infos
     // .bind() drops the target's own properties; carry $function_infos
     // through so builtin_function_or_method's __name__/__qualname__/repr
@@ -375,7 +375,7 @@ $B.classmethod_descriptor.tp_descr_get = function(self, obj, type) {
     }
     Object.assign(f,
         {
-            ob_type: $B.builtin_function_or_method,
+            [$B.OB_TYPE]: $B.builtin_function_or_method,
             ml: {ml_name: self.d_name},
             m_self: type,
             $function_infos: self.d_method.$function_infos
@@ -425,7 +425,7 @@ $B.set_func_names($B.classmethod_descriptor, 'builtins')
 $B.getset_descriptor.$factory = function(klass, attr, getset) {
     var [getter, setter] = getset
     var res = {
-        ob_type: $B.getset_descriptor,
+        [$B.OB_TYPE]: $B.getset_descriptor,
         __doc__: _b_.None,
         d_type: klass,
         d_name: attr,
@@ -492,19 +492,8 @@ $B.set_func_names($B.getset_descriptor, "builtins")
 var wrapper_descriptor = $B.wrapper_descriptor
 
 wrapper_descriptor.$factory = function(cls, attr, f) {
-    /*
-    if (f === undefined) {
-        console.log('wrapper descriptor')
-        console.log(Error().stack)
-    }
-    f.ml = {
-        ml_name: attr
-    }
-    f.ob_type = wrapper_descriptor
-    f.__objclass__ = cls
-    */
     return {
-        ob_type: wrapper_descriptor,
+        [$B.OB_TYPE]: wrapper_descriptor,
         d_type: cls,
         d_name: attr,
         wrapped: f
@@ -544,7 +533,7 @@ $B.wrapper_descriptor.tp_descr_get = function(self, obj, type) {
     }
     check_receiver(self, obj)
     var res = {
-        ob_type: $B.method_wrapper,
+        [$B.OB_TYPE]: $B.method_wrapper,
         d_name: self.d_name,
         d_type: self.d_type,
         self: obj,

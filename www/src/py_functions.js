@@ -9,7 +9,7 @@ var classmethod = _b_.classmethod
 classmethod.$factory = function(func) {
     $B.check_nb_args_no_kw('classmethod', 1, arguments)
     var res = {
-        ob_type: classmethod,
+        [$B.OB_TYPE]: classmethod,
         cm_callable: func
     }
     $B.init_dict(res)
@@ -37,7 +37,7 @@ _b_.classmethod.tp_init = function(self, func) {
 
 _b_.classmethod.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls
+        [$B.OB_TYPE]: cls
     }
     $B.init_dict(res)
     return res
@@ -117,7 +117,7 @@ _b_.staticmethod.tp_init = function(self, callable) {
 
 _b_.staticmethod.tp_new = function(cls, args, kw) {
     let res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         sm_callable: _b_.None
     }
     $B.init_dict(res)
@@ -468,7 +468,7 @@ function_funcs.__code___get = function(self) {
         return self.$code_object
     }
     var res = {
-        ob_type: $B.code
+        [$B.OB_TYPE]: $B.code
     }
     $B.init_dict(res)
     for (var attr in self.$infos.__code__) {
@@ -627,7 +627,7 @@ $B.make_function_infos = function(f, __module__, co_name, co_qualname,
         f.$is_async = true
     }
     __defaults__ = __defaults__ === _b_.None ? [] : __defaults__
-    __defaults__.ob_type = _b_.tuple
+    __defaults__[$B.OB_TYPE] = _b_.tuple
     __kwdefaults__ = __kwdefaults__ === _b_.None ? _b_.None :
         _b_.dict.$from_js(__kwdefaults__)
     f.$infos = {__module__,
@@ -636,10 +636,10 @@ $B.make_function_infos = function(f, __module__, co_name, co_qualname,
     f.$infos.__name__ = co_name
     f.$infos.__qualname__ = co_qualname
     type_params = type_params ?? []
-    type_params.ob_type = _b_.tuple
+    type_params[$B.OB_TYPE] = _b_.tuple
     f.$infos.__type_params__ = type_params
     co_freevars = co_freevars ?? []
-    co_freevars.ob_type = _b_.tuple
+    co_freevars[$B.OB_TYPE] = _b_.tuple
     let co_varnames = arg_names.slice()
     if (vararg) {
         co_varnames.push(vararg)
@@ -648,7 +648,7 @@ $B.make_function_infos = function(f, __module__, co_name, co_qualname,
         co_varnames.push(kwarg)
     }
     co_varnames = co_varnames.concat(locals)
-    co_varnames.ob_type = _b_.tuple
+    co_varnames[$B.OB_TYPE] = _b_.tuple
     if (annotations) {
         // passed with 'from __future__ import annotations'
         f.__annotations__ = _b_.dict.$literal(annotations)
@@ -659,7 +659,7 @@ $B.make_function_infos = function(f, __module__, co_name, co_qualname,
         co_posonlyargcount, co_qualname, co_varnames
         }
     f.$infos.__code__.co_positions = () => $B.$list([])
-    f.$infos.__code__.co_positions.ob_type = $B.function
+    f.$infos.__code__.co_positions[$B.OB_TYPE] = $B.function
     $B.init_dict(f.$infos)
 }
 

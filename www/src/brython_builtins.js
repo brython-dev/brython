@@ -223,7 +223,7 @@ $B.make_mro = function(cls) {
             if (base === undefined) {
                 console.log('no base', cls)
             }
-            if (base.ob_type === undefined) {
+            if (base[$B.OB_TYPE] === undefined) {
                 // Brython class inherits a Javascript constructor. The
                 // constructor is the attribute js_func
                 return [_b_.object]
@@ -309,7 +309,7 @@ $B.is_type = function(obj) {
 }
 
 $B.is_bytes = function(obj) {
-    return obj?.ob_type?.tp_flags & $B.TPFLAGS.BYTES_SUBCLASS
+    return obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.BYTES_SUBCLASS
 }
 
 $B.is_dict = function(obj) {
@@ -320,20 +320,20 @@ $B.is_int = function(obj) {
     return typeof obj == 'number' ||
            typeof obj == 'bigint' ||
            typeof obj == 'boolean' ||
-           obj?.ob_type?.tp_flags & $B.TPFLAGS.LONG_SUBCLASS
+           obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.LONG_SUBCLASS
 }
 
 $B.is_list = function(obj) {
-    return obj?.ob_type?.tp_flags & $B.TPFLAGS.LIST_SUBCLASS
+    return obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.LIST_SUBCLASS
 }
 
 $B.is_str = function(obj) {
     return typeof obj == 'string' ||
-        obj?.ob_type?.tp_flags & $B.TPFLAGS.UNICODE_SUBCLASS
+        obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.UNICODE_SUBCLASS
 }
 
 $B.is_tuple = function(obj) {
-    return obj?.ob_type?.tp_flags & $B.TPFLAGS.TUPLE_SUBCLASS
+    return obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.TUPLE_SUBCLASS
 }
 
 $B.is_builtin_type = function(cls) {
@@ -363,7 +363,7 @@ $B.make_builtin_class = function(tp_name, tp_bases) {
         console.log(Error().stack)
     }
     var cls = {
-        ob_type: _b_.type,
+        [$B.OB_TYPE]: _b_.type,
         ht_qualname: tp_name,
         tp_name,
         tp_bases: tp_bases ?? [_b_.object],
@@ -387,7 +387,7 @@ $B.make_type = function(tp_name, tp_bases) {
         console.log(Error().stack)
     }
     var cls = {
-        ob_type: _b_.type,
+        [$B.OB_TYPE]: _b_.type,
         tp_name,
         tp_bases: tp_bases ?? [_b_.object],
         tp_base: tp_bases ? tp_bases[0] : _b_.object

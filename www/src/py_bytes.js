@@ -151,7 +151,7 @@ function _new(cls, args, kw) {
     )
     if (source === $B.NULL) {
         let instance = {
-            ob_type: cls,
+            [$B.OB_TYPE]: cls,
             source: []
         }
         return dict_or_not(cls, instance)
@@ -190,7 +190,7 @@ function _new(cls, args, kw) {
                 `${$B.class_name(res)}, not bytes`)
         }
         // encode returns bytes
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         return dict_or_not(cls, res)
     }
     if (encoding !== $B.NULL) {
@@ -250,7 +250,7 @@ function _new(cls, args, kw) {
         }
     }
     let instance = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         source
     }
     return dict_or_not(cls, instance)
@@ -742,7 +742,7 @@ function nb_multiply() {
     }
     var cls = $B.is_bytes(self) ? _b_.bytes : _b_.bytearray
     return {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         source
     }
 }
@@ -789,7 +789,7 @@ function removeprefix(self, prefix) {
     }
     if (found) {
         return {
-            ob_type: $B.get_class(self),
+            [$B.OB_TYPE]: $B.get_class(self),
             source: self.source.slice(seq_len)
         }
     }
@@ -813,7 +813,7 @@ function removesuffix(self, prefix) {
     }
     if (found) {
         return {
-            ob_type: $B.get_class(self),
+            [$B.OB_TYPE]: $B.get_class(self),
             source: self.source.slice(0, len - seq_len)
         }
     }
@@ -1232,7 +1232,7 @@ _b_.bytearray.nb_multiply = function() {
 
 _b_.bytearray.nb_remainder = function() {
     var res = nb_remainder.apply(null, arguments)
-    res.ob_type = $B.get_class(self)
+    res[$B.OB_TYPE] = $B.get_class(self)
     return res
 }
 
@@ -1316,7 +1316,7 @@ _b_.bytearray.tp_str = function(self) {
 
 _b_.bytearray.tp_iter = function(self) {
     return {
-        ob_type: $B.bytearray_iterator,
+        [$B.OB_TYPE]: $B.bytearray_iterator,
         obj: self,
         len: self.source.length,
         index: -1
@@ -1371,7 +1371,7 @@ _b_.bytearray.sq_concat = function(self, other) {
         check_exports(self)
     }
     return {
-        ob_type: $B.get_class(self),
+        [$B.OB_TYPE]: $B.get_class(self),
         source: self.source.concat(other_bytes)
     }
 }
@@ -1439,7 +1439,7 @@ bytearray_funcs.clear = function(self) {
 bytearray_funcs.copy = function(self) {
     $B.meth_noargs('bytearray.copy', arguments)
     return {
-        ob_type: _b_.bytearray,
+        [$B.OB_TYPE]: _b_.bytearray,
         source: self.source.slice()
     }
 }
@@ -1882,7 +1882,7 @@ bytes.$getnewargs = function(self) {
 bytes.$new = function(cls, source, encoding, errors) {
     // Create an instance of bytes. Called by methods that have already parsed
     // the arguments.
-    var self = {ob_type: cls},
+    var self = {[$B.OB_TYPE]: cls},
         int_list = [],
         pos = 0
     if (source === undefined) {
@@ -2603,7 +2603,7 @@ var encode = $B.encode = function() {
 
 function fast_bytes(t) {
     return {
-        ob_type: _b_.bytes,
+        [$B.OB_TYPE]: _b_.bytes,
         source: t ?? []
     }
 }
@@ -2699,7 +2699,7 @@ _b_.bytes.tp_str = function(self) {
 
 _b_.bytes.tp_iter = function(self) {
     return {
-        ob_type: bytes_iterator,
+        [$B.OB_TYPE]: bytes_iterator,
         obj: self,
         len: self.source.length,
         index: -1
@@ -2766,7 +2766,7 @@ _b_.bytes.sq_concat = function(self, other) {
         $B.RAISE(_b_.TypeError, `can't concat ${$B.class_name(other)} to bytes`)
     }
     return {
-        ob_type: $B.get_class(self),
+        [$B.OB_TYPE]: $B.get_class(self),
         source: self.source.concat(get_list_from_bytes_like(other))
     }
 }
@@ -2811,7 +2811,7 @@ bytes_funcs.__bytes__ = function(self) {
         return self
     }
     return {
-        ob_type: _b_.bytes,
+        [$B.OB_TYPE]: _b_.bytes,
         source: self.source.slice()
     }
 }

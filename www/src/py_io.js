@@ -22,11 +22,16 @@ function make_lines(self) {
             while (pos < len) {
                 var ix = source.indexOf(10, pos)
                 if (ix == -1) {
-                    lines.push({ob_type: _b_.bytes, source: source.slice(pos)})
+                    lines.push(
+                        {
+                            [$B.OB_TYPE]: _b_.bytes,
+                            source: source.slice(pos)
+                        }
+                    )
                     break
                 } else {
                     lines.push({
-                        ob_type: _b_.bytes,
+                        [$B.OB_TYPE]: _b_.bytes,
                         source: source.slice(pos, ix + 1)
                     })
                     pos = ix + 1
@@ -653,7 +658,7 @@ const O_RDONLY = 0,
 
 $B._FileIO.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         fd: -1,
         created: 0,
         readable: 0,
@@ -820,7 +825,7 @@ _FileIO_funcs.readable = function(_self) {
 _FileIO_funcs.readall = function(_self) {
     var buffer = _b_.bytearray.$factory()
     _FileIO_funcs.readinto(_self, buffer)
-    buffer.ob_type = _b_.bytes
+    buffer[$B.OB_TYPE] = _b_.bytes
     return buffer
 }
 
@@ -905,7 +910,7 @@ $B._TextIOWrapper.$factory = function() {
     }
     var bytes = $B.fast_bytes($.buffer.raw.$bytes)
     var res = {
-        ob_type: $B._TextIOWrapper,
+        [$B.OB_TYPE]: $B._TextIOWrapper,
         $buffer: $.buffer,
         $bytes: bytes,
         $encoding: $.encoding,
@@ -1205,7 +1210,7 @@ function _io_open_impl(file, mode, buffering, encoding, errors, newline,
     }
 
     result = $B.$call(Buffered_class, raw, buffering)
-    
+
     /* if binary, returns the buffered file */
     if (binary) {
         return result

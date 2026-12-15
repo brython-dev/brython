@@ -6,7 +6,7 @@ var _b_ = $B.builtins,
 
 function make_new_set(type) {
     var res = {
-        ob_type: type,
+        [$B.OB_TYPE]: type,
         $store: Object.create(null),
         $version: 0,
         $used: 0
@@ -130,7 +130,7 @@ function set_difference(so, other) {
         }
     }
 
-    result.ob_type = $B.get_class(so)
+    result[$B.OB_TYPE] = $B.get_class(so)
     return result
 }
 
@@ -541,7 +541,7 @@ _b_.set.nb_xor = function(self, other) {
             set_add(res, entry.item, entry.hash)
         }
     }
-    res.ob_type = $B.get_class(self)
+    res[$B.OB_TYPE] = $B.get_class(self)
     return res
 }
 
@@ -562,7 +562,7 @@ _b_.set.tp_hash = _b_.None
 
 _b_.set.tp_iter = function(self) {
     return {
-        ob_type: set_iterator,
+        [$B.OB_TYPE]: set_iterator,
         so: self,
         it: set_iter(self),
         version: self.$version

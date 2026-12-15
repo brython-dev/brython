@@ -412,7 +412,7 @@ $B.make_annotate_func = function(dict, annotations, class_frame) {
         return
     }
     var __annotate_func__ = annotations
-    __annotate_func__.ob_type = $B.function
+    __annotate_func__[$B.OB_TYPE] = $B.function
     $B.init_dict(__annotate_func__)
     $B.str_dict_set(dict, '__annotate_func__', __annotate_func__)
     $B.set_function_infos(__annotate_func__,
@@ -606,7 +606,7 @@ var dict_name = $B.DICT = Symbol('DICT')
 
 $B.get_dict = function(cls) {
     return cls[dict_name] ??
-        (cls.ob_type === $B.function
+        ($B.get_class(cls) === $B.function
             ? (cls[dict_name] = $B.empty_dict())
             : undefined)
 }
@@ -668,8 +668,9 @@ $B.search_own_slot = function(cls, slot, _default) {
     if (dunder) {
         var v = $B.get_from_dict(cls, dunder, $B.NULL)
         if (v !== $B.NULL) {
-            if (v.ob_type.tp_descr_get) {
-                v = v.ob_type.tp_descr_get(v, cls)
+            let klass = $B.get_clas(v)
+            if (klass.tp_descr_get) {
+                v = klass.tp_descr_get(v, cls)
             }
             return v
         }
@@ -947,7 +948,7 @@ function reset_descr_set(cls) {
 
 function make_factory(cls) {
     var has_no_slots = $B.get_from_dict(cls, '__slots__') === $B.NULL
-    if (cls.ob_type !== _b_.type) {
+    if ($B.get_class(cls) !== _b_.type) {
         return
     }
     if(cls.tp_init === _b_.object.tp_init &&
@@ -957,7 +958,7 @@ function make_factory(cls) {
         cls.$factory = function() {
             if (arguments.length == 0) {
                 var res = {
-                    ob_type: cls
+                    [$B.OB_TYPE]: cls
                 }
                 $B.init_dict(res)
                 return res
@@ -970,7 +971,7 @@ function make_factory(cls) {
         // class has no __new__ but a specific __init__
         cls.$factory = function() {
             var res = {
-                ob_type: cls
+                [$B.OB_TYPE]: cls
             }
             $B.init_dict(res)
             if (typeof cls.tp_init == 'function') {
@@ -1185,7 +1186,7 @@ function set_slots(cl_dict, class_obj) {
                 flags: 0
             }
             var md = {
-                ob_type: $B.member_descriptor,
+                [$B.OB_TYPE]: $B.member_descriptor,
                 d_type: class_obj,
                 d_name: key,
                 d_member: member
@@ -1522,7 +1523,7 @@ _b_.type.tp_new = function(cls, args, kw) {
     }
 
     var class_obj = {
-        ob_type: metatype,
+        [$B.OB_TYPE]: metatype,
         tp_bases: bases,
         tp_name: name,
         ht_qualname: qualname,
@@ -1638,7 +1639,7 @@ _b_.type.tp_new = function(cls, args, kw) {
         } else {
             var sup =
                 {
-                    ob_type: _b_.super,
+                    [$B.OB_TYPE]: _b_.super,
                     type: class_obj,
                     obj: class_obj,
                     obj_type: class_obj
@@ -1819,7 +1820,7 @@ type_funcs.__bases___set = function() {
 
 type_funcs.__dict___get = function(cls) {
     return {
-        ob_type: $B.mappingproxy,
+        [$B.OB_TYPE]: $B.mappingproxy,
         mapping: $B.get_dict(cls)
     }
 }
@@ -2008,7 +2009,7 @@ $B.internal_property = function(module, fget, fset) {
         }
     }
     return {
-        ob_type: _b_.property,
+        [$B.OB_TYPE]: _b_.property,
         prop_get: fget,
         prop_set: fset ?? _b_.None,
         prop_del: _b_.None,
@@ -2018,7 +2019,7 @@ $B.internal_property = function(module, fget, fset) {
 
 property.$factory = function() {
     var res = {
-        ob_type: property
+        [$B.OB_TYPE]: property
     }
     // forward the arguments unchanged: they may end with a keyword-arguments
     // marker (eg property(fset=...)), which tp_init's argument parser
@@ -2118,7 +2119,7 @@ _b_.property.tp_init = function() {
 
 _b_.property.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls
+        [$B.OB_TYPE]: cls
     }
     if (cls !== _b_.property) {
         // instances of a subclass have a __dict__
@@ -2194,14 +2195,14 @@ $B.make_iterator_class = function(name, reverse) {
     // Builds a class to iterate over items
 
     var klass = {
-        ob_type: _b_.type,
+        [$B.OB_TYPE]: _b_.type,
         __mro__: [_b_.object],
         __name__: name,
         __qualname__: name,
 
         $factory: function(items) {
             var res = {
-                ob_type: klass,
+                [$B.OB_TYPE]: klass,
                 counter: reverse ? items.length : -1,
                 items: items,
                 len: items.length,
@@ -2499,7 +2500,7 @@ $B.GenericAlias.$factory = function(origin, args) {
         args = $B.fast_tuple([args])
     }
     var res = {
-        ob_type: $B.GenericAlias,
+        [$B.OB_TYPE]: $B.GenericAlias,
         origin,
         args: $B.is_tuple(args) ? args : $B.fast_tuple([args]),
         starred: false
@@ -2616,7 +2617,7 @@ $B.GenericAlias.tp_new = function(cls, args, kw) {
     var [origin, args] = $B.unpack_args('GenericAlias', args,
         ['origin', 'args'], {})
     return {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         origin,
         args,
         starred: false
@@ -2695,7 +2696,7 @@ $B.UnionType.$factory = function(items) {
     // X | None stores NoneType, as CPython does
     items = items.map(item => item === _b_.None ? $B.NoneType : item)
     return {
-        ob_type: $B.UnionType,
+        [$B.OB_TYPE]: $B.UnionType,
         args: $B.fast_tuple(items)
     }
 }

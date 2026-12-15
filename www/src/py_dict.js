@@ -1105,7 +1105,7 @@ _b_.dict.tp_hash = _b_.None
 
 _b_.dict.tp_iter = function(self) {
     return {
-        ob_type: $B.dict_keyiterator,
+        [$B.OB_TYPE]: $B.dict_keyiterator,
         it: $B.dict_key_values(self),
         counter: 0,
         dict_obj: self
@@ -1179,7 +1179,7 @@ dict_funcs.__class_getitem__ = $B.$class_getitem
 dict_funcs.__reversed__ = function(self) {
     $B.meth_noargs("dict.__reversed__", arguments)
     return {
-        ob_type: $B.dict_reversekeyiterator,
+        [$B.OB_TYPE]: $B.dict_reversekeyiterator,
         it: _b_.dict.$iter_items_reversed(self),
         dict_obj: self
     }
@@ -1271,7 +1271,7 @@ dict_funcs.get = function(self) {
 dict_funcs.items = function(self) {
     $B.meth_noargs("dict.items", arguments)
     return {
-        ob_type: $B.dict_items,
+        [$B.OB_TYPE]: $B.dict_items,
         dict_obj: self
     }
 }
@@ -1279,7 +1279,7 @@ dict_funcs.items = function(self) {
 dict_funcs.keys = function(self) {
     $B.meth_noargs("dict.keys", arguments)
     return {
-        ob_type: $B.dict_keys,
+        [$B.OB_TYPE]: $B.dict_keys,
         dict_obj: self
     }
 }
@@ -1389,7 +1389,7 @@ dict_funcs.update = function(self) {
 dict_funcs.values = function(self) {
     $B.meth_noargs("dict.values", arguments)
     return {
-        ob_type: $B.dict_values,
+        [$B.OB_TYPE]: $B.dict_values,
         dict_obj: self
     }
 }
@@ -1442,7 +1442,7 @@ $B.dict_items.tp_hash = _b_.None
 
 $B.dict_items.tp_iter = function(self) {
     return {
-        ob_type: $B.dict_itemiterator,
+        [$B.OB_TYPE]: $B.dict_itemiterator,
         counter: 0,
         it: $B.dict_key_values(self.dict_obj),
         dict_obj: self.dict_obj
@@ -1473,7 +1473,7 @@ var dict_items_funcs = $B.dict_items.tp_funcs = {}
 dict_items_funcs.__reversed__ = function(self) {
     $B.meth_noargs("dict_items.__reversed__", arguments)
     return {
-        ob_type: $B.dict_reverseitemiterator,
+        [$B.OB_TYPE]: $B.dict_reverseitemiterator,
         counter: 0,
         it: dict.$iter_items_reversed(self.dict_obj),
         dict_obj: self.dict_obj
@@ -1530,7 +1530,7 @@ $B.dict_keys.tp_hash = _b_.None
 
 $B.dict_keys.tp_iter = function(self) {
     return {
-        ob_type: $B.dict_keyiterator,
+        [$B.OB_TYPE]: $B.dict_keyiterator,
         counter: 0,
         it: $B.dict_key_values(self.dict_obj),
         dict_obj: self.dict_obj
@@ -1555,7 +1555,7 @@ var dict_keys_funcs = $B.dict_keys.tp_funcs = {}
 dict_keys_funcs.__reversed__ = function(self) {
     $B.meth_noargs("dict_keys.__reversed__", arguments)
     return {
-        ob_type: $B.dict_reversekeyiterator,
+        [$B.OB_TYPE]: $B.dict_reversekeyiterator,
         it: _b_.dict.$iter_items_reversed(self.dict_obj),
         dict_obj: self.dict_obj
     }
@@ -1588,7 +1588,7 @@ $B.dict_values.tp_repr = function(self) {
 
 $B.dict_values.tp_iter = function(self) {
     return {
-        ob_type: $B.dict_valueiterator,
+        [$B.OB_TYPE]: $B.dict_valueiterator,
         counter: 0,
         it: $B.dict_key_values(self.dict_obj),
         dict_obj: self.dict_obj
@@ -1604,7 +1604,7 @@ var dict_values_funcs = $B.dict_values.tp_funcs = {}
 dict_values_funcs.__reversed__ = function(self) {
     $B.meth_noargs("dict_values.__reversed__", arguments)
     return {
-        ob_type: $B.dict_reversevalueiterator,
+        [$B.OB_TYPE]: $B.dict_reversevalueiterator,
         counter: 0,
         it: dict.$iter_items_reversed(self.dict_obj),
         dict_obj: self.dict_obj
@@ -2016,7 +2016,7 @@ mappingproxy.$factory = function(obj) {
     } else {
         res = obj
     }
-    res.ob_type = mappingproxy
+    res[$B.OB_TYPE] = mappingproxy
     res.mapping = obj
     res[VERSION] = 0
     return res
@@ -2045,7 +2045,7 @@ $B.mappingproxy.tp_str = function(self) {
 
 $B.mappingproxy.tp_iter = function(self) {
     return {
-        ob_type: $B.dict_keyiterator,
+        [$B.OB_TYPE]: $B.dict_keyiterator,
         it: $B.dict_key_values(self.mapping),
         counter: 0,
         dict_obj: self.mapping
@@ -2078,7 +2078,7 @@ $B.mappingproxy.tp_new = function(cls, args, kw) {
         mapping = args[0]
     }
     return {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         mapping
     }
 }
@@ -2128,7 +2128,7 @@ mappingproxy_funcs.items = function(self) {
 
 mappingproxy_funcs.keys = function(self) {
     return {
-        ob_type: $B.dict_keyiterator,
+        [$B.OB_TYPE]: $B.dict_keyiterator,
         counter: 0,
         it: $B.dict_key_values(self.mapping),
         dict_obj: self.mapping

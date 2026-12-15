@@ -275,7 +275,7 @@
                     var res = document.createElement(tagName)
                     if (cls !== html[tagName]) {
                         // Only set ob_type if it is not browser.html.<tagName>
-                        res.ob_type = cls
+                        res[$B.OB_TYPE] = cls
                     }
                     return res
                 }
@@ -319,6 +319,7 @@
                                         try {
                                             switch (prop) {
                                                 case 'ob_type':
+                                                case $B.OB_TYPE:
                                                     return k
                                                 case '$target':
                                                     return target
@@ -503,7 +504,7 @@
                 $B.RAISE(_b_.TypeError,
                     'argument of extend must be a Javascript class')
             }
-            js_constr.ob_type = _b_.type
+            js_constr[$B.OB_TYPE] = _b_.type
             return function(obj) {
                 obj.tp_bases.splice(0, 0, js_constr)
                 obj.__mro__.splice(0, 0, js_constr)
@@ -620,7 +621,7 @@
 
         JSObject: $B.JSObj,
         JSON: {
-            ob_type: $B.make_builtin_class("JSON")
+            [$B.OB_TYPE]: $B.make_builtin_class("JSON")
         },
         jsobj2pyobj:function(obj) {
             return $B.jsobj2pyobj(obj)
@@ -724,7 +725,7 @@
     var $io = $B.$io = $B.make_builtin_class("io")
     $io.$factory = function(out) {
         var res = {
-            ob_type: $io,
+            [$B.OB_TYPE]: $io,
             out,
             encoding: 'utf-8'
         }
@@ -971,7 +972,7 @@
              {filename: _b_.None, file: _b_.None, line: _b_.None, source: _b_.None},
              null, null)
         var res = {
-            ob_type: WarningMessage
+            [$B.OB_TYPE]: WarningMessage
         }
         $B.assign_dict(res,
             {
@@ -1062,7 +1063,7 @@
                     line = src.split('\n')[lineno - 1]
                 }
                 warning_message = {
-                    ob_type: WarningMessage
+                    [$B.OB_TYPE]: WarningMessage
                 }
                 $B.assign_dict(warning_message,
                     {
@@ -1086,7 +1087,7 @@
                 lineno = message.lineno || frame.$lineno
                 line = src ? src.split('\n')[lineno - 1] : _b_.None
                 warning_message = {
-                    ob_type: WarningMessage
+                    [$B.OB_TYPE]: WarningMessage
                 }
                 $B.assign_dict(warning_message,
                     {
@@ -1373,7 +1374,7 @@
         })
         promise._methods = methods
         promise._done = false
-        promise.ob_type = Future
+        promise[$B.OB_TYPE] = Future
         return promise
     }
 
@@ -1428,7 +1429,7 @@
                     xhr.responseType = responseType[args.format]
                     xhr.onreadystatechange = function() {
                         if (this.readyState == 4) {
-                            this.ob_type = HTTPRequest
+                            this[$B.OB_TYPE] = HTTPRequest
                             resolve(this)
                         }
                     }
@@ -1446,7 +1447,7 @@
             func.$function_infos = []
             func.$function_infos[$B.func_attrs.name] = `ajax_${method}`
             return {
-                ob_type: $B.coroutine,
+                [$B.OB_TYPE]: $B.coroutine,
                 $args: [url, args],
                 $func: func
             }
@@ -1524,7 +1525,7 @@
             func.$function_infos = []
             func.$function_infos[$B.func_attrs.name] = 'sleep'
             return {
-                ob_type: $B.coroutine,
+                [$B.OB_TYPE]: $B.coroutine,
                 $args: [seconds],
                 $func: func
             }
@@ -1567,7 +1568,7 @@
             $B.module_setattr(module_obj, attr, module_obj[attr])
             delete module_obj[attr]
         }
-        module_obj.ob_type = $B.module
+        module_obj[$B.OB_TYPE] = $B.module
         $B.module_setattr(module_obj, '__name__', name)
         $B.module_setattr(module_obj, '__module__', 'builtins')
     }
@@ -1587,7 +1588,7 @@
     // Attributes of __BRYTHON__ are Python lists
     for (let attr in $B) {
         if (Array.isArray($B[attr])) {
-            $B[attr].ob_type = _b_.list
+            $B[attr][$B.OB_TYPE] = _b_.list
         }
     }
 
@@ -1596,7 +1597,7 @@
     $B.cell = $B.make_builtin_class("cell")
     $B.cell.$factory = function(value) {
         return {
-            ob_type: $B.cell,
+            [$B.OB_TYPE]: $B.cell,
             $cell_contents: value
         }
     }
@@ -1664,7 +1665,7 @@
 
 
 $B.stdin = {
-    ob_type: $io,
+    [$B.OB_TYPE]: $io,
     __original__: true,
     closed: false,
     len: 1,

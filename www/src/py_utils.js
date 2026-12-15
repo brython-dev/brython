@@ -610,6 +610,7 @@ $B.get_class = function(obj) {
 
 $B.set_type = function(obj, type) {
     obj.ob_type = type
+    obj[$B.OB_TYPE] = type
 }
 
 $B.exact_type = function(obj, cls) {
@@ -644,9 +645,9 @@ $B.get_name = function(klass) {
 
 $B.make_js_iterator_no_trace = function(iterator) {
     if (Array.isArray(iterator)) {
-        if (iterator.ob_type === _b_.list || iterator.ob_type === _b_.tuple) {
+        if ([_b_.list, _b_.tuple].includes($B.iterator[$B.OB_TYPE])) {
             return iterator[Symbol.iterator]()
-        } else if (! iterator.ob_type) {
+        } else if (! iterator[$B.OB_TYPE]) {
             return iterator.map($B.jsobj2pyobj)[Symbol.iterator]()
         }
     }
@@ -1367,7 +1368,7 @@ $B.call_attr = function(obj, attr, inum, ...args) {
         var own_dict = $B.get_dict(obj)
         if ($B.get_class(klass) === _b_.type) {
             var in_klass_dict = $B.get_dict(klass)[attr]
-            if (in_klass_dict?.ob_type === $B.function) {
+            if (in_klass_dict?.[$B.OB_TYPE] === $B.function) {
                 $B.nb_call_attr++
                 if (own_dict && Object.hasOwn(own_dict, attr)) {
                     return $B.CALL(own_dict[attr], inum, ...args)
@@ -1505,27 +1506,6 @@ $B.handle_cm_finally = function(exc, frame, lineno, exit, satck_length) {
     }
 }
 
-// Code to add support of "reflected" methods to built-in types
-// If a type doesn't support __add__, try method __radd__ of operand
-
-var r_opnames = ["add", "sub", "mul", "truediv", "floordiv", "mod", "pow",
-    "lshift", "rshift", "and", "xor", "or"]
-var ropsigns = ["+", "-", "*", "/", "//", "%", "**", "<<", ">>", "&", "^",
-     "|"]
-
-$B.make_rmethods = function(klass) {
-    for (var r_opname of r_opnames) {
-        if(klass["__r" + r_opname + "__"] === undefined &&
-                klass['__' + r_opname + '__']){
-            klass["__r" + r_opname + "__"] = (function(name) {
-                return function(self, other) {
-                    return klass["__" + name + "__"](other, self)
-                }
-            })(r_opname)
-        }
-    }
-}
-
 // UUID is a function to produce a unique id.
 // the variable $B.py_UUID is defined in brython_builtins.js
 // It is a random number, reset at each Brython run
@@ -1608,11 +1588,11 @@ $B.enter_frame = function(frame, __file__, lineno) {
         $B.set_exc(exc, frame)
         throw exc
     }
-    frame.ob_type = $B.frame
+    frame[$B.OB_TYPE] = $B.frame
     frame.__file__ = __file__
     frame.$lineno = lineno
     frame.$f_trace = _b_.None
-    // frame.$has_generators = !! frame[1].$has_generators
+
     $B.frame_obj = {
         prev: $B.frame_obj,
         frame,
@@ -1729,6 +1709,7 @@ $B.leave_frame = function(arg) {
                 var ctx_managers = gen.$frame[1].$context_managers
                 if (ctx_managers) {
                     for (var cm of ctx_managers) {
+                        console.log('call exit on context manager', $B.frame_obj)
                         $B.$call($B.$getattr(cm, '__exit__'),
                             _b_.None, _b_.None, _b_.None)
                     }
@@ -1803,33 +1784,33 @@ $B.rich_comp = function(op, x, y) {
     }
     // two objects of one builtin type: the type's slot, which no class
     // can override
-    var klass = $B.get_class(x)
-    if (klass === $B.get_class(y) && $B.is_builtin_type(klass) &&
-            typeof klass.tp_richcompare == 'function') {
-        res = klass.tp_richcompare(x, y, op)
+    let x_class = $B.get_class(x)
+    let y_class = $B.get_class(y)
+    if (x_class === y_class && $B.is_builtin_type(x_class) &&
+            typeof x_class.tp_richcompare == 'function') {
+        res = x_class.tp_richcompare(x, y, op)
         if (res !== _b_.NotImplemented) {
             return res
         }
     }
     var rev_op = reversed_op[op] || op,
         y_rev_func
-    if (x?.ob_type && y?.ob_type) {
-        // cf issue #600 and
-        // https://docs.python.org/3/reference/datamodel.html :
-        // "If the operands are of different types, and right operand's type
-        // is a direct or indirect subclass of the left operand's type, the
-        // reflected method of the right operand has priority, otherwise the
-        // left operand's method has priority."
-        if ($B.get_mro(y.ob_type).indexOf(x.ob_type) > -1) {
-            y_rev_func = $B.$getattr($B.get_class(y), rev_op)
-            res = $B.$call(y_rev_func, y, x)
-            if (res !== _b_.NotImplemented) {
-                return res
-            }
+
+    // cf issue #600 and
+    // https://docs.python.org/3/reference/datamodel.html :
+    // "If the operands are of different types, and right operand's type
+    // is a direct or indirect subclass of the left operand's type, the
+    // reflected method of the right operand has priority, otherwise the
+    // left operand's method has priority."
+    if ($B.get_mro(y_class).indexOf(x_class) > -1) {
+        y_rev_func = $B.$getattr(y_class, rev_op)
+        res = $B.$call(y_rev_func, y, x)
+        if (res !== _b_.NotImplemented) {
+            return res
         }
     }
 
-    var in_mro = $B.search_in_mro($B.get_class(x), op)
+    var in_mro = $B.search_in_mro(x_class, op)
     if (in_mro === undefined) {
         $B.RAISE(_b_.TypeError, `no attribute ${op}`)
     }
@@ -1865,7 +1846,7 @@ $B.rich_comp = function(op, x, y) {
     if (y_rev_func === undefined) {
         // If y_rev_func is defined, it was called above, so don't try
         // a second time
-        y_rev_func = $B.$getattr($B.get_class(y), rev_op)
+        y_rev_func = $B.$getattr(y_class, rev_op)
         res = $B.$call(y_rev_func, y, x)
         if (res !== _b_.NotImplemented ) {
             return res
@@ -1915,16 +1896,16 @@ $B.rich_op1 = function(op, x, y) {
         if (typeof y == "number") {
             res_is_int = true
             y_num = y
-        } else if (y.ob_type === _b_.float) {
+        } else if (y[$B.OB_TYPE] === _b_.float) {
             res_is_float = true
             y_num = y.value
         }
-    } else if (x.ob_type === _b_.float) {
+    } else if (x[$B.OB_TYPE] === _b_.float) {
         x_num = x.value
         if (typeof y == "number") {
             y_num = y
             res_is_float = true
-        } else if (y.ob_type === _b_.float) {
+        } else if (y[$B.OB_TYPE] === _b_.float) {
             res_is_float = true
             y_num = y.value
         }
@@ -1952,13 +1933,13 @@ $B.rich_op1 = function(op, x, y) {
                 }
                 // always returns a float
                 z = x_num / y_num
-                return {ob_type: _b_.float, value: z}
+                return {[$B.OB_TYPE]: _b_.float, value: z}
         }
         if (z) {
             if (res_is_int && Number.isSafeInteger(z)) {
                 return z
             } else if (res_is_float) {
-                return {ob_type: _b_.float, value: z}
+                return {[$B.OB_TYPE]: _b_.float, value: z}
             }
         }
     } else if (typeof x == "string" && typeof y == "string" && op == "__add__") {

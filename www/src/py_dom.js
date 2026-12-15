@@ -48,7 +48,7 @@ var $mouseCoords = $B.$mouseCoords = function(ev) {
         res.x = ev.touches[0].screenX
         res.y = ev.touches[0].screenY
         res.__getattr__ = function(attr) {return this[attr]}
-        res.ob_type = "MouseCoords"
+        res[$B.OB_TYPE] = "MouseCoords"
         return res
     }
     var posx = 0,
@@ -69,7 +69,7 @@ var $mouseCoords = $B.$mouseCoords = function(ev) {
     res.x = posx
     res.y = posy
     res.__getattr__ = function(attr) {return this[attr]}
-    res.ob_type = "MouseCoords"
+    res[$B.OB_TYPE] = "MouseCoords"
     return res
 }
 
@@ -152,7 +152,7 @@ var Attributes = $B.make_builtin_class("Attributes")
 
 Attributes.$factory = function(elt) {
     return{
-        ob_type: Attributes,
+        [$B.OB_TYPE]: Attributes,
         elt: elt
     }
 }
@@ -288,7 +288,7 @@ DOMEvent.tp_new = function(cls, args, kw) {
     var [evt_name] = $B.unpack_args('DOMEvent', args, ['evt_name'], {})
     $B.check_kw_empty('DOMEvent', kw)
     var ev = new Event(evt_name)
-    ev.ob_type = DOMEvent
+    ev[$B.OB_TYPE] = DOMEvent
     if (ev.preventDefault === undefined) {
         ev.preventDefault = function() {ev.returnValue = false}
     }
@@ -374,7 +374,7 @@ DOMEvent.tp_getattro = function(ev, attr) {
 
 // Function to transform a DOM event into an instance of DOMEvent
 var $DOMEvent = $B.$DOMEvent = function(ev) {
-    ev.ob_type = DOMEvent
+    ev[$B.OB_TYPE] = DOMEvent
     ev.$no_dict = true
     if (ev.preventDefault === undefined) {
         ev.preventDefault = function() {ev.returnValue = false}
@@ -391,7 +391,7 @@ var Clipboard = $B.make_builtin_class('Clipboard')
 
 Clipboard.$factory = function(data) {
     var res = {
-        ob_type : Clipboard,
+        [$B.OB_TYPE] : Clipboard,
         data : data
     }
     $B.init_dict(res)
@@ -571,7 +571,7 @@ DOMNode.tp_getattro = function(self, attr) {
         // document.query is a instance of class Query, representing the
         // Query String
         let res = {
-            ob_type: Query,
+            [$B.OB_TYPE]: Query,
             _keys : $B.$list([]),
             _values : {}
         }
@@ -603,7 +603,7 @@ DOMNode.tp_getattro = function(self, attr) {
             'klass', klass)
     }
 
-    if(property !== undefined && self.ob_type &&
+    if(property !== undefined && self[$B.OB_TYPE] &&
             klass.__module__ != "browser.html" &&
             klass.__module__ != "browser.svg" &&
             ! klass.$webcomponent){
@@ -646,9 +646,9 @@ DOMNode.tp_getattro = function(self, attr) {
             if (ce !== undefined && ce.$cls !== undefined) {
                 // Temporarily set self.__class_ to the WebComponent class
                 var save_class = $B.get_class(self)
-                self.ob_type = ce.$cls
+                self[$B.OB_TYPE] = ce.$cls
                 let res = _b_.object.tp_getattro(self, attr)
-                self.ob_type = save_class
+                self[$B.OB_TYPE] = save_class
                 if (res !== $B.NULL) {
                     return res
                 }
@@ -673,7 +673,7 @@ DOMNode.tp_getattro = function(self, attr) {
                 }
                 return $B.PYOBJ_MAP.get(res)
             }
-            if (self.ob_type && self.ob_type.$webcomponent) {
+            if (self[$B.OB_TYPE] && self[$B.OB_TYPE].$webcomponent) {
                 var class_func = $B.$getattr($B.get_class(self), attr, null)
                 if (test) {
                     console.log('web component, method', class_func)
@@ -686,7 +686,7 @@ DOMNode.tp_getattro = function(self, attr) {
                     // self.attr compare equal (required for binding /
                     // unbinding)
                     let method = res.bind(self)
-                    method.ob_type = webcomp_method
+                    method[$B.OB_TYPE] = webcomp_method
                     method.m_func = class_func
                     method.m_self = self
                     return method
@@ -973,7 +973,7 @@ DOMNode_funcs.attach = function(self, other) {
     } else if (typeof other == "string" || typeof other == "number") {
         var txt = document.createTextNode(other.toString())
         self.appendChild(txt)
-    } else if (other.ob_type === $B.module_getattr($B.imported['browser.html'], 'IFRAME')) {
+    } else if (other[$B.OB_TYPE] === $B.module_getattr($B.imported['browser.html'], 'IFRAME')) {
         console.log('attach FRAME')
         self.appendChild(other.$target)
     } else if (other instanceof Node) {
@@ -1041,7 +1041,7 @@ DOMNode_funcs.bind = function() {
             try {
                 return $B.$call(f, $DOMEvent(ev))
             } catch (err) {
-                if (err.ob_type !== undefined) {
+                if (err[$B.OB_TYPE] !== undefined) {
                     $B.handle_error(err)
                 } else {
                     try {
@@ -1539,7 +1539,7 @@ Query_iterator.tp_iternext = function*(self){
 
 Query.tp_iter = function(self) {
     return {
-        ob_type: Query_iterator,
+        [$B.OB_TYPE]: Query_iterator,
         obj: self,
         it: Object.keys(self._values)[Symbol.iterator]()
     }
@@ -1606,7 +1606,7 @@ var TagSum = $B.make_builtin_class("TagSum")
 
 TagSum.$factory = function() {
     return {
-        ob_type: TagSum,
+        [$B.OB_TYPE]: TagSum,
         children: []
     }
 }

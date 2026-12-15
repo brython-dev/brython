@@ -170,7 +170,7 @@ function complex_new(cls, args, kw) {
         ci.real = _b_.float.nb_add(ci.real, cr.imag)
     }
     let res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         real: cr.real,
         imag: ci.real
     }
@@ -328,7 +328,7 @@ function try_complex_special_method(op) {
 
 var make_complex = $B.make_complex = function(real, imag) {
     return {
-        ob_type: complex,
+        [$B.OB_TYPE]: complex,
         real: _b_.float.$factory(real),
         imag: _b_.float.$factory(imag ?? 0)
     }
@@ -521,7 +521,7 @@ _b_.complex.tp_new = function(cls, args, kw) {
 
     if (args.length == 0) {
         let res = make_complex(0, 0)
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         return res
     }
 
@@ -532,7 +532,7 @@ _b_.complex.tp_new = function(cls, args, kw) {
         )
     } else if (nb_args == 0) {
         res = make_complex(0, 0)
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         $B.init_dict(res)
         return res
     }
@@ -602,7 +602,7 @@ _b_.complex.tp_new = function(cls, args, kw) {
             second = $B.fast_float(0)
         }
         res = {
-            ob_type: cls,
+            [$B.OB_TYPE]: cls,
             real: first,
             imag: second
         }
@@ -616,7 +616,7 @@ _b_.complex.tp_new = function(cls, args, kw) {
 
     if (tmp !== $B.NULL) {
         res = {
-            ob_type: cls,
+            [$B.OB_TYPE]: cls,
             real: tmp.real,
             imag: tmp.imag
         }
@@ -625,7 +625,7 @@ _b_.complex.tp_new = function(cls, args, kw) {
         }
     } else if ($B.$isinstance(arg, complex)) {
         res = {
-            ob_type: complex,
+            [$B.OB_TYPE]: complex,
             real: arg.real,
             imag: arg.imag
         }
@@ -634,7 +634,7 @@ _b_.complex.tp_new = function(cls, args, kw) {
         let num = $B.to_num(arg, ['__float__', '__index__'])
         let real = _b_.float.$factory(num.result)
         res = {
-            ob_type: cls,
+            [$B.OB_TYPE]: cls,
             real,
             imag: $B.fast_float(0)
         }

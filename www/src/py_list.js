@@ -69,7 +69,7 @@ function sq_repeat(self, other) {
                 res.push($temp[j])
             }
         }
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         return res
     } else if ($B.is_big_int(other)) {
         $B.RAISE(_b_.OverflowError, `cannot fit ` +
@@ -115,7 +115,7 @@ function index(self) {
 function mp_subscript(self, key) {
     var klass = $B.get_class(self)
     var factory = function(list_res) {
-        list_res.ob_type = klass
+        list_res[$B.OB_TYPE] = klass
         return list_res
     }
 
@@ -282,7 +282,7 @@ list.$getitem_slice = function(self, key) {
     if(key.start === _b_.None && key.stop === _b_.None &&
             key.step === _b_.None){
         let res = self.slice()
-        res.ob_type = klass
+        res[$B.OB_TYPE] = klass
         return res
     }
     let s = _b_.slice.$conv_for_seq(key, self.length)
@@ -293,7 +293,7 @@ list.$getitem_slice = function(self, key) {
         start = s.start,
         stop = s.stop,
         step = s.step
-    res.ob_type = klass
+    res[$B.OB_TYPE] = klass
     if (step > 0) {
         if (stop <= start) {
             return res
@@ -634,7 +634,7 @@ function $elts_class(self) {
 // function used for list literals
 $B.$list = function(t) {
     t = t ?? []
-    t.ob_type = _b_.list
+    t[$B.OB_TYPE] = _b_.list
     return t
 }
 
@@ -657,14 +657,15 @@ var factory = function(obj) {
         )
     }
     var obj = args[0]
-    if (Array.isArray(obj) && (obj.ob_type === list || obj.ob_type === tuple)) {
+    if (Array.isArray(obj) && (obj[$B.OB_TYPE] === list || 
+            obj[$B.OB_TYPE] === tuple)) {
         // most simple case, not a subclass, which may define __iter__
         obj = obj.slice() // list(t) is not t
-        obj.ob_type = klass
+        obj[$B.OB_TYPE] = klass
         return obj
     }
     let res = Array.from($B.make_js_iterator(obj))
-    res.ob_type = klass
+    res[$B.OB_TYPE] = klass
     return res
 }
 
@@ -724,7 +725,7 @@ _b_.list.tp_hash = _b_.None
 
 _b_.list.tp_iter = function(self) {
     var res = {
-        ob_type: list_iterator,
+        [$B.OB_TYPE]: list_iterator,
         obj: self,
         index: 0
     }
@@ -764,7 +765,7 @@ _b_.list.tp_new = function(cls, args, kw) {
         $B.RAISE(_b_.TypeError, "list.__new__(): not enough arguments")
     }
     var res = []
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     if ($B.instance_has_dict(cls)) {
         $B.init_dict(res)
     }
@@ -823,7 +824,7 @@ list_funcs.__class_getitem__ = function(cls, items) {
 list_funcs.__reversed__ = function(self) {
     $B.meth_noargs("list.__reversed__", arguments)
     return {
-        ob_type: $B.list_reverseiterator,
+        [$B.OB_TYPE]: $B.list_reverseiterator,
         counter: self.length - 1,
         items: self
     }
@@ -1078,13 +1079,13 @@ $B.tuple_iterator.tp_methods = ["__length_hint__", "__reduce__", "__setstate__"]
 
 tuple.$factory = function() {
     var obj = factory.apply(tuple, arguments)
-    obj.ob_type = tuple
+    obj[$B.OB_TYPE] = tuple
     return obj
 }
 
 $B.fast_tuple = function(array) {
     array = array ?? []
-    array.ob_type = tuple
+    array[$B.OB_TYPE] = tuple
     return array
 }
 
@@ -1130,7 +1131,7 @@ _b_.tuple.tp_hash = function(self) {
 
 _b_.tuple.tp_iter = function(self) {
     return {
-        ob_type: $B.tuple_iterator,
+        [$B.OB_TYPE]: $B.tuple_iterator,
         obj: self,
         index: 0
     }
@@ -1141,7 +1142,7 @@ _b_.tuple.tp_new = function(cls, args, kw) {
         $B.check_no_kw('tuple', kw)
     }
     var self = []
-    self.ob_type = cls
+    self[$B.OB_TYPE] = cls
     if ($B.instance_has_dict(cls)) {
         $B.init_dict(self)
     }

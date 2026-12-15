@@ -89,7 +89,7 @@ for(var base of bases){if(bases.indexOf(base)!=bases.lastIndexOf(base)){$B.RAISE
 let bmro=[],pos=0
 if(base===undefined ||
 $B.get_mro(base)===undefined){if(base===undefined){console.log('no base',cls)}
-if(base.ob_type===undefined){
+if(base[$B.OB_TYPE]===undefined){
 return[_b_.object]}else{
 console.log('error for base',base)
 console.log('cls',cls)}}
@@ -125,16 +125,16 @@ if(mro[0]!==cls){console.log('bizarre',cls,mro)}
 return mro}
 $B.is_type=function(obj){var klass=$B.get_class(obj)
 return klass.tp_mro.includes(_b_.type)}
-$B.is_bytes=function(obj){return obj?.ob_type?.tp_flags & $B.TPFLAGS.BYTES_SUBCLASS}
+$B.is_bytes=function(obj){return obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.BYTES_SUBCLASS}
 $B.is_dict=function(obj){return obj && obj[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.DICT_SUBCLASS}
 $B.is_int=function(obj){return typeof obj=='number' ||
 typeof obj=='bigint' ||
 typeof obj=='boolean' ||
-obj?.ob_type?.tp_flags & $B.TPFLAGS.LONG_SUBCLASS}
-$B.is_list=function(obj){return obj?.ob_type?.tp_flags & $B.TPFLAGS.LIST_SUBCLASS}
+obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.LONG_SUBCLASS}
+$B.is_list=function(obj){return obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.LIST_SUBCLASS}
 $B.is_str=function(obj){return typeof obj=='string' ||
-obj?.ob_type?.tp_flags & $B.TPFLAGS.UNICODE_SUBCLASS}
-$B.is_tuple=function(obj){return obj?.ob_type?.tp_flags & $B.TPFLAGS.TUPLE_SUBCLASS}
+obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.UNICODE_SUBCLASS}
+$B.is_tuple=function(obj){return obj?.[$B.OB_TYPE]?.tp_flags & $B.TPFLAGS.TUPLE_SUBCLASS}
 $B.is_builtin_type=function(cls){return !(cls.tp_flags & $B.TPFLAGS.HEAPTYPE)}
 $B.is_big_int=function(obj){return obj !=null && typeof $B.int_value(obj)==='bigint'}
 $B.is_sequence=function(obj){var type=$B.get_class(obj)
@@ -144,14 +144,14 @@ return false}
 $B._PyType_HasFeature=function(type,feature){return type.tp_flags & feature !=0}
 $B.make_builtin_class=function(tp_name,tp_bases){if(tp_name===undefined){console.log('no tp name')
 console.log(Error().stack)}
-var cls={ob_type:_b_.type,ht_qualname:tp_name,tp_name,tp_bases:tp_bases ??[_b_.object],tp_base:tp_bases ? tp_bases[0]:_b_.object,tp_flags:tp_bases ? tp_bases[0].tp_flags :$B.TPFLAGS.BASETYPE,tp_subclasses:[]}
+var cls={[$B.OB_TYPE]:_b_.type,ht_qualname:tp_name,tp_name,tp_bases:tp_bases ??[_b_.object],tp_base:tp_bases ? tp_bases[0]:_b_.object,tp_flags:tp_bases ? tp_bases[0].tp_flags :$B.TPFLAGS.BASETYPE,tp_subclasses:[]}
 if(tp_bases){cls.tp_mro=[cls,...tp_bases,_b_.object]}else{
 cls.tp_mro=[cls,_b_.object]}
 $B.created_types[tp_name]=cls
 return cls}
 $B.make_type=function(tp_name,tp_bases){if(tp_name===undefined){console.log('no tp name')
 console.log(Error().stack)}
-var cls={ob_type:_b_.type,tp_name,tp_bases:tp_bases ??[_b_.object],tp_base:tp_bases ? tp_bases[0]:_b_.object}
+var cls={[$B.OB_TYPE]:_b_.type,tp_name,tp_bases:tp_bases ??[_b_.object],tp_base:tp_bases ? tp_bases[0]:_b_.object}
 $B.init_dict(cls)
 if(tp_bases){cls.tp_mro=[cls,...tp_bases,_b_.object]}else{
 cls.tp_mro=[cls,_b_.object]}
@@ -517,15 +517,9 @@ init_type($B,"EncodingMap",["EncodingMap",64,0,4482,0,_b_.object,0,$B.NULL,[_b_.
 init_type($B,"FrameLocalsProxy",["FrameLocalsProxy",24,0,20802,0,_b_.object,0,`Create a write-through view of the locals dictionary for a frame.
   frame
     the frame object to wrap.`,[_b_.object],])
-init_type($B,"Generic",["Generic",16,0,5504,0,_b_.object,0,$B.NULL,[_b_.object],])
-init_type($B,"GenericAlias",["GenericAlias",24,0,5504,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"InstructionSequence",["InstructionSequence",72,0,20738,0,_b_.object,0,`InstructionSequenceType()
 --
 Create a new InstructionSequence object.`,[_b_.object],])
-init_type($B,"MethClass",["MethClass",16,0,4352,0,_b_.object,0,`Class with class methods to test calling conventions`,[_b_.object],])
-init_type($B,"MethInstance",["MethInstance",16,0,4352,0,_b_.object,0,`Class with normal (instance) methods to test calling conventions`,[_b_.object],])
-init_type($B,"MethStatic",["MethStatic",16,0,4352,0,_b_.object,0,`Class with static methods to test calling conventions`,[_b_.object],])
-init_type($B,"MethodDescriptorBase",["MethodDescriptorBase",24,0,138496,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"NoDefaultType",["NoDefaultType",16,0,4354,0,_b_.object,0,`The type of the NoDefault singleton.`,[_b_.object],])
 init_type($B,"NoneType",["NoneType",16,0,4354,0,_b_.object,0,`The type of the None singleton.`,[_b_.object],])
 init_type($B,"NotImplementedType",["NotImplementedType",16,0,4354,0,_b_.object,0,`The type of the NotImplemented singleton.`,[_b_.object],])
@@ -543,7 +537,6 @@ init_type($B,"async_generator",["async_generator",152,8,20866,16,_b_.object,0,$B
 init_type($B,"async_generator_asend",["async_generator_asend",40,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"async_generator_athrow",["async_generator_athrow",56,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"async_generator_wrapped_value",["async_generator_wrapped_value",24,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
-init_type($B,"awaitType",["awaitType",24,0,4352,0,_b_.object,0,`C level type with tp_as_async`,[_b_.object],])
 init_type($B,"builtin_function_or_method",["builtin_function_or_method",56,0,22914,40,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"bytearray_iterator",["bytearray_iterator",32,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"bytes_iterator",["bytes_iterator",32,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
@@ -591,9 +584,7 @@ init_type($B,"hamt",["hamt",40,0,20738,24,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"hamt_array_node",["hamt_array_node",280,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"hamt_bitmap_node",["hamt_bitmap_node",32,8,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"hamt_collision_node",["hamt_collision_node",32,8,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
-init_type($B,"hashinheritancetester",["hashinheritancetester",16,0,4352,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"instancemethod",["instancemethod",24,0,20738,0,_b_.object,0,`Bind a function to a class.`,[_b_.object],])
-init_type($B,"ipowType",["ipowType",16,0,4352,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"items",["items",168,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"iterator",["iterator",32,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"keys",["keys",168,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
@@ -607,7 +598,6 @@ init_type($B,"list_reverseiterator",["list_reverseiterator",32,0,20866,0,_b_.obj
 init_type($B,"longrange_iterator",["longrange_iterator",40,0,4482,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"managedbuffer",["managedbuffer",112,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"mappingproxy",["mappingproxy",24,0,20802,0,_b_.object,0,`Read-only proxy of a mapping.`,[_b_.object],])
-init_type($B,"matmulType",["matmulType",16,0,4352,0,_b_.object,0,`C level type with matrix operations defined`,[_b_.object],])
 init_type($B,"member_descriptor",["member_descriptor",48,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"memory_iterator",["memory_iterator",48,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"method",["method",48,0,22786,32,_b_.object,0,`Create a bound instance method object.`,[_b_.object],])
@@ -624,8 +614,6 @@ init_type($B,"stderrprinter",["stderrprinter",24,0,4482,0,_b_.object,0,$B.NULL,[
 init_type($B,"str_ascii_iterator",["str_ascii_iterator",32,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"str_iterator",["str_iterator",32,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"symtable_entry",["symtable entry",152,0,4482,0,_b_.object,0,$B.NULL,[_b_.object],])
-init_type($B,"testBufType",["testBufType",32,0,20736,0,_b_.object,0,$B.NULL,[_b_.object],])
-init_type($B,"test_structmembersType_OldAPI",["test_structmembersType_OldAPI",96,0,4352,0,_b_.object,0,`Type containing all structmember types`,[_b_.object],])
 init_type($B,"traceback",["traceback",40,0,20738,0,_b_.object,0,`Create a new traceback object.`,[_b_.object],])
 init_type($B,"tuple_iterator",["tuple_iterator",32,0,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
 init_type($B,"uop_executor",["uop_executor",104,1,20866,0,_b_.object,0,$B.NULL,[_b_.object],])
@@ -639,10 +627,6 @@ init_type(_b_,"SystemExit",["SystemExit",80,0,1073763586,0,_b_.BaseException,16,
 init_type(_b_,"bool",["bool",24,4,20975874,0,_b_.int,0,`Returns True when the argument is true, False otherwise.
 The builtins True and False are the only two instances of the class bool.
 The class bool is a subclass of the class int, and cannot be subclassed.`,[_b_.int],])
-init_type($B,"MethodDescriptor2",["MethodDescriptor2",32,0,138496,0,$B.MethodDescriptorBase,0,$B.NULL,[$B.MethodDescriptorBase],])
-init_type($B,"MethodDescriptorDerived",["MethodDescriptorDerived",24,0,138496,0,$B.MethodDescriptorBase,0,$B.NULL,[$B.MethodDescriptorBase],])
-init_type($B,"MethodDescriptorNopGet",["MethodDescriptorNopGet",24,0,5376,0,$B.MethodDescriptorBase,0,$B.NULL,[$B.MethodDescriptorBase],])
-init_type($B,"MyList",["MyList",48,0,37770528,0,_b_.list,0,$B.NULL,[_b_.list],])
 init_type($B,"UnraisableHookArgs",["UnraisableHookArgs",32,8,71323938,0,_b_.tuple,0,`UnraisableHookArgs
 Type used to pass arguments to sys.unraisablehook.`,[_b_.tuple],])
 init_type($B,"asyncgen_hooks",["asyncgen_hooks",32,8,71323938,0,_b_.tuple,0,`asyncgen_hooks
@@ -674,7 +658,6 @@ the Python version, and the hardware/OS platform and version.`,[_b_.Exception],]
 init_type(_b_,"TypeError",["TypeError",72,0,1073763586,0,_b_.Exception,16,`Inappropriate argument type.`,[_b_.Exception],])
 init_type(_b_,"ValueError",["ValueError",72,0,1073763586,0,_b_.Exception,16,`Inappropriate argument value (of correct type).`,[_b_.Exception],])
 init_type(_b_,"Warning",["Warning",72,0,1073763586,0,_b_.Exception,16,`Base class for warning categories.`,[_b_.Exception],])
-init_type($B,"RecursingInfinitelyError",["RecursingInfinitelyError",72,0,1073763584,0,_b_.Exception,16,`Instantiating this exception starts infinite recursion.`,[_b_.Exception],])
 init_type(_b_,"BlockingIOError",["BlockingIOError",120,0,1073763586,0,_b_.OSError,16,`I/O operation would block.`,[_b_.OSError],])
 init_type(_b_,"BytesWarning",["BytesWarning",72,0,1073763586,0,_b_.Warning,16,`Base class for warnings about bytes and buffer related problems, mostly
 related to conversion from str or comparing to str.`,[_b_.Warning],])
@@ -724,7 +707,7 @@ init_type(_b_,"UnicodeDecodeError",["UnicodeDecodeError",112,0,1073763586,0,_b_.
 init_type(_b_,"UnicodeEncodeError",["UnicodeEncodeError",112,0,1073763586,0,_b_.UnicodeError,16,`Unicode encoding error.`,[_b_.UnicodeError],])
 init_type(_b_,"UnicodeTranslateError",["UnicodeTranslateError",112,0,1073763586,0,_b_.UnicodeError,16,`Unicode translation error.`,[_b_.UnicodeError],])
 for(var name in $B.builtin_types){var cls=$B.builtin_types[name]
-cls.ob_type=_b_.type
+cls[$B.OB_TYPE]=_b_.type
 cls.tp_mro=$B.make_mro(cls)}
 $B.builtin_funcs=['__build_class__','__import__','__lazy_import__','abs','aiter','all','anext','any','ascii','bin','breakpoint','callable','chr','compile','delattr','dir','divmod','eval','exec','format','getattr','globals','hasattr','hash','hex','id','input','isinstance','issubclass','iter','len','locals','max','min','next','oct','open','ord','pow','print','repr','round','setattr','sorted','sum','vars']})(__BRYTHON__)
 ;
@@ -748,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-14 10:55:58.876881"
-__BRYTHON__.timestamp=1797242158876
+__BRYTHON__.compiled_date="2026-12-15 12:44:08.449934"
+__BRYTHON__.timestamp=1797335048449
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1510,7 +1493,7 @@ $B.dispatch_load_event(script.script_element)}catch(err){
 if($B.get_option('debug')> 2){console.log('error in loaders',err)
 console.log(err.stack)
 console.log('frame obj',$B.frame_obj)}
-if(err.ob_type===undefined){err.filename=script.filename
+if(err[$B.OB_TYPE]===undefined){err.filename=script.filename
 if(err.$py_exc){err=err.$py_exc}else{
 if($B.get_option('debug',err)> 2){console.log('JS error',err.stack)}
 var stack=err.$stack,frame_obj=err.$frame_obj,linenums=err.$linenums
@@ -1754,7 +1737,8 @@ return $B.DOMNode}else if(obj instanceof view.event){return $B.DOMEvent}}else if
 return $B.DOMNode}}else if(obj instanceof Event){return $B.DOMEvent}
 break}
 return $B.get_jsobj_class(obj)}
-$B.set_type=function(obj,type){obj.ob_type=type}
+$B.set_type=function(obj,type){obj.ob_type=type
+obj[$B.OB_TYPE]=type}
 $B.exact_type=function(obj,cls){var klass=$B.get_class(obj)
 if(Array.isArray(cls)){for(var item of cls){if(klass===item){return true}}
 return false}else{
@@ -1764,7 +1748,7 @@ if(klass===$B.JSObj){return 'Javascript '+obj.constructor.name}else{
 return klass.tp_name ?? klass.__name__}}
 $B.get_mro=function(klass){return klass.tp_mro ?? klass.__mro__}
 $B.get_name=function(klass){return klass.tp_name ?? klass.__name__}
-$B.make_js_iterator_no_trace=function(iterator){if(Array.isArray(iterator)){if(iterator.ob_type===_b_.list ||iterator.ob_type===_b_.tuple){return iterator[Symbol.iterator]()}else if(! iterator.ob_type){return iterator.map($B.jsobj2pyobj)[Symbol.iterator]()}}
+$B.make_js_iterator_no_trace=function(iterator){if(Array.isArray(iterator)){if([_b_.list,_b_.tuple].includes($B.iterator[$B.OB_TYPE])){return iterator[Symbol.iterator]()}else if(! iterator[$B.OB_TYPE]){return iterator.map($B.jsobj2pyobj)[Symbol.iterator]()}}
 return $B.make_js_iterator(iterator,$B.NULL)}
 $B.clip_index=function(state,low,high){
 if(! $B.is_int(state)){$B.RAISE(_b_.TypeError,"an integer is required")}
@@ -2034,7 +2018,7 @@ return func(obj,...args)}catch(err){$B.set_inum(inum)
 throw err}}}
 var own_dict=$B.get_dict(obj)
 if($B.get_class(klass)===_b_.type){var in_klass_dict=$B.get_dict(klass)[attr]
-if(in_klass_dict?.ob_type===$B.function){$B.nb_call_attr++
+if(in_klass_dict?.[$B.OB_TYPE]===$B.function){$B.nb_call_attr++
 if(own_dict && Object.hasOwn(own_dict,attr)){return $B.CALL(own_dict[attr],inum,...args)}else{
 try{
 return in_klass_dict.bind(null,obj)(...args)}catch(err){$B.set_inum(inum)
@@ -2093,10 +2077,6 @@ try{
 $B.$call(exit,_b_.None,_b_.None,_b_.None)}catch(err){
 if($B.count_frames()< stack_length){$B.frame_obj=$B.push_frame(frame)}
 throw err}}}
-var r_opnames=["add","sub","mul","truediv","floordiv","mod","pow","lshift","rshift","and","xor","or"]
-var ropsigns=["+","-","*","/","//","%","**","<<",">>","&","^","|"]
-$B.make_rmethods=function(klass){for(var r_opname of r_opnames){if(klass["__r"+r_opname+"__"]===undefined &&
-klass['__'+r_opname+'__']){klass["__r"+r_opname+"__"]=(function(name){return function(self,other){return klass["__"+name+"__"](other,self)}})(r_opname)}}}
 $B.UUID=function(){return $B.$py_UUID++}
 $B.to_num=function(obj,methods){
 var expected_class={"__complex__":_b_.complex,"__float__":_b_.float,"__index__":_b_.int,"__int__":_b_.int}
@@ -2138,7 +2118,7 @@ var count=$B.frame_obj===null ? 0 :$B.frame_obj.count
 if(count > $B.recursion_limit){var exc=$B.EXC(_b_.RecursionError,"maximum recursion depth exceeded")
 $B.set_exc(exc,frame)
 throw exc}
-frame.ob_type=$B.frame
+frame[$B.OB_TYPE]=$B.frame
 frame.__file__=__file__
 frame.$lineno=lineno
 frame.$f_trace=_b_.None
@@ -2186,7 +2166,8 @@ $B.frame_obj=$B.frame_obj.prev
 if(frame.$has_generators){for(var key in frame[1]){if(frame[1][key]&& $B.get_class(frame[1][key])===$B.generator){var gen=frame[1][key]
 if(gen.$frame===undefined){continue}
 var ctx_managers=gen.$frame[1].$context_managers
-if(ctx_managers){for(var cm of ctx_managers){$B.$call($B.$getattr(cm,'__exit__'),_b_.None,_b_.None,_b_.None)}}}}}
+if(ctx_managers){for(var cm of ctx_managers){console.log('call exit on context manager',$B.frame_obj)
+$B.$call($B.$getattr(cm,'__exit__'),_b_.None,_b_.None,_b_.None)}}}}}
 if(frame.$current_exception){delete frame.$current_exception}
 return _b_.None}
 $B.trace_return_and_leave=function(frame,return_value){if(frame.$f_trace !==_b_.None){$B.trace_return(return_value)}
@@ -2217,16 +2198,16 @@ if(x !==null && $B.is_type(x)&& $B.get_class(x)===_b_.type){if(op=="__eq__"){ret
 $B.RAISE(_b_.TypeError,"'"+method2comp[op]+
 "' not supported between instances of '"+$B.class_name(x)+
 "' and '"+$B.class_name(y)+"'")}}
-var klass=$B.get_class(x)
-if(klass===$B.get_class(y)&& $B.is_builtin_type(klass)&&
-typeof klass.tp_richcompare=='function'){res=klass.tp_richcompare(x,y,op)
+let x_class=$B.get_class(x)
+let y_class=$B.get_class(y)
+if(x_class===y_class && $B.is_builtin_type(x_class)&&
+typeof x_class.tp_richcompare=='function'){res=x_class.tp_richcompare(x,y,op)
 if(res !==_b_.NotImplemented){return res}}
 var rev_op=reversed_op[op]||op,y_rev_func
-if(x?.ob_type && y?.ob_type){
-if($B.get_mro(y.ob_type).indexOf(x.ob_type)>-1){y_rev_func=$B.$getattr($B.get_class(y),rev_op)
+if($B.get_mro(y_class).indexOf(x_class)>-1){y_rev_func=$B.$getattr(y_class,rev_op)
 res=$B.$call(y_rev_func,y,x)
-if(res !==_b_.NotImplemented){return res}}}
-var in_mro=$B.search_in_mro($B.get_class(x),op)
+if(res !==_b_.NotImplemented){return res}}
+var in_mro=$B.search_in_mro(x_class,op)
 if(in_mro===undefined){$B.RAISE(_b_.TypeError,`no attribute ${op}`)}
 var getter=$B.get_class(in_mro).tp_descr_get
 if(getter){var comp_func=getter(in_mro,x)
@@ -2242,7 +2223,7 @@ if(test){console.log('rich comp',x,y,op,'res',res)
 console.log('in mro',in_mro)}
 if(res !==_b_.NotImplemented){return res}
 if(y_rev_func===undefined){
-y_rev_func=$B.$getattr($B.get_class(y),rev_op)
+y_rev_func=$B.$getattr(y_class,rev_op)
 res=$B.$call(y_rev_func,y,x)
 if(res !==_b_.NotImplemented ){return res}}
 if(op=="__eq__"){return x===y}else if(op=="__ne__"){return x !==y}
@@ -2259,10 +2240,10 @@ $B.rich_op1=function(op,x,y){
 var res_is_int,res_is_float,x_num,y_num
 if(typeof x=="number"){x_num=x
 if(typeof y=="number"){res_is_int=true
-y_num=y}else if(y.ob_type===_b_.float){res_is_float=true
-y_num=y.value}}else if(x.ob_type===_b_.float){x_num=x.value
+y_num=y}else if(y[$B.OB_TYPE]===_b_.float){res_is_float=true
+y_num=y.value}}else if(x[$B.OB_TYPE]===_b_.float){x_num=x.value
 if(typeof y=="number"){y_num=y
-res_is_float=true}else if(y.ob_type===_b_.float){res_is_float=true
+res_is_float=true}else if(y[$B.OB_TYPE]===_b_.float){res_is_float=true
 y_num=y.value}}
 if(res_is_int ||res_is_float){var z
 switch(op){case "__add__":
@@ -2280,8 +2261,8 @@ break
 case "__truediv__":
 if(y_num==0){$B.RAISE(_b_.ZeroDivisionError,"division by zero")}
 z=x_num/y_num
-return{ob_type:_b_.float,value:z}}
-if(z){if(res_is_int && Number.isSafeInteger(z)){return z}else if(res_is_float){return{ob_type:_b_.float,value:z}}}}else if(typeof x=="string" && typeof y=="string" && op=="__add__"){return x+y}
+return{[$B.OB_TYPE]:_b_.float,value:z}}
+if(z){if(res_is_int && Number.isSafeInteger(z)){return z}else if(res_is_float){return{[$B.OB_TYPE]:_b_.float,value:z}}}}else if(typeof x=="string" && typeof y=="string" && op=="__add__"){return x+y}
 var test=false 
 if(test){console.log(op,x,y)}
 var x_type=$B.get_class(x),y_type=$B.get_class(y)
@@ -2384,12 +2365,12 @@ return res}
 object.$new=function(cls){return function(){var $=$B.args('__new__',0,[],arguments,null,'args','kwargs')
 if($.args.length > 0 ||_b_.dict.mp_length($.kwargs)> 0){$B.RAISE(_b_.TypeError,"object() takes no parameters")}
 var res=Object.create(null)
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 if(cls !==object){$B.set_dict(res,$B.obj_dict({}))}
 return res}}
 object.$no_new_init=function(cls){
 var res=Object.create(null)
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 if(cls !==object){$B.set_dict(res,$B.obj_dict({}))}
 return res}
 function getNewArguments(self,klass){
@@ -2415,7 +2396,7 @@ object.$factory=function(){if(arguments.length > 0 ||
 (arguments.length==1 && arguments[0][$B.KW]&&
 Object.keys(arguments[0][$B.KW]).length > 0)
 ){$B.RAISE(_b_.TypeError,'object() takes no arguments')}
-var res={ob_type:object},args=[res]
+var res={[$B.OB_TYPE]:object},args=[res]
 object.tp_init.apply(null,args)
 return res}
 _b_.object.tp_richcompare=function(self,other,op){var res
@@ -2553,7 +2534,7 @@ $B.RAISE(_b_.TypeError,`Can't instantiate abstract class ${$B.get_name(cls)} `+
 `without an implementation for abstract method${plural} `+
 am.map(m=> `'${m}'`).join(', ')
 )}
-var res={ob_type:cls}
+var res={[$B.OB_TYPE]:cls}
 if($B.instance_has_dict(cls)){$B.init_dict(res)}
 return res}
 $B.instance_has_dict=function(cls){
@@ -2572,7 +2553,7 @@ $B._PyType_HasFeature(old_cls,$B.TPFLAGS.IMMUTABLETYPE))){$B.RAISE(_b_.TypeError
 "or ModuleType subclasses")}
 if(! $B.is_type(new_cls)){$B.$RAISE(_b_.TypeError,"__class__ must be set to a class,"+
 ` not '${$B.class_name(new_cls)}' object"`)}
-cls.ob_type=new_cls}
+cls[$B.OB_TYPE]=new_cls}
 object_funcs.__dir__=function(self){var result
 var dict
 var itsclass
@@ -2630,7 +2611,7 @@ return _b_.tuple.$factory(res)}
 object_funcs.__reduce_ex__=function(self,protocol){var klass=$B.get_class(self)
 var reduce=$B.$getattr(klass,'__reduce__')
 var reduce_is_default=(reduce===object.tp_funcs.__reduce__)||
-(reduce.ob_type===$B.method_descriptor &&
+(reduce[$B.OB_TYPE]===$B.method_descriptor &&
 reduce.method===object.tp_funcs.__reduce__)
 if(! reduce_is_default){return $B.$call(reduce,self)}
 if($B.imported.copyreg===undefined){$B.import('copyreg')}
@@ -2822,7 +2803,7 @@ return has_mro_entries ? new_bases :bases}
 $B.make_annotate_func=function(dict,annotations,class_frame){if(annotations===undefined){$B.str_dict_set(dict,'__annotate_func__',_b_.None)
 return}
 var __annotate_func__=annotations
-__annotate_func__.ob_type=$B.function
+__annotate_func__[$B.OB_TYPE]=$B.function
 $B.init_dict(__annotate_func__)
 $B.str_dict_set(dict,'__annotate_func__',__annotate_func__)
 $B.set_function_infos(__annotate_func__,{__defaults__:_b_.None,__doc__:_b_.None,__globals__:$B.frame_obj.frame,__kwdefaults__:_b_.None,__name__:'__annotate__',__module__:class_frame[2],__qualname__:class_frame[0]+'.__annotate__',__file__:class_frame.__file__,free_vars:$B.fast_tuple(['__classdict__']),arg_names:$B.fast_tuple(['format'])}
@@ -2889,7 +2870,7 @@ if(bases===undefined){return}
 for(var base of bases){$B.merge_class_dict(dict,base)}}
 var dict_name=$B.DICT=Symbol('DICT')
 $B.get_dict=function(cls){return cls[dict_name]??
-(cls.ob_type===$B.function
+($B.get_class(cls)===$B.function
 ?(cls[dict_name]=$B.empty_dict())
 :undefined)}
 $B.init_dict=function(cls){cls[dict_name]=$B.empty_dict()}
@@ -2905,7 +2886,8 @@ function where_is(cls,attr){for(var kls of cls.tp_mro){if($B.get_from_dict(kls,a
 $B.search_own_slot=function(cls,slot,_default){var dunder=$B.slot2dunder[slot]
 if(cls.hasOwnProperty(slot)){return cls[slot]}
 if(dunder){var v=$B.get_from_dict(cls,dunder,$B.NULL)
-if(v !==$B.NULL){if(v.ob_type.tp_descr_get){v=v.ob_type.tp_descr_get(v,cls)}
+if(v !==$B.NULL){let klass=$B.get_clas(v)
+if(klass.tp_descr_get){v=klass.tp_descr_get(v,cls)}
 return v}}
 return _default}
 $B.search_slot=function(cls,slot,_default){var test=false 
@@ -2946,7 +2928,12 @@ return $B.NULL}
 try{
 return $B.$call(getattr,klass,attr)}catch(err){if($B.is_exc(err,_b_.AttributeError)){return $B.NULL}
 throw err}}
-$B.subclasses=function(){return[]}
+$B.subclasses=function(){var refs=[],sweep_at=8
+return{
+push:cls=>{
+if(refs.length >=sweep_at){refs=refs.filter(ref=> ref.deref())
+sweep_at=2*refs.length+8}
+refs.push(new WeakRef(cls))},remove:cls=> refs=refs.filter(ref=> ![cls,undefined].includes(ref.deref())),[Symbol.iterator]:()=> refs.map(ref=> ref.deref()).filter(cls=> cls).values()}}
 function update_subclasses(kls,name,alias,value){
 for(var subclass of kls.tp_subclasses){if(! subclass.hasOwnProperty(name)){subclass[alias]=value
 update_subclasses(subclass,name,alias,value)}}}
@@ -2999,17 +2986,17 @@ return cls.tp_descr_set}
 function reset_descr_set(cls){$B.make_descr_set(cls)
 for(var kls of cls.tp_subclasses){reset_descr_set(kls)}}
 function make_factory(cls){var has_no_slots=$B.get_from_dict(cls,'__slots__')===$B.NULL
-if(cls.ob_type !==_b_.type){return}
+if($B.get_class(cls)!==_b_.type){return}
 if(cls.tp_init===_b_.object.tp_init &&
 cls.tp_new===_b_.object.tp_new &&
 has_no_slots){
-cls.$factory=function(){if(arguments.length==0){var res={ob_type:cls}
+cls.$factory=function(){if(arguments.length==0){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 return res}
 var[args,kw]=$B.parse_args_kw(cls.tp_name,arguments)
 return _b_.object.tp_new(cls,args,kw)}}else if(cls.tp_new===_b_.object.tp_new &&
 has_no_slots){
-cls.$factory=function(){var res={ob_type:cls}
+cls.$factory=function(){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 if(typeof cls.tp_init=='function'){cls.tp_init.call(null,res,...arguments)}else if(_b_.callable(cls.tp_init)){
 $B.$call(cls.tp_init,...arguments)}
@@ -3085,7 +3072,7 @@ var shadowed=$B.search_in_mro(class_obj.tp_base,key,$B.NULL)
 var member={name:key,type:$B.TYPES.OBJECT,attr:shadowed !==$B.NULL &&
 $B.get_class(shadowed)===$B.member_descriptor ?
 Symbol(key):'slot_value_'+key,flags:0}
-var md={ob_type:$B.member_descriptor,d_type:class_obj,d_name:key,d_member:member}
+var md={[$B.OB_TYPE]:$B.member_descriptor,d_type:class_obj,d_name:key,d_member:member}
 $B.str_dict_set(cl_dict,key,md)}
 class_obj.$slots.sort()}}
 _b_.type.tp_setattro=function(kls,attr,value){var $test=false 
@@ -3228,7 +3215,7 @@ if(module !==undefined){$B.str_dict_set(cl_dict,'__module__',module)}
 var qualname=$B.str_dict_get(cl_dict,'__qualname__',name)
 $B.str_dict_del(cl_dict,'__qualname__')
 var ctx={metatype,args,kwds,cl_dict,name,bases}
-var class_obj={ob_type:metatype,tp_bases:bases,tp_name:name,ht_qualname:qualname,tp_flags:$B.TPFLAGS.DEFAULT |$B.TPFLAGS.HEAPTYPE |
+var class_obj={[$B.OB_TYPE]:metatype,tp_bases:bases,tp_name:name,ht_qualname:qualname,tp_flags:$B.TPFLAGS.DEFAULT |$B.TPFLAGS.HEAPTYPE |
 $B.TPFLAGS.BASETYPE |$B.TPFLAGS.HAVE_GC}
 for(var base of bases){class_obj.tp_flags |=base.tp_flags & $B.TPFLAGS.UNICODE_SUBCLASS
 class_obj.tp_flags |=base.tp_flags & $B.TPFLAGS.LONG_SUBCLASS
@@ -3281,7 +3268,7 @@ console.log('extra_kwargs',extra_kwargs)}
 if(where_is(class_obj,'__init_subclass__')===_b_.object &&
 _b_.dict.mp_length(extra_kwargs)==0){}else{
 var sup=
-{ob_type:_b_.super,type:class_obj,obj:class_obj,obj_type:class_obj}
+{[$B.OB_TYPE]:_b_.super,type:class_obj,obj:class_obj,obj_type:class_obj}
 var init_subclass=_b_.super.tp_getattro(sup,"__init_subclass__")
 $B.$call(init_subclass,$B.dict2kwarg(extra_kwargs))}
 class_obj.tp_flags |=$B.TPFLAGS.READY}
@@ -3340,8 +3327,7 @@ for(var base of bases){if(! $B.is_type(base)){$B.RAISE(_b_.TypeError,`${$B.get_n
 if($B.get_mro(base).includes(cls)){$B.RAISE(_b_.TypeError,'a __bases__ item causes an inheritance cycle')}}
 cls.tp_base=best_base(bases)
 var old_bases=cls.tp_bases
-for(var base of old_bases){let ix=base.tp_subclasses.indexOf(cls)
-if(ix >-1){base.tp_subclasses.splice(ix,1)}}
+for(var base of old_bases){base.tp_subclasses.remove(cls)}
 cls.tp_bases=bases
 cls.tp_mro=$B.make_mro(cls)
 cls.tp_base=best_base(bases)
@@ -3355,7 +3341,7 @@ classes.push(...klass.tp_subclasses)}}catch(err){cls.tp_bases=old_bases
 for(var[klass,mro]of old_mros){klass.tp_mro=mro}
 throw err}}
 type_funcs.__dict___get=function(cls){return{
-ob_type:$B.mappingproxy,mapping:$B.get_dict(cls)}}
+[$B.OB_TYPE]:$B.mappingproxy,mapping:$B.get_dict(cls)}}
 type_funcs.__dict___set=function(self){}
 type_funcs.__dir__=function(klass){$B.meth_noargs('type.__dir__',arguments)
 var dict=$B.empty_dict()
@@ -3415,8 +3401,8 @@ var property=_b_.property
 $B.internal_property=function(module,fget,fset){
 for(var func of[fget,fset]){if($B.get_class(func)===$B.JSFunction){$B.set_type(func,$B.function)}}
 return{
-ob_type:_b_.property,prop_get:fget,prop_set:fset ?? _b_.None,prop_del:_b_.None,doc:_b_.None}}
-property.$factory=function(){var res={ob_type:property}
+[$B.OB_TYPE]:_b_.property,prop_get:fget,prop_set:fset ?? _b_.None,prop_del:_b_.None,doc:_b_.None}}
+property.$factory=function(){var res={[$B.OB_TYPE]:property}
 property.tp_init(res,...arguments)
 return res}
 function property_copy(old,get,set,del){let type=$B.get_class(old)
@@ -3454,7 +3440,7 @@ self.prop_set=fset
 self.prop_del=fdel
 self.$is_property=true
 if(fget && fget.$attrs){for(var key in fget.$attrs){self[key]=fget.$attrs[key]}}}
-_b_.property.tp_new=function(cls,args,kw){var res={ob_type:cls}
+_b_.property.tp_new=function(cls,args,kw){var res={[$B.OB_TYPE]:cls}
 if(cls !==_b_.property){
 $B.init_dict(res)}
 return res}
@@ -3479,7 +3465,7 @@ _b_.property.tp_members=[["fget",$B.TYPES.OBJECT,"prop_get",1],["fset",$B.TYPES.
 _b_.property.tp_getset=["__name__","__isabstractmethod__"]
 $B.set_func_names(property,"builtins")
 $B.make_iterator_class=function(name,reverse){
-var klass={ob_type:_b_.type,__mro__:[_b_.object],__name__:name,__qualname__:name,$factory:function(items){var res={ob_type:klass,counter:reverse ? items.length :-1,items:items,len:items.length,$builtin_iterator:true}
+var klass={[$B.OB_TYPE]:_b_.type,__mro__:[_b_.object],__name__:name,__qualname__:name,$factory:function(items){var res={[$B.OB_TYPE]:klass,counter:reverse ? items.length :-1,items:items,len:items.length,$builtin_iterator:true}
 $B.init_dict(res)
 return res},$iterator_class:true,tp_iter:function(self){self.counter=
 self.counter===undefined
@@ -3615,7 +3601,7 @@ jarg++}}
 return newargs}
 $B.GenericAlias=$B.make_builtin_class("types.GenericAlias")
 $B.GenericAlias.$factory=function(origin,args){if(! $B.$isinstance(args,_b_.tuple)){args=$B.fast_tuple([args])}
-var res={ob_type:$B.GenericAlias,origin,args:$B.is_tuple(args)? args :$B.fast_tuple([args]),starred:false}
+var res={[$B.OB_TYPE]:$B.GenericAlias,origin,args:$B.is_tuple(args)? args :$B.fast_tuple([args]),starred:false}
 return res}
 function GenericAlias_eq(self,other){return $B.rich_comp("__eq__",self.origin,other.origin)&&
 $B.rich_comp("__eq__",self.args,other.args)}
@@ -3660,7 +3646,7 @@ return _b_.object.tp_getattro(self.origin,name)}}
 $B.GenericAlias.tp_iter=function(self){}
 $B.GenericAlias.tp_new=function(cls,args,kw){var[origin,args]=$B.unpack_args('GenericAlias',args,['origin','args'],{})
 return{
-ob_type:cls,origin,args,starred:false}}
+[$B.OB_TYPE]:cls,origin,args,starred:false}}
 $B.GenericAlias.mp_subscript=function(self,item){
 if(! self.hasOwnProperty('parameters')){self.parameters=_Py_make_parameters(self.args)}
 var newargs=_Py_subs_parameters(self,self.args,self.parameters,item)
@@ -3688,7 +3674,7 @@ $B.UnionType=$B.make_builtin_class("UnionType")
 $B.UnionType.$factory=function(items){
 items=items.map(item=> item===_b_.None ? $B.NoneType :item)
 return{
-ob_type:$B.UnionType,args:$B.fast_tuple(items)}}
+[$B.OB_TYPE]:$B.UnionType,args:$B.fast_tuple(items)}}
 $B.UnionType.tp_richcompare=function(self,other,op){if(! $B.$isinstance(other,$B.UnionType)){return _b_.NotImplemented}
 var same=self.args.length==other.args.length &&
 self.args.every(item=> other.args.includes(item))
@@ -3731,7 +3717,7 @@ $B.method_wrapper.tp_richcompare=function(self,other,op){if(op !=='__eq__' && op
 var eq=self.wrapped===other.wrapped && self.self===other.self
 return op==='__eq__' ? eq :! eq}
 $B.method_wrapper.tp_repr=function(self){var name=self.d_name
-var class_name=self.self.ob_type.tp_name
+var class_name=self.self[$B.OB_TYPE].tp_name
 return `<method-wrapper '${name}' of ${class_name} object>`}
 $B.method_wrapper.tp_hash=function(self){return _b_.hash(self.self)^ _b_.object.tp_hash(self.wrapped)}
 $B.method_wrapper.tp_call=function(self,...args){return self.wrapped(self.self,...args)}
@@ -3773,7 +3759,7 @@ $B.member_descriptor.tp_members=[["__objclass__",$B.TYPES.OBJECT,"d_type",1],["_
 $B.member_descriptor.tp_getset=["__qualname__"]
 $B.set_func_names($B.member_descriptor,"builtins")
 var method=$B.method
-method.$factory=function(func,obj){var res={ob_type:$B.method,im_func:func,im_self:obj}
+method.$factory=function(func,obj){var res={[$B.OB_TYPE]:$B.method,im_func:func,im_self:obj}
 $B.init_dict(res)
 return res}
 method.tp_setattro=function(self,key){
@@ -3808,7 +3794,7 @@ return descr}}
 return $B.object_getattribute(self.im_func,$B.get_class(self.im_func),attr)}
 $B.method.tp_descr_get=function(self){return self}
 $B.method.tp_new=function(cls,args,kw){var[func,obj]=args
-var res={ob_type:cls,im_func:func,im_self:obj}
+var res={[$B.OB_TYPE]:cls,im_func:func,im_self:obj}
 $B.init_dict(res)
 return res}
 var method_funcs=$B.method.tp_funcs={}
@@ -3837,7 +3823,7 @@ return res}catch(err){throw err}}
 $B.method_descriptor.tp_descr_get=function(self,obj,klass){if(obj===$B.NULL){return self}
 check_receiver(self,obj)
 var f=self.method.bind(null,obj)
-f.ob_type=$B.builtin_method
+f[$B.OB_TYPE]=$B.builtin_method
 f.$infos=self.$infos
 f.$function_infos=self.method.$function_infos
 f.__text_signature__=self.method.__text_signature__
@@ -3865,7 +3851,7 @@ if(! _b_.issubclass(type,self.d_type)){$B.RAISE(_b_.TypeError,"descriptor '%V' r
 var cls=$B.NULL
 if(self.d_method.ml_flags & $B.METH_METHOD){cls=descr.d_common.d_type}
 var f=function(...args){return self.d_method.call(null,type,...args)}
-Object.assign(f,{ob_type:$B.builtin_function_or_method,ml:{ml_name:self.d_name},m_self:type,$function_infos:self.d_method.$function_infos}
+Object.assign(f,{[$B.OB_TYPE]:$B.builtin_function_or_method,ml:{ml_name:self.d_name},m_self:type,$function_infos:self.d_method.$function_infos}
 )
 return f}
 var classmethod_descriptor_funcs=$B.classmethod_descriptor.tp_funcs={}
@@ -3880,7 +3866,7 @@ $B.classmethod_descriptor.tp_members=[["__objclass__",$B.TYPES.OBJECT,"d_type",1
 $B.classmethod_descriptor.tp_getset=["__doc__","__qualname__","__text_signature__"]
 $B.set_func_names($B.classmethod_descriptor,'builtins')
 $B.getset_descriptor.$factory=function(klass,attr,getset){var[getter,setter]=getset
-var res={ob_type:$B.getset_descriptor,__doc__:_b_.None,d_type:klass,d_name:attr,getter,setter}
+var res={[$B.OB_TYPE]:$B.getset_descriptor,__doc__:_b_.None,d_type:klass,d_name:attr,getter,setter}
 return res}
 $B.getset_descriptor.tp_descr_set=function(self,obj,value){
 if(typeof self.setter !=='function'){$B.RAISE_ATTRIBUTE_ERROR(
@@ -3900,9 +3886,8 @@ $B.getset_descriptor.tp_members=[["__objclass__",$B.TYPES.OBJECT,"d_type",1],["_
 $B.getset_descriptor.tp_getset=["__qualname__"]
 $B.set_func_names($B.getset_descriptor,"builtins")
 var wrapper_descriptor=$B.wrapper_descriptor
-wrapper_descriptor.$factory=function(cls,attr,f){
-return{
-ob_type:wrapper_descriptor,d_type:cls,d_name:attr,wrapped:f}}
+wrapper_descriptor.$factory=function(cls,attr,f){return{
+[$B.OB_TYPE]:wrapper_descriptor,d_type:cls,d_name:attr,wrapped:f}}
 $B.wrapper_descriptor.tp_repr=function(self){var name=self.d_name
 var class_name=self.d_type.tp_name
 return `<slot wrapper '${name}' of '${class_name}' objects>`}
@@ -3918,7 +3903,7 @@ if(! _b_.issubclass($B.get_class(self),descr.d_type)){$B.RAISE(_b_.TypeError,`de
 return descr.wrapped(...args)}
 $B.wrapper_descriptor.tp_descr_get=function(self,obj,type){if(obj===$B.NULL){return self}
 check_receiver(self,obj)
-var res={ob_type:$B.method_wrapper,d_name:self.d_name,d_type:self.d_type,self:obj,wrapped:self.wrapped}
+var res={[$B.OB_TYPE]:$B.method_wrapper,d_name:self.d_name,d_type:self.d_type,self:obj,wrapped:self.wrapped}
 return res}
 var wrapper_descriptor_funcs=$B.wrapper_descriptor.tp_funcs={}
 wrapper_descriptor_funcs.__qualname___get=function(self){return self.d_name}
@@ -4610,7 +4595,7 @@ return format_width(res,fmt).string}})(__BRYTHON__)
 (function($B){var _b_=$B.builtins
 var classmethod=_b_.classmethod
 classmethod.$factory=function(func){$B.check_nb_args_no_kw('classmethod',1,arguments)
-var res={ob_type:classmethod,cm_callable:func}
+var res={[$B.OB_TYPE]:classmethod,cm_callable:func}
 $B.init_dict(res)
 return res}
 _b_.classmethod.tp_repr=function(self){return `<classmethod(${_b_.repr(self.cm_callable)})>`}
@@ -4618,7 +4603,7 @@ _b_.classmethod.tp_descr_get=function(self,obj,type){if(! self.hasOwnProperty("c
 if(type===undefined){type=$B.get_class(obj)}
 return $B.$call($B.method,self.cm_callable,type)}
 _b_.classmethod.tp_init=function(self,func){self.cm_callable=func}
-_b_.classmethod.tp_new=function(cls,args,kw){var res={ob_type:cls}
+_b_.classmethod.tp_new=function(cls,args,kw){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 return res}
 var classmethod_funcs=_b_.classmethod.tp_funcs={}
@@ -4645,7 +4630,7 @@ _b_.staticmethod.tp_call=function(self,...args){return $B.$call(self.sm_callable
 _b_.staticmethod.tp_descr_get=function(self){return self.sm_callable}
 _b_.staticmethod.tp_init=function(self,callable){self.sm_callable=callable
 for(let attr of['__name__','__qualname__','__doc__']){$B.set_to_dict(self,attr,$B.$getattr(callable,attr,$B.NULL))}}
-_b_.staticmethod.tp_new=function(cls,args,kw){let res={ob_type:cls,sm_callable:_b_.None}
+_b_.staticmethod.tp_new=function(cls,args,kw){let res={[$B.OB_TYPE]:cls,sm_callable:_b_.None}
 $B.init_dict(res)
 return res}
 var staticmethod_funcs=_b_.staticmethod.tp_funcs={}
@@ -4777,7 +4762,7 @@ return $B.fast_tuple(cells)}
 function_funcs.__closure___set=_b_.None
 function_funcs.__code___get=function(self){$B.check_infos(self)
 if(self.$code_object !==undefined){return self.$code_object}
-var res={ob_type:$B.code}
+var res={[$B.OB_TYPE]:$B.code}
 $B.init_dict(res)
 for(var attr in self.$infos.__code__){res[attr]=self.$infos.__code__[attr]}
 res.co_name=self.$infos.__name__
@@ -4834,27 +4819,27 @@ $B.make_function_infos=function(f,__module__,co_name,co_qualname,co_filename,__d
 f.$args_parser=$B.make_args_parser_and_parse
 if(co_flags & $B.COMPILER_FLAGS.COROUTINE){f.$is_async=true}
 __defaults__=__defaults__===_b_.None ?[]:__defaults__
-__defaults__.ob_type=_b_.tuple
+__defaults__[$B.OB_TYPE]=_b_.tuple
 __kwdefaults__=__kwdefaults__===_b_.None ? _b_.None :
 _b_.dict.$from_js(__kwdefaults__)
 f.$infos={__module__,__defaults__,__kwdefaults__,__doc__,arg_names,vararg,kwarg}
 f.$infos.__name__=co_name
 f.$infos.__qualname__=co_qualname
 type_params=type_params ??[]
-type_params.ob_type=_b_.tuple
+type_params[$B.OB_TYPE]=_b_.tuple
 f.$infos.__type_params__=type_params
 co_freevars=co_freevars ??[]
-co_freevars.ob_type=_b_.tuple
+co_freevars[$B.OB_TYPE]=_b_.tuple
 let co_varnames=arg_names.slice()
 if(vararg){co_varnames.push(vararg)}
 if(kwarg){co_varnames.push(kwarg)}
 co_varnames=co_varnames.concat(locals)
-co_varnames.ob_type=_b_.tuple
+co_varnames[$B.OB_TYPE]=_b_.tuple
 if(annotations){
 f.__annotations__=_b_.dict.$literal(annotations)}
 f.$infos.__code__={co_argcount,co_filename,co_firstlineno,co_flags,co_freevars,co_kwonlyargcount,co_name,co_nlocals:co_varnames.length,co_posonlyargcount,co_qualname,co_varnames}
 f.$infos.__code__.co_positions=()=> $B.$list([])
-f.$infos.__code__.co_positions.ob_type=$B.function
+f.$infos.__code__.co_positions[$B.OB_TYPE]=$B.function
 $B.init_dict(f.$infos)}
 function missing_names(missing){var len=missing.length
 var plural=len==1 ? '' :'s'
@@ -4985,9 +4970,11 @@ if($B.last(self.$lines)==''){self.$lines.pop()}
 self.$lines=self.$lines.map(x=> x+'\n')}else{
 var lines=[],pos=0,source=self.$content.source,len=source.length
 while(pos < len){var ix=source.indexOf(10,pos)
-if(ix==-1){lines.push({ob_type:_b_.bytes,source:source.slice(pos)})
+if(ix==-1){lines.push(
+{[$B.OB_TYPE]:_b_.bytes,source:source.slice(pos)}
+)
 break}else{
-lines.push({ob_type:_b_.bytes,source:source.slice(pos,ix+1)})
+lines.push({[$B.OB_TYPE]:_b_.bytes,source:source.slice(pos,ix+1)})
 pos=ix+1}}
 self.$lines=lines}}}
 var IOUnsupported
@@ -5217,7 +5204,7 @@ function bad_mode(){$B.RAISE(_b_.ValueError,"Must have exactly one of create/rea
 "mode and at most one plus")}
 function err_closed(){$B.RAISE(_b_.ValueError,"I/O operation on closed file.")}
 const O_RDONLY=0,O_WRONLY=1,O_RDWR=2,O_EXCL=1024,O_CREAT=256,O_TRUNC=512,O_APPEND=8
-$B._FileIO.tp_new=function(cls,args,kw){var res={ob_type:cls,fd:-1,created:0,readable:0,writable:0,appending:0,seekable:-1,closefd:1}
+$B._FileIO.tp_new=function(cls,args,kw){var res={[$B.OB_TYPE]:cls,fd:-1,created:0,readable:0,writable:0,appending:0,seekable:-1,closefd:1}
 $B.init_dict(res)
 return res}
 $B._FileIO.tp_init=function(){var $=$B.args('__init__',5,{self:null,name:null,mode:null,closefd:null,opener:null},arguments,{mode:'r',closefd:true,opener:_b_.None})
@@ -5305,7 +5292,7 @@ _FileIO_funcs.readable=function(_self){if(_self.fd < 0){err_closed()}
 return $B.$bool(_self.readable)}
 _FileIO_funcs.readall=function(_self){var buffer=_b_.bytearray.$factory()
 _FileIO_funcs.readinto(_self,buffer)
-buffer.ob_type=_b_.bytes
+buffer[$B.OB_TYPE]=_b_.bytes
 return buffer}
 _FileIO_funcs.readinto=function(_self,buffer){if(_self.fd < 0){err_closed()}
 if(! _self.readable){return err_mode(state,"reading")}
@@ -5335,7 +5322,7 @@ $B._TextIOWrapper=$B.make_builtin_class('_io._TextIOWrapper',[$B._TextIOBase])
 $B._TextIOWrapper.$factory=function(){var $=$B.args("TextIOWrapper",6,{buffer:null,encoding:null,errors:null,newline:null,line_buffering:null,write_through:null},arguments,{encoding:"utf-8",errors:_b_.None,newline:_b_.None,line_buffering:_b_.False,write_through:_b_.False})
 if($.encoding===_b_.None){$.encoding='utf-8'}
 var bytes=$B.fast_bytes($.buffer.raw.$bytes)
-var res={ob_type:$B._TextIOWrapper,$buffer:$.buffer,$bytes:bytes,$encoding:$.encoding,$errors:$.errors,$newline:$.newline}
+var res={[$B.OB_TYPE]:$B._TextIOWrapper,$buffer:$.buffer,$bytes:bytes,$encoding:$.encoding,$errors:$.errors,$newline:$.newline}
 $B.init_dict(res)
 return res}
 $B._TextIOWrapper.tp_new=function(cls,args,kw){return $B._TextIOWrapper.$factory(...args)}
@@ -5476,7 +5463,7 @@ $B.NoneType.tp_hash=function(self){return 0xFCA86420}
 $B.NoneType.tp_new=function(cls){return None}
 $B.NoneType.nb_bool=function(self){return false}
 var NoneType_funcs=$B.NoneType.tp_funcs={}
-var None=_b_.None={ob_type:NoneType}
+var None=_b_.None={[$B.OB_TYPE]:NoneType}
 None.__doc__=None
 _b_.__build_class__=function(){$B.RAISE(_b_.NotImplementedError,'__build_class__')}
 _b_.abs=function(obj){check_nb_args_no_kw('abs',1,arguments)
@@ -5548,7 +5535,7 @@ return $B.make_String(s,[0])}else{
 return String.fromCodePoint(i)}}
 _b_.compile=function(){var $=$B.args('compile',7,{source:null,filename:null,mode:null,flags:null,dont_inherit:null,optimize:null,_feature_version:null,module:null},arguments,{flags:0,dont_inherit:false,optimize:-1,_feature_version:0,module:_b_.None},null,null)
 var module_name='$exec_'+$B.UUID()
-$.ob_type=$B.code
+$[$B.OB_TYPE]=$B.code
 $B.init_dict($)
 var infos={co_flags:$.flags,co_name:"<module>",co_filename:$.filename}
 for(var key in infos){$[key]=infos[key]}
@@ -5599,7 +5586,7 @@ parser.flags=$.flags
 _ast=$B._PyPegen.run_parser(parser)}catch(err){if($.mode=='single'){var tester=parser.tokens[parser.tokens.length-2]
 if(tester &&(
 (tester.type=="NEWLINE" &&($.flags & $B.PyCF_ALLOW_INCOMPLETE_INPUT))||
-(tester.type=="DEDENT" &&($.flags & 0x200)))){err.ob_type=_b_._IncompleteInputError
+(tester.type=="DEDENT" &&($.flags & 0x200)))){err[$B.OB_TYPE]=_b_._IncompleteInputError
 err.args[0]='incomplete input'}}
 throw err}
 if($.mode=='single' && _ast.body.length==1 &&
@@ -5667,7 +5654,7 @@ enumerate.__mro__=[_b_.object]
 enumerate.$factory=function(){var $ns=$B.args("enumerate",2,{iterable:null,start:null},arguments,{start:0},null,null)
 var iterable=$ns["iterable"],start=$ns["start"]
 return{
-ob_type:enumerate,__name__:'enumerate iterator',it:$B.make_js_iterator(iterable),counter:$B.PyNumber_Index(start)}}
+[$B.OB_TYPE]:enumerate,__name__:'enumerate iterator',it:$B.make_js_iterator(iterable),counter:$B.PyNumber_Index(start)}}
 _b_.enumerate.tp_iter=function(self){return self}
 _b_.enumerate.tp_iternext=function*(self){for(var item of self.it){var res=$B.fast_tuple([self.counter,item])
 self.counter=_b_.int.nb_add(self.counter,1)
@@ -5688,7 +5675,7 @@ if(start !==undefined){$B.RAISE(_b_.TypeError,"enumerate() receives argument 'st
 )}
 start=v
 break}}
-var res={ob_type:cls,it:$B.make_js_iterator(iterable),counter:$B.PyNumber_Index(start ?? 0)}
+var res={[$B.OB_TYPE]:cls,it:$B.make_js_iterator(iterable),counter:$B.PyNumber_Index(start ?? 0)}
 $B.init_dict(res)
 return res}
 var enumerate_funcs=_b_.enumerate.tp_funcs={}
@@ -5705,14 +5692,14 @@ var filter=_b_.filter
 filter.$factory=function(func,iterable){check_nb_args_no_kw('filter',2,arguments)
 if(func===_b_.None){func=$B.$bool}
 return{
-ob_type:filter,func:func,iterable}}
+[$B.OB_TYPE]:filter,func:func,iterable}}
 filter.tp_iter=function(self){self.it=$B.make_js_iterator(self.iterable)
 return self}
 filter.tp_iternext=function*(self){for(var item of self.it){if($B.$bool($B.$call(self.func,item))){yield item}}}
 filter.tp_new=function(cls,args,kw){var[func,iterable]=$B.unpack_args('filter',args,['func','iterable'],{})
 $B.check_kw_empty('filter',kw)
 var func=func===_b_.None ?(x)=> x :func
-var res={ob_type:cls,func,iterable}
+var res={[$B.OB_TYPE]:cls,func,iterable}
 if(cls !==_b_.filter){$B.init_dict(res)}
 return res}
 var filter_funcs=_b_.filter.tp_funcs={}
@@ -5788,9 +5775,9 @@ if(klass.tp_funcs && klass.$getattribute===_b_.object.tp_getattro){
 if(test){console.log('builtin type')}
 var func=$B.get_from_dict(klass,attr,$B.NULL)
 if(func !==$B.NULL){var res=$B.NULL
-switch(func.ob_type){case $B.builtin_method:
+switch(func[$B.OB_TYPE]){case $B.builtin_method:
 res=function(){return func(obj,...arguments)}
-res.ob_type=func.ob_type
+res[$B.OB_TYPE]=func[$B.OB_TYPE]
 return res
 case $B.getset_descriptor:
 return func.getter(obj)
@@ -5798,7 +5785,7 @@ case $B.member_descriptor:
 return obj[func.d_member.attr]
 case $B.method_descriptor:
 case $B.wrapper_descriptor:
-return func.ob_type.tp_descr_get(func,obj,klass)
+return func[$B.OB_TYPE].tp_descr_get(func,obj,klass)
 case $B.builtin_function_or_method:
 case _b_.staticmethod:
 return func
@@ -5816,7 +5803,7 @@ if(test){console.log('in klass dict',in_klass_dict)
 console.log('in own dict',in_own_dict)
 console.log('klass.$getattribute === _b_.object.tp_getattro',klass.$getattribute===_b_.object.tp_getattro)}
 if(in_klass_dict &&
-klass.$getattribute===_b_.object.tp_getattro){switch(in_klass_dict.ob_type){case $B.function:
+klass.$getattribute===_b_.object.tp_getattro){switch(in_klass_dict[$B.OB_TYPE]){case $B.function:
 if(in_own_dict===$B.NULL){return $B.method.$factory(in_klass_dict,obj)}
 break
 case _b_.staticmethod:
@@ -5919,7 +5906,7 @@ var Helper=$B.make_builtin_class('_sitebuiltins._Helper')
 Helper.tp_call=function(self,...args){return help(...args)}
 Helper.tp_repr=function(){return "Type help() for interactive help, or help(object) "+
 "for help about object."}
-_b_.help={ob_type:Helper}
+_b_.help={[$B.OB_TYPE]:Helper}
 _b_.hex=function(obj){check_nb_args_no_kw('hex',1,arguments)
 return bin_hex_oct(16,obj)}
 _b_.id=function(obj){check_nb_args_no_kw('id',1,arguments)
@@ -5947,7 +5934,7 @@ _b_.isinstance=function(obj,cls){check_nb_args_no_kw('isinstance',2,arguments)
 return $B.$isinstance(obj,cls,true)}
 $B.$isinstance=function(obj,cls,with_reported){var kls
 if(Array.isArray(cls)){
-if(cls.ob_type !==undefined && ! $B.is_tuple(cls)){$B.RAISE(_b_.TypeError,"isinstance() arg 2 must be a type, "+
+if(cls[$B.OB_TYPE]!==undefined && ! $B.is_tuple(cls)){$B.RAISE(_b_.TypeError,"isinstance() arg 2 must be a type, "+
 "a tuple of types, or a union")}
 for(kls of cls){if($B.$isinstance(obj,kls,with_reported)){return true}}
 return false}
@@ -5973,17 +5960,23 @@ if(reported !==$B.NULL && reported !==obj_class &&
 $B.is_type(reported)){return $B.get_mro(reported).includes(cls)}}
 return false}
 var issubclass=_b_.issubclass=function(cls,class_or_tuple){check_nb_args_no_kw('issubclass',2,arguments)
+let test=false 
+if(test){console.log('cls',cls,'subclass of int ?')}
 let _class
 if($B.is_tuple(class_or_tuple)){for(_class of class_or_tuple){if(issubclass(cls,_class)){return true}}
 return false}
 _class=class_or_tuple 
+if(test){console.log('cls',cls,'subclass of int 2 ?')}
 if(! $B.is_type(cls)){$B.RAISE(_b_.TypeError,"issubclass() arg 1 must be a class")}
 let class_type=$B.get_class(_class)
 if(class_type===$B.UnionType){
 return _class.args.some(kls=> issubclass(cls,kls))}
 if(class_type===$B.GenericAlias){$B.RAISE(_b_.TypeError,'issubclass() arg 2 cannot be a parameterized generic')}
+if(test){console.log('class_type',class_type)}
 if(class_type===_b_.type){if(cls===_class){return true}
-return $B.get_mro(cls).indexOf(_class)>-1}
+let res=$B.get_mro(cls).indexOf(_class)>-1
+if(test){console.log('res',res)}
+return res}
 var sch=$B.type_getattribute($B.get_class(_class),'__subclasscheck__',$B.NULL)
 if(sch===$B.NULL){return false}
 if(sch.im_self !==undefined){
@@ -6014,7 +6007,7 @@ iterator_funcs.__setstate__=function(self,state){self.it_index=state < 0 ? 0 :st
 $B.iterator.tp_methods=["__length_hint__","__reduce__","__setstate__"]
 const callable_iterator=$B.callable_iterator
 callable_iterator.$factory=function(func,sentinel){return{
-ob_type:callable_iterator,func:func,sentinel:sentinel,exhausted:false}}
+[$B.OB_TYPE]:callable_iterator,func:func,sentinel:sentinel,exhausted:false}}
 callable_iterator.tp_iter=function(self){return self}
 callable_iterator.tp_iternext=function*(self){
 while(! self.exhausted){var res
@@ -6041,7 +6034,7 @@ return res}
 var getitem_func=$B.search_in_mro(klass,'__getitem__',$B.NULL)
 if(test){console.log('getitem_func',getitem_func)}
 if(getitem_func !==$B.NULL){return{
-ob_type:$B.iterator,it_seq:obj,getitem:getitem_func,it_index:0}}
+[$B.OB_TYPE]:$B.iterator,it_seq:obj,getitem:getitem_func,it_index:0}}
 $B.RAISE(_b_.TypeError,`'${$B.class_name(obj)}' object is not iterable`
 )}else{
 return callable_iterator.$factory(obj,sentinel)}}
@@ -6078,7 +6071,7 @@ map.$factory=function(){var $=$B.args('map',2,{func:null,it1:null},arguments,nul
 var iter_args=[$B.make_js_iterator($.it1)]
 for(var arg of $.args){iter_args.push($B.make_js_iterator(arg))}
 return{
-ob_type:map,args:iter_args,func:func,iterables:[$.it1,...$.args]}}
+[$B.OB_TYPE]:map,args:iter_args,func:func,iterables:[$.it1,...$.args]}}
 _b_.map.tp_iter=function(self){return self}
 _b_.map.tp_iternext=function*(self){var args=[]
 for(var iter of self.args){var arg=iter.next()
@@ -6090,7 +6083,7 @@ if(args.length < 2){$B.RAISE(_b_.TypeError,'map() must have at least two argumen
 var[func,it1,...extra_args]=args
 var iter_args=[$B.make_js_iterator(it1)]
 for(var arg of extra_args){iter_args.push($B.make_js_iterator(arg))}
-var res={ob_type:cls,args:iter_args,func:func,iterables:[it1,...extra_args]}
+var res={[$B.OB_TYPE]:cls,args:iter_args,func:func,iterables:[it1,...extra_args]}
 if(cls !==_b_.map){$B.init_dict(res)}
 return res}
 var map_funcs=_b_.map.tp_funcs={}
@@ -6099,7 +6092,6 @@ return $B.fast_tuple([$B.get_class(self),$B.fast_tuple([self.func,...(self.itera
 map_funcs.__setstate__=function(self){}
 _b_.map.tp_methods=["__reduce__","__setstate__"]
 $B.set_func_names(map,"builtins")
-$B.nb_min=0
 function $extreme(args,op){
 var $op_name=op=='__lt__' ? 'min' :'max'
 var last=args[args.length-1]
@@ -6126,8 +6118,7 @@ res=x}else{
 x_value=func===null ? x :$B.$call(func,x)
 if($B.rich_comp(op,x_value,extr_value)){res=x
 extr_value=x_value}}}
-if(res===null){if(has_default){$B.nb_min++
-return default_value}else{
+if(res===null){if(has_default){return default_value}else{
 $B.RAISE(_b_.ValueError,$op_name+
 "() arg is an empty sequence")}}else{
 return res}}else{
@@ -6162,7 +6153,7 @@ NotImplementedType.tp_funcs={__reduce__:function(){$B.meth_noargs("NotImplemente
 return 'NotImplemented'}}
 NotImplementedType.tp_methods=['__reduce__']
 $B.set_func_names(NotImplementedType,"builtins")
-var NotImplemented=_b_.NotImplemented={ob_type:NotImplementedType}
+var NotImplemented=_b_.NotImplemented={[$B.OB_TYPE]:NotImplementedType}
 _b_.oct=function(obj){check_nb_args_no_kw('oct',1,arguments)
 return bin_hex_oct(8,obj)}
 _b_.ord=function(c){check_nb_args_no_kw('ord',1,arguments)
@@ -6213,7 +6204,7 @@ $B.$call(writer,end)
 var flush=$B.$getattr(file,'flush',None)
 if(flush !==None){$B.$call(flush)}
 return None}
-$print.ob_type=$B.builtin_function_or_method
+$print[$B.OB_TYPE]=$B.builtin_function_or_method
 var quit=_b_.quit=function(){throw _b_.SystemExit}
 quit.__repr__=function(){return "Use quit() or Ctrl-Z plus Return to exit"}
 var repr=_b_.repr=function(obj){check_nb_args_no_kw('repr',1,arguments)
@@ -6237,7 +6228,7 @@ if(method===$B.NULL){$B.RAISE(_b_.TypeError,"argument to reversed() must be a se
 var seqlen=_b_.len(seq)
 if(typeof seqlen !=='number'){if(typeof seqlen==='bigint')seqlen=Number(seqlen)
 else seqlen=Number(seqlen)|0}
-var res={ob_type:reversed,seq,len :seqlen,
+var res={[$B.OB_TYPE]:reversed,seq,len :seqlen,
 counter:seqlen,getitem:method}
 return res}
 _b_.reversed.tp_iter=function(self){
@@ -6255,7 +6246,7 @@ var seqlen=_b_.len(seq)
 if(typeof seqlen !=='number'){if(typeof seqlen==='bigint')seqlen=Number(seqlen)
 else if(seqlen && seqlen.value !==undefined)seqlen=Number(seqlen.value)
 else seqlen=Number(seqlen)}
-var res={ob_type:cls,seq,len:seqlen,
+var res={[$B.OB_TYPE]:cls,seq,len:seqlen,
 counter:seqlen,getitem:method}
 if(cls !==_b_.reversed){$B.init_dict(res)}
 return res}
@@ -6265,7 +6256,7 @@ var n=self.counter
 return n < 0 ? 0 :n}
 reversed_funcs.__reduce__=function(self){$B.meth_noargs("reversed.__reduce__",arguments)
 check_nb_args_no_kw('__reduce__',1,arguments)
-var cls=self.ob_type
+var cls=self[$B.OB_TYPE]
 if(self.seq===undefined){return $B.fast_tuple([cls,$B.fast_tuple([$B.fast_tuple([])])])}
 return $B.fast_tuple([cls,$B.fast_tuple([self.seq]),self.counter])}
 reversed_funcs.__setstate__=function(self,state){var n=typeof state==='bigint' ? Number(state):state
@@ -6386,7 +6377,7 @@ return}}
 self.type=type
 self.obj=object_or_type
 self.obj_type=supercheck(type,object_or_type)}
-_b_.super.tp_new=function(cls){var res={ob_type:cls}
+_b_.super.tp_new=function(cls){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 return res}
 var super_funcs=_b_.super.tp_funcs={}
@@ -6404,7 +6395,7 @@ zip.$factory=function(){var[args,kw]=$B.parse_args_kw('zip',arguments)
 var strict=$B.$bool($B.str_dict_get(kw,'strict',false))
 args=Array.from(args)
 return{
-ob_type:zip,args,iters:args.map(x=> $B.make_js_iterator(x)),strict}}
+[$B.OB_TYPE]:zip,args,iters:args.map(x=> $B.make_js_iterator(x)),strict}}
 _b_.zip.tp_iter=function(self){return self}
 _b_.zip.tp_iternext=function*(self){var res=[],len=self.iters.length
 if(len==0){return}
@@ -6416,7 +6407,7 @@ return}
 res.push(v.value)}
 yield $B.fast_tuple(res)}
 _b_.zip.tp_new=function(cls,args,kw){var strict=$B.$bool($B.str_dict_get(kw,'strict',false))
-var res={ob_type:cls,args:Array.from(args),strict}
+var res={[$B.OB_TYPE]:cls,args:Array.from(args),strict}
 res.iters=res.args.map(x=> $B.make_js_iterator(x))
 if(cls !==_b_.zip){$B.init_dict(res)}
 return res}
@@ -6435,7 +6426,7 @@ var ellipsis=$B.ellipsis
 ellipsis.$factory=function(){return Ellipsis}
 ellipsis.tp_repr=function(){return 'Ellipsis'}
 ellipsis.tp_new=function(){return Ellipsis}
-var Ellipsis=_b_.Ellipsis={ob_type:ellipsis}
+var Ellipsis=_b_.Ellipsis={[$B.OB_TYPE]:ellipsis}
 ellipsis.tp_funcs={__reduce__:function(){return 'Ellipsis'}}
 ellipsis.tp_methods=['__reduce__']
 $B.set_func_names(ellipsis)
@@ -6457,7 +6448,7 @@ return _b_.NotImplemented}}
 $B.code.tp_repr=function(self){return `<code object ${self.co_name}, file '${self.co_filename}', `+
 `line ${self.co_firstlineno || 1}>`}
 $B.code.tp_hash=function(self){return _b_.object.tp_hash(self)}
-$B.code.tp_new=function(cls,args,kw){var res={ob_type:cls}
+$B.code.tp_new=function(cls,args,kw){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 return res}
 var code_funcs=$B.code.tp_funcs={}
@@ -6595,7 +6586,7 @@ console.log('eval() error\n',js)}
 $B.frame_obj=save_frame_obj
 throw err}
 try{
-var res=exec_func(exec_locals,exec_globals,frame,_frame_obj)}catch(err){if(err.ob_type===undefined ||err.ob_type==_b_.JavascriptError){console.log('JS error')
+var res=exec_func(exec_locals,exec_globals,frame,_frame_obj)}catch(err){if(err[$B.OB_TYPE]===undefined ||err[$B.OB_TYPE]==_b_.JavascriptError){console.log('JS error')
 console.log(err)
 console.log('frame obj',$B.frame_obj)
 console.log('filename',filename)
@@ -6911,8 +6902,8 @@ $B.$AlphabeticalCompare=alphabeticalCompare})(__BRYTHON__);
 (function($B){var _b_=$B.builtins
 $B.del_exc=function(frame){delete frame.$current_exception}
 $B.set_exc=function(exc,frame){exc.__traceback__=exc.__traceback__===_b_.None ? make_tb():exc.__traceback__
-if(exc.ob_type===undefined){console.log('no class',exc)}
-exc.ob_type=exc.ob_type ?? _b_.JavascriptError
+if(exc[$B.OB_TYPE]===undefined){console.log('no class',exc)}
+exc[$B.OB_TYPE]=exc[$B.OB_TYPE]?? _b_.JavascriptError
 exc.suppress_context=exc.suppress_context ?? false
 exc.args=exc.args ??[exc.message]
 if(frame===undefined){var msg='Internal error: no frame for exception '+_b_.repr(exc)
@@ -6975,7 +6966,7 @@ return t}
 var make_tb=$B.make_tb=function(frames_list){frames_list=frames_list ?? make_frames_list()
 if(frames_list.length==0){return _b_.None}
 var _frame=frames_list.pop()
-var res={ob_type:traceback,tb_frame:_frame,tb_lineno:_frame.$lineno,tb_lasti:_frame.inum ??-1,tb_next:make_tb(frames_list)}
+var res={[$B.OB_TYPE]:traceback,tb_frame:_frame,tb_lineno:_frame.$lineno,tb_lasti:_frame.inum ??-1,tb_next:make_tb(frames_list)}
 return res}
 var traceback=$B.traceback
 traceback.$factory=function(exc){return make_tb()}
@@ -7024,14 +7015,14 @@ positions=self.positions ?? positions}else if(self.f_code){
 res=self.f_code}else{
 var infos={co_name:(self[0]==self[2]? '<module>' :self[0]),co_filename:self.__file__,co_varnames:$B.fast_tuple([]),co_firstlineno:1}
 infos.co_qualname=infos.co_name 
-res={ob_type:$B.code}
+res={[$B.OB_TYPE]:$B.code}
 $B.init_dict(res)
 for(var attr in infos){res[attr]=infos[attr]}
 positions=self.positions ?? positions}
-res.ob_type=$B.code
+res[$B.OB_TYPE]=$B.code
 positions=positions.map($B.decode_position)
 var co_positions=()=> $B.$list(positions)
-co_positions.ob_type=$B.function
+co_positions[$B.OB_TYPE]=$B.function
 res.co_positions=co_positions
 return res}
 frame_funcs.f_code_set=_b_.None
@@ -7060,7 +7051,7 @@ $B.frame.tp_getset=["f_back","f_locals","f_lineno","f_trace","f_lasti","f_global
 $B.set_func_names(frame,"builtins")
 $B._frame=frame 
 $B.make_f_code=function(frame,varnames){
-frame.f_code={ob_type:$B.code}
+frame.f_code={[$B.OB_TYPE]:$B.code}
 $B.init_dict(frame.f_code)
 Object.assign(frame.f_code,{co_argcount:1,co_firstlineno:frame.$lineno,co_name:"<genexpr>",co_filename:frame.__file__,co_flags:115,co_freevars:$B.fast_tuple([]),co_kwonlyargcount:0,co_posonlyargount:0,co_qualname:"genexpr",co_varnames:$B.fast_tuple(['.0'].concat(varnames))}
 )}
@@ -7137,7 +7128,7 @@ return ''}
 _b_.BaseException.tp_init=function(self,...args){var $=$B.args('__init__',1,{self:null},arguments,null,'args','kw')
 check_no_keywords($.self,$.kw)
 self.args=$B.fast_tuple(args)}
-_b_.BaseException.tp_new=function(cls,args,kw){var res={ob_type:cls,args:$B.fast_tuple(args),notes:_b_.None,__traceback__:_b_.None,__cause__:_b_.None,__context__:_b_.None,suppress_context:false}
+_b_.BaseException.tp_new=function(cls,args,kw){var res={[$B.OB_TYPE]:cls,args:$B.fast_tuple(args),notes:_b_.None,__traceback__:_b_.None,__cause__:_b_.None,__context__:_b_.None,suppress_context:false}
 $B.init_dict(res)
 return res}
 var BaseException_funcs=_b_.BaseException.tp_funcs={}
@@ -7402,7 +7393,7 @@ cls=_b_.ExceptionGroup}}else{
 if(nested_base_exceptions){if(_b_.issubclass(cls,_b_.Exception)){$B.RAISE(TypeError,"Cannot nest BaseExceptions in '$B.get_name(cls)'"
 )}}}
 var self=_b_.BaseException.tp_new.apply(null,arguments)
-self.ob_type=cls
+self[$B.OB_TYPE]=cls
 self.msg=message
 self.excs=exceptions
 return self}
@@ -7436,7 +7427,7 @@ $B.set_func_names(_b_.BaseExceptionGroup,"builtins")
 _b_.ExceptionGroup.$factoryXXX=function(){var missing={},$=$B.args("ExceptionGroup",2,{message:null,exceptions:null},arguments,{exceptions:missing})
 var err=Error()
 err.args=$B.fast_tuple(Array.from(arguments))
-err.ob_type=_b_.ExceptionGroup
+err[$B.OB_TYPE]=_b_.ExceptionGroup
 err.__traceback__=_b_.None
 err.$py_error=true
 err.message=$.message
@@ -7802,13 +7793,13 @@ start=$B.to_bigint(self.start)
 stop=$B.to_bigint(self.stop)
 step=$B.to_bigint(self.step)}
 return{
-ob_type:$B.range_iterator,start,stop,step,safe:self.$safe,it:start,obj:self}}
+[$B.OB_TYPE]:$B.range_iterator,start,stop,step,safe:self.$safe,it:start,obj:self}}
 _b_.range.tp_new=function(cls,args,kw){var[start,stop,step]=args
 var safe
 if(stop===undefined && step===undefined){if(start==undefined){$B.RAISE(_b_.TypeError,"range expected 1 arguments, got 0")}
 stop=$B.PyNumber_Index(start)
 safe=typeof stop==="number"
-return{ob_type:range,start:0,stop:stop,step:1,$is_range:true,$safe:safe}}
+return{[$B.OB_TYPE]:range,start:0,stop:stop,step:1,$is_range:true,$safe:safe}}
 if(step===undefined){step=1}
 start=$B.PyNumber_Index(start)
 stop=$B.PyNumber_Index(stop)
@@ -7817,7 +7808,7 @@ if(step==0){$B.RAISE(_b_.ValueError,"range arg 3 must not be zero")}
 safe=(typeof start=="number" && typeof stop=="number" &&
 typeof step=="number")
 return{
-ob_type:cls,start:start,stop:stop,step:step,$is_range:true,$safe:safe}}
+[$B.OB_TYPE]:cls,start:start,stop:stop,step:step,$is_range:true,$safe:safe}}
 _b_.range.nb_bool=function(self){return self.start !=self.end}
 _b_.range.mp_length=function(self){var len,start=$B.to_bigint(self.start),stop=$B.to_bigint(self.stop),step=$B.to_bigint(self.step)
 if(self.step > 0){if(self.start >=self.stop){return 0}
@@ -7938,7 +7929,7 @@ slice.$fast_slice=function(start,stop,step){if(stop===$B.NULL && step===$B.NULL)
 start=_b_.None
 step=_b_.None}else{
 step=step===$B.NULL ? _b_.None :step}
-var res={ob_type:slice,start:start,stop:stop,step:step}
+var res={[$B.OB_TYPE]:slice,start:start,stop:stop,step:step}
 return res}
 const _PyHASH_XXPRIME_1=11400714785074694791
 const _PyHASH_XXPRIME_2=14029467366897019727
@@ -7967,7 +7958,7 @@ if(acc==-1){return 1546275796}
 return acc}
 _b_.slice.tp_new=function(cls,args,kw){var[start,stop,step]=$B.unpack_args('slice',args,['start','stop','step'],{stop:$B.NULL,step:$B.NULL})
 var res=slice.$fast_slice(start,stop,step)
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 return res}
 var slice_funcs=_b_.slice.tp_funcs={}
 slice_funcs.__reduce__=function(self){$B.meth_noargs('slice.__reduce__',arguments)
@@ -8046,7 +8037,7 @@ function dict_or_not(cls,instance){if($B.instance_has_dict(cls)){$B.init_dict(in
 return instance}
 function _new(cls,args,kw){let[source,encoding,errors]=$B.unpack_args($B.get_name(cls),args,['source','encoding','errors'],{source:$B.NULL,encoding:$B.NULL,errors:$B.NULL}
 )
-if(source===$B.NULL){let instance={ob_type:cls,source:[]}
+if(source===$B.NULL){let instance={[$B.OB_TYPE]:cls,source:[]}
 return dict_or_not(cls,instance)}
 var kw_encoding=$B.str_dict_get(kw,'encoding',$B.NULL)
 if(encoding !==$B.NULL){if(kw_encoding !==$B.NULL){$B.RAISE(_b_.TypeError,`argument for bytes() given by name ('encoding') `+
@@ -8062,7 +8053,7 @@ if(typeof source=="string" ||$B.is_str(source)){if(encoding===$B.NULL){$B.RAISE(
 let res=encode(source,encoding,errors)
 if(! $B.$isinstance(res,bytes)){$B.RAISE(_b_.TypeError,`'${encoding}' codec returns `+
 `${$B.class_name(res)}, not bytes`)}
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 return dict_or_not(cls,res)}
 if(encoding !==$B.NULL){$B.RAISE(_b_.TypeError,"encoding without a string argument")}
 if(typeof source=="number" ||$B.is_int(source)){var size=$B.PyNumber_Index(source)
@@ -8086,7 +8077,7 @@ source=[]
 for(var item of int_list){item=$B.PyNumber_Index(item)
 if(item >=0 && item < 256){source.push(item)}else{
 $B.RAISE(_b_.ValueError,"bytes must be in range (0, 256)")}}}
-let instance={ob_type:cls,source}
+let instance={[$B.OB_TYPE]:cls,source}
 return dict_or_not(cls,instance)}
 function bytearray_delitem(self,arg){if(self.exports){if($B.$isinstance(arg,_b_.slice)){var slice=_b_.slice.$conv_for_seq(arg,self.source.length)
 if(slice.stop-slice.start > 0){no_resizing()}}else{
@@ -8270,7 +8261,7 @@ var source=[]
 for(var i=0;i < v;i++){for(var item of self.source){source[source.length]=item}}
 var cls=$B.is_bytes(self)? _b_.bytes :_b_.bytearray
 return{
-ob_type:cls,source}}
+[$B.OB_TYPE]:cls,source}}
 function nb_remainder(){
 var $=$B.args('__mod__',2,{self:null,args:null},arguments)
 var self=$.self,args=$.args
@@ -8290,7 +8281,7 @@ var found=true
 for(var i=0,seq_len=seq.length;i < seq_len;i++){if(self.source[i]!=seq[i]){found=false
 break}}
 if(found){return{
-ob_type:$B.get_class(self),source:self.source.slice(seq_len)}}
+[$B.OB_TYPE]:$B.get_class(self),source:self.source.slice(seq_len)}}
 return self}
 function removesuffix(self,prefix){var $=$B.args('removesuffix',2,{self:null,prefix:null},arguments)
 var self=$.self,prefix=$.prefix
@@ -8301,7 +8292,7 @@ var len=self.source.length,seq_len=seq.length
 for(var i=0;i < seq_len;i++){if(self.source[len-seq_len+i]!=seq[i]){found=false
 break}}
 if(found){return{
-ob_type:$B.get_class(self),source:self.source.slice(0,len-seq_len)}}
+[$B.OB_TYPE]:$B.get_class(self),source:self.source.slice(0,len-seq_len)}}
 return self}
 function replace(){var $=$B.args('replace',4,{self:null,old:null,new:null,count:null},arguments,{count:-1})
 var res=[]
@@ -8448,7 +8439,7 @@ return _b_.list.tp_richcompare(
 $B.$list(self.source),$B.$list(other.source),op)}
 _b_.bytearray.nb_multiply=function(){return nb_multiply.apply(null,arguments)}
 _b_.bytearray.nb_remainder=function(){var res=nb_remainder.apply(null,arguments)
-res.ob_type=$B.get_class(self)
+res[$B.OB_TYPE]=$B.get_class(self)
 return res}
 _b_.bytearray.sq_ass_item=function(self,arg,value){if(value===$B.NULL){return bytearray_delitem(self,arg)}
 if($B.is_int(arg)){if(! $B.is_int(value)){$B.RAISE(_b_.TypeError,'an integer is required')}else if(value > 255){$B.RAISE(_b_.ValueError,"byte must be in range(0, 256)")}
@@ -8475,7 +8466,7 @@ return `bytearray(${b})`}
 _b_.bytearray.tp_hash=_b_.None
 _b_.bytearray.tp_str=function(self){return _b_.bytearray.tp_repr(self)}
 _b_.bytearray.tp_iter=function(self){return{
-ob_type:$B.bytearray_iterator,obj:self,len:self.source.length,index:-1}}
+[$B.OB_TYPE]:$B.bytearray_iterator,obj:self,len:self.source.length,index:-1}}
 _b_.bytearray.tp_init=function(self){}
 _b_.bytearray.tp_new=function(cls,args,kw){return _new(cls,args,kw)}
 _b_.bytearray.nb_inplace_add=function(self,other){if(! $B.$isinstance(other,[_b_.bytearray,_b_.bytes])){$B.RAISE(_b_.TypeError,`can't concat ${$B.class_name(other)} to bytearray`
@@ -8493,7 +8484,7 @@ _b_.bytearray.sq_concat=function(self,other){try{
 var other_bytes=$B.to_bytes(other)}catch(err){$B.RAISE(_b_.TypeError,`can't concat ${$B.class_name(other)} to bytes`)}
 if(other_bytes.length > 0){check_exports(self)}
 return{
-ob_type:$B.get_class(self),source:self.source.concat(other_bytes)}}
+[$B.OB_TYPE]:$B.get_class(self),source:self.source.concat(other_bytes)}}
 _b_.bytearray.sq_contains=function(){return sq_contains.apply(null,arguments)}
 _b_.bytearray.bf_getbuffer=function(self){return $B.$call(_b_.memoryview,self)}
 _b_.bytearray.bf_releasebuffer=function(self){}
@@ -8516,7 +8507,7 @@ check_exports(self)
 self.source=[]}
 bytearray_funcs.copy=function(self){$B.meth_noargs('bytearray.copy',arguments)
 return{
-ob_type:_b_.bytearray,source:self.source.slice()}}
+[$B.OB_TYPE]:_b_.bytearray,source:self.source.slice()}}
 bytearray_funcs.count=function(self){return count.apply(null,arguments)}
 bytearray_funcs.decode=function(self){var $=$B.args('decode',3,{self:null,encoding:null,errors:null},arguments,{encoding:'utf-8',errors:'strict'})
 var self=$.self,encoding=$.encoding,errors=$.errors
@@ -8672,7 +8663,7 @@ $B.bytes_iterator.tp_methods=["__length_hint__","__reduce__","__setstate__"]
 $B.set_func_names(bytes_iterator,'builtins')
 bytes.$getnewargs=function(self){return $B.fast_tuple([bytes_value(self)])}
 bytes.$new=function(cls,source,encoding,errors){
-var self={ob_type:cls},int_list=[],pos=0
+var self={[$B.OB_TYPE]:cls},int_list=[],pos=0
 if(source===undefined){}else if(typeof source=="number" ||$B.is_int(source)){let i=source
 while(i--){int_list[pos++]=0}}else{
 if(typeof source=="string" ||$B.is_str(source)){if(encoding===undefined){$B.RAISE(_b_.TypeError,"string argument without an encoding")}
@@ -8932,7 +8923,7 @@ load_encoder(enc)}catch(err){$B.RAISE(_b_.LookupError,"unknown encoding: "+encod
 return $B.$call(from_unicode[enc],s)[0]}
 return fast_bytes(t)}
 function fast_bytes(t){return{
-ob_type:_b_.bytes,source:t ??[]}}
+[$B.OB_TYPE]:_b_.bytes,source:t ??[]}}
 $B.fast_bytes=fast_bytes
 bytes.$factory=function(){var[args,kw]=$B.parse_args_kw('bytes',arguments)
 return bytes.tp_new(bytes,Array.from(args),kw)}
@@ -8966,7 +8957,7 @@ for(var i=0,len=self.source.length;i < len;i++){hash=(101*hash+self.source[i])& 
 return hash}
 _b_.bytes.tp_str=function(self){return _b_.bytes.tp_repr(self)}
 _b_.bytes.tp_iter=function(self){return{
-ob_type:bytes_iterator,obj:self,len:self.source.length,index:-1}}
+[$B.OB_TYPE]:bytes_iterator,obj:self,len:self.source.length,index:-1}}
 _b_.bytes.tp_new=function(cls,args,kw){return _new(cls,args,kw)}
 _b_.bytes.mp_length=function(self){return self.source.length}
 _b_.bytes.mp_subscript=function(self,arg){if($B.is_int(arg)){arg=$B.int_value(arg)
@@ -8990,7 +8981,7 @@ _b_.bytes.sq_concat=function(self,other){var $=$B.args('__add__',2,{self:null,ot
 var self=$.self,other=$.other
 if(! is_bytes_like(other)){$B.RAISE(_b_.TypeError,`can't concat ${$B.class_name(other)} to bytes`)}
 return{
-ob_type:$B.get_class(self),source:self.source.concat(get_list_from_bytes_like(other))}}
+[$B.OB_TYPE]:$B.get_class(self),source:self.source.concat(get_list_from_bytes_like(other))}}
 _b_.bytes.sq_contains=function(self,other){if(typeof other=="number"){return self.source.indexOf(other)>-1}
 if(self.source.length < other.source.length){return false}
 var to_str=function(src){var parts=[]
@@ -9003,7 +8994,7 @@ bytes_funcs.__sizeof__=function(self){
 return 33+(self.source ? self.source.length :0)}
 bytes_funcs.__bytes__=function(self){if($B.exact_type(self,_b_.bytes)){return self}
 return{
-ob_type:_b_.bytes,source:self.source.slice()}}
+[$B.OB_TYPE]:_b_.bytes,source:self.source.slice()}}
 bytes_funcs.__getnewargs__=function(self){$B.meth_noargs('bytes.__getnewargs__',arguments)
 return bytes.$getnewargs(self)}
 bytes_funcs.capitalize=function(self){return capitalize.apply(null,arguments)}
@@ -9085,7 +9076,7 @@ $B.RAISE(_b_.TypeError,"memoryview: a bytes-like object "+
 )}
 obj.exports=obj.exports ?? 0
 obj.exports++
-var res={ob_type:memoryview,obj:obj,mbuf:null,format:'B',itemsize:1,ndim:1,shape:_b_.tuple.$factory([_b_.len(obj)]),strides:_b_.tuple.$factory([1]),suboffsets:_b_.tuple.$factory([]),c_contiguous:true,f_contiguous:true,contiguous:true}
+var res={[$B.OB_TYPE]:memoryview,obj:obj,mbuf:null,format:'B',itemsize:1,ndim:1,shape:_b_.tuple.$factory([_b_.len(obj)]),strides:_b_.tuple.$factory([1]),suboffsets:_b_.tuple.$factory([]),c_contiguous:true,f_contiguous:true,contiguous:true}
 return res}
 memoryview.$match_sequence_pattern=true,
 memoryview.$buffer_protocol=true
@@ -9123,7 +9114,7 @@ _b_.memoryview.tp_repr=function(self){if(self.$released){return "<released memor
 return "<memory>"}}
 _b_.memoryview.tp_hash=function(self){$B.RAISE(_b_.NotImplementedError,'__hash__')}
 _b_.memoryview.tp_iter=function(self){return{
-ob_type:$B.memory_iterator,it:$B.make_js_iterator(self.obj)}}
+[$B.OB_TYPE]:$B.memory_iterator,it:$B.make_js_iterator(self.obj)}}
 _b_.memoryview.tp_new=function(cls,args,kw){return memoryview.$factory.apply(null,args)}
 _b_.memoryview.mp_length=function(self){return _b_.len(self.obj)/self.itemsize}
 _b_.memoryview.mp_subscript=function(self,key){var res
@@ -9223,7 +9214,7 @@ memoryview_funcs.strides_set=_b_.None
 memoryview_funcs.suboffsets_get=function(self){return self.suboffsets}
 memoryview_funcs.suboffsets_set=_b_.None
 memoryview_funcs.tobytes=function(self){if($B.$isinstance(self.obj,[_b_.bytes,_b_.bytearray])){return{
-ob_type:_b_.bytes,source:self.obj.source}}else if($B.imported.array){var array=$B.module_getattr($B.imported.array,'array')
+[$B.OB_TYPE]:_b_.bytes,source:self.obj.source}}else if($B.imported.array){var array=$B.module_getattr($B.imported.array,'array')
 if($B.$isinstance(self.obj,array)){
 return array.tp_funcs.tobytes(self.obj)}}
 $B.RAISE(_b_.TypeError,'cannot run tobytes with '+$B.class_name(self.obj))}
@@ -9243,7 +9234,7 @@ $B.set_func_names(memoryview,"builtins")})(__BRYTHON__)
 ;
 "use strict";
 (function($B){var _b_=$B.builtins,$N=_b_.None
-function make_new_set(type){var res={ob_type:type,$store:Object.create(null),$version:0,$used:0}
+function make_new_set(type){var res={[$B.OB_TYPE]:type,$store:Object.create(null),$version:0,$used:0}
 res[Symbol.iterator]=function*(){var version=res.$version
 for(var item of set_iter(res)){yield item
 if(res.$version !=version){$B.RAISE(_b_.RuntimeError,'Set changed size during iteration')}}}
@@ -9285,7 +9276,7 @@ var result=make_new_set()
 if(other_is_dict){for(let entry of set_iter_with_hash(so)){if(! _b_.dict.$contains(other,entry.item,entry.hash)){set_add(result,entry.item,entry.hash)}}
 return result}
 for(let entry of set_iter_with_hash(so)){if(! set_contains(other,entry.item,entry.hash)){set_add(result,entry.item,entry.hash)}}
-result.ob_type=$B.get_class(so)
+result[$B.OB_TYPE]=$B.get_class(so)
 return result}
 function set_difference_update(so,other){if(so===other){return set.tp_funcs.clear(so)}
 if($B.$isinstance(other,[set,frozenset])){for(let entry of set_iter_with_hash(other)){set_discard_entry(so,entry.item,entry.hash)}}else if($B.get_class(other)===_b_.dict){for(let entry of _b_.dict.$iter_items(other)){set_discard_entry(so,entry.key,entry.hash)}}else{
@@ -9435,7 +9426,7 @@ if(! $B.$isinstance(self,[set,frozenset])||
 var res=make_new_set()
 for(let entry of set_iter_with_hash(self)){if(! set_contains(other,entry.item,entry.hash)){set_add(res,entry.item,entry.hash)}}
 for(let entry of set_iter_with_hash(other)){if(! set_contains(self,entry.item,entry.hash)){set_add(res,entry.item,entry.hash)}}
-res.ob_type=$B.get_class(self)
+res[$B.OB_TYPE]=$B.get_class(self)
 return res}
 _b_.set.nb_or=function(self,other){if(! $B.$isinstance(self,[set,frozenset])||
 ! $B.$isinstance(other,[set,frozenset])){return _b_.NotImplemented}
@@ -9444,7 +9435,7 @@ _b_.set.tp_repr=function(self){$B.builtins_repr_check(set,arguments)
 return set_repr(self)}
 _b_.set.tp_hash=_b_.None
 _b_.set.tp_iter=function(self){return{
-ob_type:set_iterator,so:self,it:set_iter(self),version:self.$version}}
+[$B.OB_TYPE]:set_iterator,so:self,it:set_iter(self),version:self.$version}}
 _b_.set.tp_init=function(self,iterable){if(iterable===_b_.None){return _b_.None}
 $B.check_nb_args_no_kw('set',1,arguments,true)
 if(Object.keys(self.$store).length > 0){set.tp_funcs.clear(self)}
@@ -9631,7 +9622,7 @@ return surrogates}
 $B.String=function(s){var srg=$B.surrogates(s)
 return srg.length==0 ? s :$B.make_String(s,srg)}
 $B.make_String=function(s,surrogates){var res=new String(s)
-res.ob_type=str
+res[$B.OB_TYPE]=str
 res.surrogates=surrogates
 return res}
 function pypos2jspos(s,pypos){
@@ -9648,7 +9639,7 @@ function to_string(...args){if(args.length==1){return conv_str(args[0])}
 var res=[]
 for(var arg of args){res.push(conv_str(arg))}
 return res}
-function conv_str(obj){if(typeof obj=='string'){return obj}else if(obj.ob_type==str){return obj}else if($B.is_str(obj)){return obj.$brython_value}
+function conv_str(obj){if(typeof obj=='string'){return obj}else if(obj[$B.OB_TYPE]==str){return obj}else if($B.is_str(obj)){return obj.$brython_value}
 return $B.NULL}
 var str=_b_.str
 str.$is_sequence=true
@@ -9955,7 +9946,7 @@ h2 ^=Math.imul(h1 ^(h1 >>> 13),3266489909)
 return 4294967296*(2097151 & h2)+(h1 >>> 0)}
 _b_.str.tp_str=function(self){return to_string(self)}
 _b_.str.tp_iter=function(self){return{
-ob_type:$B.str_iterator,obj:self,len:_b_.str.mp_length(self),it:to_string(self)[Symbol.iterator](),index:0}}
+[$B.OB_TYPE]:$B.str_iterator,obj:self,len:_b_.str.mp_length(self),it:to_string(self)[Symbol.iterator](),index:0}}
 _b_.str.tp_new=function(cls,args,kw){if(cls===undefined){$B.RAISE(_b_.TypeError,"str.__new__(): not enough arguments")}
 $B.check_expected_keywords('str',kw,['encoding','errors'])
 var nb_kwargs=$B.str_dict_length(kw)
@@ -9973,7 +9964,7 @@ if(args.length > 1){if(encoding !==$B.NULL){$B.RAISE(_b_.TypeError,`argument for
 )}
 encoding=args[1]}
 if(cls===_b_.str){return str.$factory(arg,encoding,errors)}
-var res={ob_type:cls,$brython_value:str.$factory(arg,encoding,errors)}
+var res={[$B.OB_TYPE]:cls,$brython_value:str.$factory(arg,encoding,errors)}
 if($B.instance_has_dict(cls)){$B.init_dict(res)}
 return res}
 _b_.str.mp_length=function(self){var s=self
@@ -10502,7 +10493,7 @@ $B.str_len=_b_.str.mp_length
 var Interpolation=$B.make_builtin_class('string.templatelib.Interpolation')
 Interpolation.tp_flags=0b101000100000010 
 Interpolation.$factory=function(value,expression='',conversion=_b_.None,format_spec=''){return{
-ob_type:Interpolation,value,expression,conversion,format_spec}}
+[$B.OB_TYPE]:Interpolation,value,expression,conversion,format_spec}}
 Interpolation.tp_repr=function(self){var res='Interpolation(',items=[]
 for(var attr of['value','expression','conversion','format_spec']){items.push(`${_b_.repr(self[attr])}`)}
 return res+items.join(', ')+')'}
@@ -10526,11 +10517,11 @@ strings[strings.length-1]=_b_.str.sq_concat(
 strings[strings.length-1],item)}}
 if(expect_str){strings.push('')}
 return{
-ob_type:Template,strings,interpolations}}
+[$B.OB_TYPE]:Template,strings,interpolations}}
 var TemplateIter=$B.make_builtin_class('string.templatelib.TemplateIter')
 TemplateIter.tp_flags=0b101000110000010 
 Template.tp_iter=function(self){return{
-ob_type:TemplateIter,template:self,$counter:-1,$len:self.strings.length+self.interpolations.length}}
+[$B.OB_TYPE]:TemplateIter,template:self,$counter:-1,$len:self.strings.length+self.interpolations.length}}
 TemplateIter.tp_iter=function(self){return self}
 TemplateIter.tp_iternext=function*(self){self.$counter++
 if(self.$counter >=self.$len){return}
@@ -10546,12 +10537,12 @@ yield self.template.interpolations[rank]}}
 $B.set_func_names(TemplateIter,'builtins')
 Template.tp_new=function(cls,args,kw){if(! $B.str_dict_empty(kw)){$B.RAISE(_b_.TypeError,"Template.__new__ only accepts *args arguments")}
 var res=Template.$factory(...args)
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 return res}
 Template.sq_concat=function(self,other){if($B.get_class(other)!==Template){return _b_.NotImplemented}
 var last=self.strings.length-1
 return{
-ob_type:Template,strings:$B.fast_tuple([...self.strings.slice(0,last),_b_.str.sq_concat(self.strings[last],other.strings[0]),...other.strings.slice(1)]),interpolations:$B.fast_tuple([...self.interpolations,...other.interpolations])}}
+[$B.OB_TYPE]:Template,strings:$B.fast_tuple([...self.strings.slice(0,last),_b_.str.sq_concat(self.strings[last],other.strings[0]),...other.strings.slice(1)]),interpolations:$B.fast_tuple([...self.interpolations,...other.interpolations])}}
 Template.tp_repr=function(self){var strings='strings='+_b_.repr(self.strings)
 var interpolations='interpolations='+
 _b_.repr($B.fast_tuple(self.interpolations))
@@ -10887,7 +10878,7 @@ break}
 if(! $B.$isinstance(cls,_b_.type)){$B.RAISE(_b_.TypeError,"int.__new__(X): X is not a type object")}
 if(cls===bool){$B.RAISE(_b_.TypeError,"int.__new__(bool) is not safe, use bool.__new__()")}
 if(cls===int){return int.$factory(value,base)}
-var res={ob_type:cls,value:int.$factory(value,base)}
+var res={[$B.OB_TYPE]:cls,value:int.$factory(value,base)}
 if($B.instance_has_dict(cls)){$B.init_dict(res)}
 return res}
 var int_funcs=_b_.int.tp_funcs={}
@@ -10971,7 +10962,7 @@ value=quotient}
 while(res.length < len){res.push(0)}
 if(byteorder=="big"){res.reverse()}
 return{
-ob_type:_b_.bytes,source:res}}
+[$B.OB_TYPE]:_b_.bytes,source:res}}
 _b_.int.functions_or_methods=["__new__"]
 _b_.int.tp_methods=["conjugate","bit_length","bit_count","to_bytes","as_integer_ratio","__trunc__","__floor__","__ceil__","__round__","__getnewargs__","__format__","__sizeof__","is_integer","__float__"]
 _b_.int.classmethods=["from_bytes"]
@@ -11027,12 +11018,12 @@ $B.set_func_names(bool,"builtins")})(__BRYTHON__);
 $B.SIGN=Symbol('SIGN')
 const DBL_MANT_DIG=53,LONG_MAX=$B.MAX_VALUE,DBL_MAX_EXP=2**10,LONG_MIN=$B.MIN_VALUE,DBL_MIN_EXP=-1021
 function conv_num(x){if(typeof x=='number'){return x}else if(typeof x=='bigint'){return Number(x)}else if($B.is_int(x)){
-return conv_num($B.int_value(x))}else if(x.ob_type===_b_.float){return x.value}else if($B.$isinstance(x,_b_.float)){return x.value}
+return conv_num($B.int_value(x))}else if(x[$B.OB_TYPE]===_b_.float){return x.value}else if($B.$isinstance(x,_b_.float)){return x.value}
 return $B.NULL}
 function conv_number(...objs){var res=[]
 for(var obj of objs){res.push(conv_num(obj))}
 return res}
-var float_value=$B.float_value=function(obj){return obj.ob_type===float ? obj :fast_float(obj.value)}
+var float_value=$B.float_value=function(obj){return obj[$B.OB_TYPE]===float ? obj :fast_float(obj.value)}
 function copysign(x,y){var x1=Math.abs(x)
 var y1=y
 var sign=Math.sign(y1)
@@ -11163,7 +11154,7 @@ for(var i=0;i < s.length;i++){var x=arabic_digits.indexOf(s[i])
 if(x >-1){res+=x}else{
 res+=s[i]}}
 return res}
-var Float=$B.Float=function(value){this.ob_type=_b_.float
+var Float=$B.Float=function(value){this[$B.OB_TYPE]=_b_.float
 this.value=value}
 Float.prototype.valueOf=function(){return this.value}
 const fast_float=$B.fast_float=function(value){return new Float(value)}
@@ -11356,7 +11347,7 @@ return float.$hash_func(self)}
 _b_.float.tp_new=function(cls,args,kw){if(cls===_b_.float ||(cls.tp_init===float.tp_init)){if(_b_.dict.mp_length(kw)!=0){$B.RAISE(_b_.TypeError,'float() takes no keyword arguments')}}
 var[value]=$B.unpack_args('float',args,['value'],{value:0})
 if(cls===undefined){$B.RAISE(_b_.TypeError,"float.__new__(): not enough arguments")}else if(! $B.$isinstance(cls,_b_.type)){$B.RAISE(_b_.TypeError,"float.__new__(X): X is not a type object")}
-var res={ob_type:cls,value:float.$factory(value).value}
+var res={[$B.OB_TYPE]:cls,value:float.$factory(value).value}
 if($B.instance_has_dict(cls)){$B.init_dict(res)}
 return res}
 _b_.float.nb_negative=function(self){return fast_float(-self.value)}
@@ -11432,7 +11423,7 @@ float_funcs.from_number=function(cls,self){let $=$B.args('from_number',2,{cls:nu
 let number=$.number
 let res=null
 if($B.$isinstance(number,_b_.float)){res=float_value(number)
-res.ob_type=cls}else{
+res[$B.OB_TYPE]=cls}else{
 let klass=$B.get_class(number)
 let __float__=$B.search_in_mro(klass,'__float__')
 if(__float__){res=$B.$call(__float__,number)}else{
@@ -11441,7 +11432,7 @@ if(__index__){res=__index__(number)
 if($B.is_int(res)){res=fast_float(res)}else{
 $B.RAISE(_b_.TypeError,'__index__ returned non-int of type '+
 $B.class_name(res))}}}}
-if(res !==null){res.ob_type=cls
+if(res !==null){res[$B.OB_TYPE]=cls
 return res}
 $B.RAISE(_b_.TypeError,'TypeError: must be real number, not '+
 $B.class_name(number))}
@@ -11616,7 +11607,7 @@ ci_is_complex=1}else{
 ci.real=_b_.float.$factory(i)}
 if(ci_is_complex){cr.real=_b_.float.nb_subtract(cr.real,ci.imag)}
 if(cr_is_complex && i !=$B.NULL){ci.real=_b_.float.nb_add(ci.real,cr.imag)}
-let res={ob_type:cls,real:cr.real,imag:ci.real}
+let res={[$B.OB_TYPE]:cls,real:cr.real,imag:ci.real}
 if(cls !==complex){$B.init_dict(res)}
 return res}
 const max_precision=2**31-4
@@ -11678,7 +11669,7 @@ $B.warn(_b_.DeprecationWarning,`${class_name}.__complex__() must return a comple
 return res}
 return $B.NULL}
 var make_complex=$B.make_complex=function(real,imag){return{
-ob_type:complex,real:_b_.float.$factory(real),imag:_b_.float.$factory(imag ?? 0)}}
+[$B.OB_TYPE]:complex,real:_b_.float.$factory(real),imag:_b_.float.$factory(imag ?? 0)}}
 var c_1=make_complex(1,0)
 _b_.complex.nb_absolute=function(self){var _rf=isFinite(self.real.value),_if=isFinite(self.imag.value)
 if((_rf && isNaN(self.imag.value))||(_if && isNaN(self.real.value))||
@@ -11754,12 +11745,12 @@ $B.$hash(self.real),_b_.int.nb_multiply($B.$hash(self.imag),1000003)
 )}
 _b_.complex.tp_new=function(cls,args,kw){if(args.length > 1 ||_b_.dict.mp_length(kw)> 0){return complex_new(cls,args,kw)}
 if(args.length==0){let res=make_complex(0,0)
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 return res}
 var nb_args=args.length+$B.str_dict_length(kw)
 if(nb_args > 2){$B.RAISE(_b_.TypeError,`complex() takes at most 2 arguments (${nb_args} given)`
 )}else if(nb_args==0){res=make_complex(0,0)
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 $B.init_dict(res)
 return res}
 let arg=args[0]
@@ -11791,15 +11782,15 @@ second=parts[_imag]==""
 if(parts[_sign]||parts[_imag]){$B.RAISE(_b_.ValueError,'complex() arg is a malformed string')}
 first=to_num(parts[_real])
 second=$B.fast_float(0)}
-res={ob_type:cls,real:first,imag:second}
+res={[$B.OB_TYPE]:cls,real:first,imag:second}
 if(cls !==complex){$B.init_dict(res)}
 return res}
 let tmp=try_complex_special_method(arg)
-if(tmp !==$B.NULL){res={ob_type:cls,real:tmp.real,imag:tmp.imag}
-if(cls !==complex){$B.init_dict(res)}}else if($B.$isinstance(arg,complex)){res={ob_type:complex,real:arg.real,imag:arg.imag}}else if($B.$getattr(arg_class,'__float__',$B.NULL)!==$B.NULL ||
+if(tmp !==$B.NULL){res={[$B.OB_TYPE]:cls,real:tmp.real,imag:tmp.imag}
+if(cls !==complex){$B.init_dict(res)}}else if($B.$isinstance(arg,complex)){res={[$B.OB_TYPE]:complex,real:arg.real,imag:arg.imag}}else if($B.$getattr(arg_class,'__float__',$B.NULL)!==$B.NULL ||
 $B.$getattr(arg_class,'__index__',$B.NULL)!==$B.NULL){let num=$B.to_num(arg,['__float__','__index__'])
 let real=_b_.float.$factory(num.result)
-res={ob_type:cls,real,imag:$B.fast_float(0)}
+res={[$B.OB_TYPE]:cls,real,imag:$B.fast_float(0)}
 $B.init_dict(res)}else{
 $B.RAISE(_b_.TypeError,"complex() argument must be a string or a number, "+
 `not ${$B.get_name(arg_class)}"`
@@ -12261,7 +12252,7 @@ _b_.dict.tp_repr=function(self){$B.builtins_repr_check(dict,arguments)
 return dict_repr(self)}
 _b_.dict.tp_hash=_b_.None
 _b_.dict.tp_iter=function(self){return{
-ob_type:$B.dict_keyiterator,it:$B.dict_key_values(self),counter:0,dict_obj:self}}
+[$B.OB_TYPE]:$B.dict_keyiterator,it:$B.dict_key_values(self),counter:0,dict_obj:self}}
 _b_.dict.tp_init=function(self){let[args,kw]=$B.parse_args_kw('dict',arguments)
 args=Array.from(args).slice(1)
 return dict_init(self,args,kw)}
@@ -12289,7 +12280,7 @@ var dict_funcs=_b_.dict.tp_funcs={}
 dict_funcs.__class_getitem__=$B.$class_getitem
 dict_funcs.__reversed__=function(self){$B.meth_noargs("dict.__reversed__",arguments)
 return{
-ob_type:$B.dict_reversekeyiterator,it:_b_.dict.$iter_items_reversed(self),dict_obj:self}}
+[$B.OB_TYPE]:$B.dict_reversekeyiterator,it:_b_.dict.$iter_items_reversed(self),dict_obj:self}}
 dict_funcs.__sizeof__=function(self){$B.meth_noargs("dict.__sizeof__",arguments)
 return 48}
 dict_funcs.clear=function(self){
@@ -12326,10 +12317,10 @@ return dict.$getitem($.self,$.key,true)}catch(err){if($B.$isinstance(err,_b_.Key
 throw err}}}
 dict_funcs.items=function(self){$B.meth_noargs("dict.items",arguments)
 return{
-ob_type:$B.dict_items,dict_obj:self}}
+[$B.OB_TYPE]:$B.dict_items,dict_obj:self}}
 dict_funcs.keys=function(self){$B.meth_noargs("dict.keys",arguments)
 return{
-ob_type:$B.dict_keys,dict_obj:self}}
+[$B.OB_TYPE]:$B.dict_keys,dict_obj:self}}
 dict_funcs.pop=function(self){var $=$B.args("pop",3,{self:null,key:null,_default:null},arguments,{_default:$B.NULL})
 var self=$.self,key=$.key,_default=$._default
 dict_hash(key,self)
@@ -12374,7 +12365,7 @@ $copy_dict(self,kw)
 return _b_.None}
 dict_funcs.values=function(self){$B.meth_noargs("dict.values",arguments)
 return{
-ob_type:$B.dict_values,dict_obj:self}}
+[$B.OB_TYPE]:$B.dict_values,dict_obj:self}}
 _b_.dict.tp_methods=["__sizeof__","get","setdefault","pop","popitem","keys","items","values","update","clear","copy","__reversed__"
 ]
 _b_.dict.classmethods=["fromkeys","__class_getitem__"
@@ -12392,7 +12383,7 @@ items=$B.$list(items)
 return 'dict_items('+_b_.repr(items)+')'}
 $B.dict_items.tp_hash=_b_.None
 $B.dict_items.tp_iter=function(self){return{
-ob_type:$B.dict_itemiterator,counter:0,it:$B.dict_key_values(self.dict_obj),dict_obj:self.dict_obj}}
+[$B.OB_TYPE]:$B.dict_itemiterator,counter:0,it:$B.dict_key_values(self.dict_obj),dict_obj:self.dict_obj}}
 $B.dict_items.mp_length=function(self){return _b_.dict.mp_length(self.dict_obj)}
 $B.dict_items.sq_contains=function(self,obj){if(! $B.is_tuple(obj)||obj.length !=2){return false}
 var key=obj[0]
@@ -12404,7 +12395,7 @@ return $B.is_or_equals(result,value)}
 var dict_items_funcs=$B.dict_items.tp_funcs={}
 dict_items_funcs.__reversed__=function(self){$B.meth_noargs("dict_items.__reversed__",arguments)
 return{
-ob_type:$B.dict_reverseitemiterator,counter:0,it:dict.$iter_items_reversed(self.dict_obj),dict_obj:self.dict_obj}}
+[$B.OB_TYPE]:$B.dict_reverseitemiterator,counter:0,it:dict.$iter_items_reversed(self.dict_obj),dict_obj:self.dict_obj}}
 dict_items_funcs.isdisjoint=function(self,other){var items=Array.from(dict.$iter_items(self.dict_obj))
 .map(x=> $B.fast_tuple([x.key,x.value]))
 var self_as_set=$B.$call(_b_.set,items)
@@ -12422,14 +12413,14 @@ $B.dict_keys.tp_repr=function(self){var keys=Array.from(dict.$iter_items(self.di
 return `dict_keys([${keys}])`}
 $B.dict_keys.tp_hash=_b_.None
 $B.dict_keys.tp_iter=function(self){return{
-ob_type:$B.dict_keyiterator,counter:0,it:$B.dict_key_values(self.dict_obj),dict_obj:self.dict_obj}}
+[$B.OB_TYPE]:$B.dict_keyiterator,counter:0,it:$B.dict_key_values(self.dict_obj),dict_obj:self.dict_obj}}
 $B.dict_keys.mp_length=function(self){return dict.mp_length(self.dict_obj)}
 $B.dict_keys.sq_contains=function(self,value){for(var item of dict.$iter_items(self.dict_obj)){if($B.is_or_equals(item.key,value)){return true}}
 return false}
 var dict_keys_funcs=$B.dict_keys.tp_funcs={}
 dict_keys_funcs.__reversed__=function(self){$B.meth_noargs("dict_keys.__reversed__",arguments)
 return{
-ob_type:$B.dict_reversekeyiterator,it:_b_.dict.$iter_items_reversed(self.dict_obj),dict_obj:self.dict_obj}}
+[$B.OB_TYPE]:$B.dict_reversekeyiterator,it:_b_.dict.$iter_items_reversed(self.dict_obj),dict_obj:self.dict_obj}}
 dict_keys_funcs.isdisjoint=function(self,other){var keys=Array.from(dict.$iter_items(self.dict_obj)).map(x=> x.key)
 var self_as_set=$B.$call(_b_.set,keys)
 return _b_.set.tp_funcs.isdisjoint(self_as_set,other)}
@@ -12440,12 +12431,12 @@ $B.dict_keys.tp_getset=["mapping"]
 $B.dict_values.tp_repr=function(self){var values=Array.from(dict.$iter_items(self.dict_obj)).map(x=> x.value)
 return `dict_values([${values}])`}
 $B.dict_values.tp_iter=function(self){return{
-ob_type:$B.dict_valueiterator,counter:0,it:$B.dict_key_values(self.dict_obj),dict_obj:self.dict_obj}}
+[$B.OB_TYPE]:$B.dict_valueiterator,counter:0,it:$B.dict_key_values(self.dict_obj),dict_obj:self.dict_obj}}
 $B.dict_values.mp_length=function(self){return _b_.dict.mp_length(self.dict_obj)}
 var dict_values_funcs=$B.dict_values.tp_funcs={}
 dict_values_funcs.__reversed__=function(self){$B.meth_noargs("dict_values.__reversed__",arguments)
 return{
-ob_type:$B.dict_reversevalueiterator,counter:0,it:dict.$iter_items_reversed(self.dict_obj),dict_obj:self.dict_obj}}
+[$B.OB_TYPE]:$B.dict_reversevalueiterator,counter:0,it:dict.$iter_items_reversed(self.dict_obj),dict_obj:self.dict_obj}}
 dict_values_funcs.mapping_get=function(self){return $B.mappingproxy.tp_new($B.mappingproxy,[self.dict_obj],$B.empty_dict())}
 dict_values_funcs.mapping_set=_b_.None
 $B.dict_values.tp_methods=["__reversed__"]
@@ -12605,7 +12596,7 @@ var mappingproxy=$B.mappingproxy
 mappingproxy.$factory=function(obj){var res
 if($B.$isinstance(obj,dict)){res=dict.$to_obj(obj)}else{
 res=obj}
-res.ob_type=mappingproxy
+res[$B.OB_TYPE]=mappingproxy
 res.mapping=obj
 res[VERSION]=0
 return res}
@@ -12616,7 +12607,7 @@ $B.mappingproxy.tp_repr=function(self){return dict.tp_repr(self.mapping)}
 $B.mappingproxy.tp_hash=_b_.None
 $B.mappingproxy.tp_str=function(self){return $B.mappingproxy.tp_repr(self)}
 $B.mappingproxy.tp_iter=function(self){return{
-ob_type:$B.dict_keyiterator,it:$B.dict_key_values(self.mapping),counter:0,dict_obj:self.mapping}}
+[$B.OB_TYPE]:$B.dict_keyiterator,it:$B.dict_key_values(self.mapping),counter:0,dict_obj:self.mapping}}
 $B.mappingproxy.tp_new=function(cls,args,kw){kw=kw ?? $B.empty_dict()
 var nb_kwargs=$B.str_dict_length(kw)
 var nb_args=args.length+nb_kwargs
@@ -12630,7 +12621,7 @@ if(nb_kwargs > 1){$B.RAISE(_b_.TypeError,`mappingproxy() takes at most 1 keyword
 mapping=$B.str_dict_get(kw,'mapping')}else{
 mapping=args[0]}
 return{
-ob_type:cls,mapping}}
+[$B.OB_TYPE]:cls,mapping}}
 $B.mappingproxy.nb_inplace_or=function(self){}
 $B.mappingproxy.mp_length=function(self){return dict.mp_length(self.mapping)}
 $B.mappingproxy.mp_subscript=function(self,key){return dict.$getitem(self.mapping,key)}
@@ -12645,7 +12636,7 @@ mappingproxy_funcs.get=function(self,key,_default){if(dict.$contains(self.mappin
 return _default ?? _b_.None}
 mappingproxy_funcs.items=function(self){return _b_.dict.tp_funcs.items(self.mapping)}
 mappingproxy_funcs.keys=function(self){return{
-ob_type:$B.dict_keyiterator,counter:0,it:$B.dict_key_values(self.mapping),dict_obj:self.mapping}}
+[$B.OB_TYPE]:$B.dict_keyiterator,counter:0,it:$B.dict_key_values(self.mapping),dict_obj:self.mapping}}
 mappingproxy_funcs.values=function(self){return _b_.dict.tp_funcs.values(self.mapping)}
 $B.mappingproxy.functions_or_methods=["__new__"]
 $B.mappingproxy.tp_methods=["get","keys","values","items","copy","__reversed__"]
@@ -12681,7 +12672,7 @@ if(self.length > $B.max_array_size/other){$B.RAISE(_b_.OverflowError,`cannot fit
 `'${$B.class_name(other)}' into an index-sized integer`)}
 var res=[],$temp=self.slice(),len=$temp.length
 for(var i=0;i < other;i++){for(var j=0;j < len;j++){res.push($temp[j])}}
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 return res}else if($B.is_big_int(other)){$B.RAISE(_b_.OverflowError,`cannot fit `+
 `'${$B.class_name(other)}' into an index-sized integer`)}else{
 return _b_.NotImplemented}}
@@ -12697,7 +12688,7 @@ for(var i=start;i < stop;i++){if($B.is_or_equals($.x,self[i])){return i}}
 $B.RAISE(_b_.ValueError,_b_.repr($.x)+" is not in "+
 $B.class_name(self))}
 function mp_subscript(self,key){var klass=$B.get_class(self)
-var factory=function(list_res){list_res.ob_type=klass
+var factory=function(list_res){list_res[$B.OB_TYPE]=klass
 return list_res}
 if($B.$isinstance(key,_b_.slice)){return _b_.list.$getitem_slice(self,key)}
 try{
@@ -12773,11 +12764,11 @@ list.$getitem_slice=function(self,key){
 var klass=$B.$isinstance(self,tuple)? tuple :list
 if(key.start===_b_.None && key.stop===_b_.None &&
 key.step===_b_.None){let res=self.slice()
-res.ob_type=klass
+res[$B.OB_TYPE]=klass
 return res}
 let s=_b_.slice.$conv_for_seq(key,self.length)
 let res=[],items=self.valueOf(),pos=0,start=s.start,stop=s.stop,step=s.step
-res.ob_type=klass
+res[$B.OB_TYPE]=klass
 if(step > 0){if(stop <=start){return res}
 for(let i=start;i < stop;i+=step){res[pos++]=items[i]}
 return res}else{
@@ -12900,7 +12891,7 @@ var cl=$B.get_class(self[0]),i=self.length
 while(i--){if($B.get_class(self[i])!==cl){return false}}
 return cl}
 $B.$list=function(t){t=t ??[]
-t.ob_type=_b_.list
+t[$B.OB_TYPE]=_b_.list
 return t}
 var factory=function(obj){var $=$B.args(this.tp_name,0,{},arguments,null,'args','kw')
 var args=$.args,kw=$.kw
@@ -12910,12 +12901,13 @@ var klass=this
 if(args.length==0){return $B.$list([])}else if(args.length > 1){$B.RAISE(_b_.TypeError,`${this.tp_name} expected at most 1 argument, got ${args.length}`
 )}
 var obj=args[0]
-if(Array.isArray(obj)&&(obj.ob_type===list ||obj.ob_type===tuple)){
+if(Array.isArray(obj)&&(obj[$B.OB_TYPE]===list ||
+obj[$B.OB_TYPE]===tuple)){
 obj=obj.slice()
-obj.ob_type=klass
+obj[$B.OB_TYPE]=klass
 return obj}
 let res=Array.from($B.make_js_iterator(obj))
-res.ob_type=klass
+res[$B.OB_TYPE]=klass
 return res}
 list.$factory=function(){return factory.apply(list,arguments)}
 list.$unpack=function(obj){
@@ -12934,7 +12926,7 @@ return list.$setitem(self,key,value)}}
 _b_.list.tp_repr=function(self){$B.builtins_repr_check(list,arguments)
 return _repr(self)}
 _b_.list.tp_hash=_b_.None
-_b_.list.tp_iter=function(self){var res={ob_type:list_iterator,obj:self,index:0}
+_b_.list.tp_iter=function(self){var res={[$B.OB_TYPE]:list_iterator,obj:self,index:0}
 return res}
 _b_.list.tp_init=function(self){var $=$B.args('__init__',1,{self:null},arguments,null,'args','kw')
 var self=$.self,args=$.args,kw=$.kw
@@ -12951,7 +12943,7 @@ return _b_.None}
 _b_.list.tp_new=function(cls,args,kw){
 if(cls===undefined){$B.RAISE(_b_.TypeError,"list.__new__(): not enough arguments")}
 var res=[]
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 if($B.instance_has_dict(cls)){$B.init_dict(res)}
 return res}
 _b_.list.nb_inplace_add=function(){var $=$B.args("__iadd__",2,{self:null,x:null},arguments)
@@ -12975,7 +12967,7 @@ var list_funcs=_b_.list.tp_funcs={}
 list_funcs.__class_getitem__=function(cls,items){return $B.$class_getitem(cls,items)}
 list_funcs.__reversed__=function(self){$B.meth_noargs("list.__reversed__",arguments)
 return{
-ob_type:$B.list_reverseiterator,counter:self.length-1,items:self}}
+[$B.OB_TYPE]:$B.list_reverseiterator,counter:self.length-1,items:self}}
 list_funcs.__sizeof__=function(self){$B.meth_noargs("list.__sizeof__",arguments)
 return 40}
 list_funcs.append=function(self,x){$B.check_nb_args_no_kw("list.append",1,arguments,true)
@@ -13072,10 +13064,10 @@ if(self.index !==Infinity){self.index=index}
 return _b_.None}
 $B.tuple_iterator.tp_methods=["__length_hint__","__reduce__","__setstate__"]
 tuple.$factory=function(){var obj=factory.apply(tuple,arguments)
-obj.ob_type=tuple
+obj[$B.OB_TYPE]=tuple
 return obj}
 $B.fast_tuple=function(array){array=array ??[]
-array.ob_type=tuple
+array[$B.OB_TYPE]=tuple
 return array}
 function c_mul(a,b){var s=((parseInt(a)*b)& 0xFFFFFFFF).toString(16)
 return parseInt(s.substr(0,s.length-1),16)}
@@ -13092,10 +13084,10 @@ y=Number(BigInt.asIntN(32,y))}
 x=c_mul(1000003,x)^ y & 0xFFFFFFFF}
 return x}
 _b_.tuple.tp_iter=function(self){return{
-ob_type:$B.tuple_iterator,obj:self,index:0}}
+[$B.OB_TYPE]:$B.tuple_iterator,obj:self,index:0}}
 _b_.tuple.tp_new=function(cls,args,kw){if(cls===_b_.tuple){$B.check_no_kw('tuple',kw)}
 var self=[]
-self.ob_type=cls
+self[$B.OB_TYPE]=cls
 if($B.instance_has_dict(cls)){$B.init_dict(self)}
 args=args ??[]
 if(args.length > 0){if(args.length==1){for(var item of $B.make_js_iterator(args[0])){self.push(item)}}else{
@@ -13132,7 +13124,7 @@ $B.RAISE(_b_.TypeError,`sentinel() got an unexpected keyword argument '${k}'`
 let frame=$B.frame_obj.frame
 let module=frame[2]
 return{
-ob_type:_b_.sentinel,module,name,repr}}
+[$B.OB_TYPE]:_b_.sentinel,module,name,repr}}
 var sentinel_funcs=_b_.sentinel.tp_funcs={}
 sentinel_funcs.__copy__=function(self){return self}
 sentinel_funcs.__deepcopy__=function(self){return self}
@@ -13174,7 +13166,7 @@ return _b_.None}else if(obj===undefined){return _b_.None}else if(typeof obj=="bo
 return obj}else if(typeof obj=="string" ||obj instanceof String){return $B.String(obj)}else if(typeof obj=="number" ||obj instanceof Number){obj+=0 
 return Number.isInteger(obj)?
 obj :
-{ob_type:_b_.float,value:obj}}else if(Array.isArray(obj)||$B.exact_type(obj,_b_.list)||
+{[$B.OB_TYPE]:_b_.float,value:obj}}else if(Array.isArray(obj)||$B.exact_type(obj,_b_.list)||
 $B.exact_type(obj,_b_.tuple)){let res=_b_.list.$factory()
 for(var i=0,len=obj.length;i < len;i++){res.push($B.structuredclone2pyobj(obj[i]))}
 return res}else if(typeof obj=="object"){if(Object.getPrototypeOf(obj)===Object.prototype){if(! $B.$isinstance(obj,$B.JSObj)){return obj}
@@ -13192,7 +13184,7 @@ const JS_METHODS=new WeakMap()
 function*f(){}
 var Generator=Object.getPrototypeOf(f())
 var JSGenerator=$B.make_builtin_class('JavascriptGenerator')
-JSGenerator.$factory=function(js_gen){var res={ob_type:JSGenerator,js_gen}
+JSGenerator.$factory=function(js_gen){var res={[$B.OB_TYPE]:JSGenerator,js_gen}
 $B.init_dict(res)
 return res}
 JSGenerator.tp_iter=function(self){return self}
@@ -13222,7 +13214,7 @@ var then
 for(var o=jsobj;o !==null && then===undefined;o=Object.getPrototypeOf(o)){then=Object.getOwnPropertyDescriptor(o,'then')}
 if(jsobj instanceof Promise ||typeof then?.value=="function"){return jsobj}
 if(typeof jsobj==="function"){
-if(jsobj.ob_type !==undefined){return jsobj}
+if(jsobj[$B.OB_TYPE]!==undefined){return jsobj}
 _this=_this===undefined ? null :_this
 let made
 if(_this===null){made=JS_FUNCTIONS}else if(typeof _this==='object' ||typeof _this==='function'){made=JS_METHODS.get(_this)
@@ -13277,7 +13269,7 @@ var jsobj=[]
 memo=memo ?? new Map()
 memo.set(pyobj,jsobj)
 for(var item of pyobj){jsobj.push(pyobj2jsobj(item,memo))}
-delete jsobj.ob_type 
+delete jsobj[$B.OB_TYPE]
 return jsobj}
 if(has_type(klass,_b_.dict)){
 let jsobj={}
@@ -13339,7 +13331,7 @@ BOUND_METHODS.set(self,methods)}
 return methods}
 function convert_to_python(obj){
 if(obj===null ||obj===undefined){return $B.jsobj2pyobj(obj)}
-if(obj.ob_type){
+if(obj[$B.OB_TYPE]){
 return obj}
 if(Array.isArray(obj)){return _b_.list.$factory(obj.map(convert_to_python))}
 if($B.$isinstance(obj,$B.JSObj)){if(typeof obj=='number'){
@@ -13369,10 +13361,10 @@ $B.JSClass.tp_new=function(cls,args,kw){var kls=_b_.type.tp_new(cls,args,kw)
 kls.js_class=kls.tp_bases[0].js_class
 return kls}
 function jsclass2pyclass(js_class){
-var cls={ob_type:$B.JSClass,tp_bases:[],tp_name:js_class.name,tp_flags:$B.TPFLAGS.HEAPTYPE |$B.TPFLAGS.BASETYPE,js_class}
+var cls={[$B.OB_TYPE]:$B.JSClass,tp_bases:[],tp_name:js_class.name,tp_flags:$B.TPFLAGS.HEAPTYPE |$B.TPFLAGS.BASETYPE,js_class}
 $B.init_dict(cls)
 cls.tp_mro=$B.make_mro(cls)
-$B.set_to_dict(cls,'__new__',function(klass,...args){var res={ob_type:klass}
+$B.set_to_dict(cls,'__new__',function(klass,...args){var res={[$B.OB_TYPE]:klass}
 $B.init_dict(res)
 return res}
 )
@@ -13430,7 +13422,7 @@ return _b_.NotImplemented}}
 $B.JSObj.tp_hash=function(self){
 return _b_.object.tp_hash(self)}
 $B.JSObj.tp_iter=function(self){return{
-ob_type:js_iterator,obj:self,it:Object.keys(self)[Symbol.iterator](),length:Object.keys(self).length}}
+[$B.OB_TYPE]:js_iterator,obj:self,it:Object.keys(self)[Symbol.iterator](),length:Object.keys(self).length}}
 function is_plain(obj){if(obj===null ||typeof obj !='object'){return false}
 var proto=Object.getPrototypeOf(obj)
 return proto===Object.prototype ||proto===null}
@@ -13554,7 +13546,7 @@ if(test){console.log('    res',res)}
 return res}}
 JSObj_funcs.bind=function(_self,evt,func){
 var js_func=function(ev){try{
-return $B.$call(func,jsobj2pyobj(ev))}catch(err){if(err.ob_type !==undefined){$B.handle_error(err)}else{
+return $B.$call(func,jsobj2pyobj(ev))}catch(err){if(err[$B.OB_TYPE]!==undefined){$B.handle_error(err)}else{
 try{
 $B.$getattr($B.get_stderr(),"write")(err)}catch(err1){console.log(err)}}}}
 Object.defineProperty(_self,'$brython_events',{value:_self.$brython_events ||{},writable:true}
@@ -13598,7 +13590,7 @@ for(var value of self.it){yield jsobj2pyobj(value)}}
 $B.set_func_names($B.IterableJSObj,'builtins')
 var js_array_iterator=$B.make_builtin_class('JSArray_iterator')
 js_array_iterator.$factory=function(obj){return{
-ob_type:js_array_iterator,it:obj[Symbol.iterator]()}}
+[$B.OB_TYPE]:js_array_iterator,it:obj[Symbol.iterator]()}}
 js_array_iterator.tp_iter=function(self){return self}
 js_array_iterator.tp_iternext=function*(self){for(var item of self.it){yield jsobj2pyobj(item)}}
 $B.set_func_names(js_array_iterator,'builtins')
@@ -13725,7 +13717,7 @@ var args=[instance].concat(extra_args)
 init_func.apply(null,args)}}
 return instance}
 $B.JSMeta.tp_getattro=function(cls,attr){if(cls[attr]!==undefined){return cls[attr]}else if($B.JSMeta[attr]!==undefined){if(attr=='__new__'){return function(){var res=new cls.$js_func(...Array.from(arguments).slice(1))
-res.ob_type=cls
+res[$B.OB_TYPE]=cls
 return res}}
 return $B.JSMeta[attr]}else{
 return _b_.type.tp_getattro(cls,attr)}}
@@ -13754,7 +13746,7 @@ var new_js_class=Function('cl_dict','bases',body)(cl_dict,bases)
 new_js_class.prototype=Object.create(bases[0].$js_func.prototype)
 new_js_class.prototype.constructor=new_js_class
 Object.defineProperty(new_js_class,'$js_func',{value:bases[0].$js_func})
-new_js_class.ob_type=$B.JSMeta
+new_js_class[$B.OB_TYPE]=$B.JSMeta
 new_js_class.tp_bases=[bases[0]]
 new_js_class.__mro__=[bases[0],_b_.object]
 new_js_class.__qualname__=new_js_class.__name__=class_name
@@ -13775,7 +13767,7 @@ $B.JSFunction.tp_descr_get=function(self,obj){if(obj===$B.NULL){return self}
 return $B.$call($B.method,self,obj)}
 $B.JSFunction.tp_call=function(self,...args){return self(...args)}
 $B.JSFunction.tp_new=function(cls,args,kw){var[name,bases,dict]=args
-var cls={ob_type:$B.JSConstructor,tp_name:name,tp_bases:bases}
+var cls={[$B.OB_TYPE]:$B.JSConstructor,tp_name:name,tp_bases:bases}
 $B.set_dict(cls,dict)
 cls.tp_mro=[cls,_b_.object]
 return cls}
@@ -13793,7 +13785,7 @@ value[$B.func_attrs.__name__]=attr
 value[$B.func_attrs.__qualname__]=attr
 Object.defineProperty(new_func,'$function_infos',{value,writable:true}
 )
-new_func.ob_type=$B.builtin_function_or_method
+new_func[$B.OB_TYPE]=$B.builtin_function_or_method
 new_func.__name__='new'
 return new_func}
 $B.JSFunction.tp_methods=["__getattr__","new"]})(__BRYTHON__);
@@ -13803,7 +13795,7 @@ $B.JSFunction.tp_methods=["__getattr__","new"]})(__BRYTHON__);
 var _b_=$B.builtins
 var $GeneratorReturn={}
 $B.generator_return=function(value){return{
-ob_type:$GeneratorReturn,value:value}}
+[$B.OB_TYPE]:$GeneratorReturn,value:value}}
 $B.generator=$B.make_builtin_class("generator")
 $B.generator.$factory=function(func,name){
 var res=function(){var gen=func.apply(null,arguments)
@@ -13811,7 +13803,7 @@ gen.$name=name ||'generator'
 gen.$func=func
 gen.$has_run=false
 return{
-ob_type:$B.generator,js_gen:gen}}
+[$B.OB_TYPE]:$B.generator,js_gen:gen}}
 res.$infos=func.$infos
 res.$is_genfunc=true
 res.$name=name
@@ -13828,7 +13820,7 @@ return{done:true,value}}}
 js_gen.$name=name
 js_gen.$has_run=false
 return{
-ob_type:$B.generator,js_gen}}
+[$B.OB_TYPE]:$B.generator,js_gen}}
 $B.generator.tp_repr=function(self){var name=self.js_gen.$name ||'generator'
 if(self.js_gen.$func && self.js_gen.$func.$infos){name=self.js_gen.$func.$infos.__qualname__}
 return `<generator object ${name}>`}
@@ -13881,7 +13873,7 @@ $B.frame_obj=save_frame_obj
 throw err}
 if($B.frame_obj !==null && $B.frame_obj.frame===self.$frame){$B.leave_frame()}
 $B.frame_obj=save_frame_obj
-if(res.value && res.value.ob_type===$GeneratorReturn){gen.$finished=true
+if(res.value && res.value[$B.OB_TYPE]===$GeneratorReturn){gen.$finished=true
 return{done:true,value:res.value.value}}
 gen.gi_running=false
 return res}
@@ -13910,7 +13902,7 @@ $B.set_func_names($B.generator,"builtins")
 $B.async_generator=$B.make_builtin_class("async_generator")
 $B.async_generator.$factory=function(func){var f=function(){var gen=func.apply(null,arguments)
 var res=Object.create(null)
-res.ob_type=$B.async_generator
+res[$B.OB_TYPE]=$B.async_generator
 res.js_gen=gen
 res.ag_running=false
 return res}
@@ -14008,7 +14000,7 @@ var $mouseCoords=$B.$mouseCoords=function(ev){if(ev.type.startsWith("touch")){le
 res.x=ev.touches[0].screenX
 res.y=ev.touches[0].screenY
 res.__getattr__=function(attr){return this[attr]}
-res.ob_type="MouseCoords"
+res[$B.OB_TYPE]="MouseCoords"
 return res}
 var posx=0,posy=0
 if(!ev){ev=_window.event}
@@ -14021,7 +14013,7 @@ let res={}
 res.x=posx
 res.y=posy
 res.__getattr__=function(attr){return this[attr]}
-res.ob_type="MouseCoords"
+res[$B.OB_TYPE]="MouseCoords"
 return res}
 $B.$isNode=function(o){
 return(
@@ -14049,7 +14041,7 @@ for(let attr of $DOMEventAttrs_IE){if(obj[attr]===undefined){return false}}
 return true}
 var $NodeTypes={1:"ELEMENT",2:"ATTRIBUTE",3:"TEXT",4:"CDATA_SECTION",5:"ENTITY_REFERENCE",6:"ENTITY",7:"PROCESSING_INSTRUCTION",8:"COMMENT",9:"DOCUMENT",10:"DOCUMENT_TYPE",11:"DOCUMENT_FRAGMENT",12:"NOTATION"}
 var Attributes=$B.make_builtin_class("Attributes")
-Attributes.$factory=function(elt){return{ob_type:Attributes,elt:elt}}
+Attributes.$factory=function(elt){return{[$B.OB_TYPE]:Attributes,elt:elt}}
 Attributes.sq_contains=function(){var $=$B.args("__getitem__",2,{self:null,key:null},arguments)
 if($.self.elt instanceof SVGElement){return $.self.elt.hasAttributeNS(null,$.key)}else if(typeof $.self.elt.hasAttribute=="function"){return $.self.elt.hasAttribute($.key)}
 return false}
@@ -14100,7 +14092,7 @@ return DOMEvent.tp_new(DOMEvent,[evt_name])}
 DOMEvent.tp_new=function(cls,args,kw){var[evt_name]=$B.unpack_args('DOMEvent',args,['evt_name'],{})
 $B.check_kw_empty('DOMEvent',kw)
 var ev=new Event(evt_name)
-ev.ob_type=DOMEvent
+ev[$B.OB_TYPE]=DOMEvent
 if(ev.preventDefault===undefined){ev.preventDefault=function(){ev.returnValue=false}}
 if(ev.stopPropagation===undefined){ev.stopPropagation=function(){ev.cancelBubble=true}}
 return ev}
@@ -14141,14 +14133,14 @@ func.$infos={__name__:res.name,__qualname__:res.name}
 return func}
 return convertDomValue(res)}
 return $B.NULL}
-var $DOMEvent=$B.$DOMEvent=function(ev){ev.ob_type=DOMEvent
+var $DOMEvent=$B.$DOMEvent=function(ev){ev[$B.OB_TYPE]=DOMEvent
 ev.$no_dict=true
 if(ev.preventDefault===undefined){ev.preventDefault=function(){ev.returnValue=false}}
 if(ev.stopPropagation===undefined){ev.stopPropagation=function(){ev.cancelBubble=true}}
 return ev}
 $B.set_func_names(DOMEvent,"browser")
 var Clipboard=$B.make_builtin_class('Clipboard')
-Clipboard.$factory=function(data){var res={ob_type :Clipboard,data :data}
+Clipboard.$factory=function(data){var res={[$B.OB_TYPE]:Clipboard,data :data}
 $B.init_dict(res)
 return res}
 Clipboard.mp_subscript=function(self,name){return self.data.getData(name)}
@@ -14223,7 +14215,7 @@ if(attr=="select" && self.nodeType==1 &&
 return _b_.None}
 return DOMNode.select(self,selector)}}
 if(attr=="query" && self.nodeType==Node.DOCUMENT_NODE){
-let res={ob_type:Query,_keys :$B.$list([]),_values :{}}
+let res={[$B.OB_TYPE]:Query,_keys :$B.$list([]),_values :{}}
 let qs=location.search.substr(1).split('&')
 if(location.search !=""){for(let i=0;i < qs.length;i++){let pos=qs[i].search("="),elts=[qs[i].substr(0,pos),qs[i].substr(pos+1)],key=decodeURIComponent(elts[0]),value=decodeURIComponent(elts[1])
 if(res._keys.indexOf(key)>-1){res._values[key].push(value)}else{
@@ -14235,7 +14227,7 @@ var test=false
 var property=self[attr]
 if(test){console.log('attr',attr,'of',self)
 console.log('property',property,'klass',klass)}
-if(property !==undefined && self.ob_type &&
+if(property !==undefined && self[$B.OB_TYPE]&&
 klass.__module__ !="browser.html" &&
 klass.__module__ !="browser.svg" &&
 ! klass.$webcomponent){var from_class=$B.$getattr(klass,attr,null)
@@ -14255,9 +14247,9 @@ if(property===undefined){
 if(self.tagName){var ce=customElements.get(self.tagName.toLowerCase())
 if(ce !==undefined && ce.$cls !==undefined){
 var save_class=$B.get_class(self)
-self.ob_type=ce.$cls
+self[$B.OB_TYPE]=ce.$cls
 let res=_b_.object.tp_getattro(self,attr)
-self.ob_type=save_class
+self[$B.OB_TYPE]=save_class
 if(res !==$B.NULL){return res}}}
 return _b_.object.tp_getattro(self,attr)}
 var res=property
@@ -14265,11 +14257,11 @@ if(res !==undefined){if(res===null){return res}
 if(typeof res==="function"){if(test){console.log('property is function')}
 if($B.PYOBJ_MAP.has(res)){if(test){console.log('return from PYOBJ_MAP')}
 return $B.PYOBJ_MAP.get(res)}
-if(self.ob_type && self.ob_type.$webcomponent){var class_func=$B.$getattr($B.get_class(self),attr,null)
+if(self[$B.OB_TYPE]&& self[$B.OB_TYPE].$webcomponent){var class_func=$B.$getattr($B.get_class(self),attr,null)
 if(test){console.log('web component, method',class_func)}
 if(class_func !==null){
 let method=res.bind(self)
-method.ob_type=webcomp_method
+method[$B.OB_TYPE]=webcomp_method
 method.m_func=class_func
 method.m_self=self
 return method}}
@@ -14381,7 +14373,7 @@ var DOMNode_funcs=DOMNode.tp_funcs={}
 DOMNode_funcs.attach=function(self,other){
 if(self.nodeType==Node.DOCUMENT_NODE){self=self.body}
 if($B.$isinstance(other,TagSum)){for(var i=0;i < other.children.length;i++){self.appendChild(other.children[i])}}else if(typeof other=="string" ||typeof other=="number"){var txt=document.createTextNode(other.toString())
-self.appendChild(txt)}else if(other.ob_type===$B.module_getattr($B.imported['browser.html'],'IFRAME')){console.log('attach FRAME')
+self.appendChild(txt)}else if(other[$B.OB_TYPE]===$B.module_getattr($B.imported['browser.html'],'IFRAME')){console.log('attach FRAME')
 self.appendChild(other.$target)}else if(other instanceof Node){self.appendChild(other)}else{
 try{
 var items=_b_.list.$factory(other)
@@ -14403,7 +14395,7 @@ var self=$.self,event=$.event,func=$.func,options=$.options
 if(func===_b_.None){
 return function(f){return DOMNode.tp_funcs.bind(self,event,f)}}
 var callback=(function(f){return function(ev){try{
-return $B.$call(f,$DOMEvent(ev))}catch(err){if(err.ob_type !==undefined){$B.handle_error(err)}else{
+return $B.$call(f,$DOMEvent(ev))}catch(err){if(err[$B.OB_TYPE]!==undefined){$B.handle_error(err)}else{
 try{
 $B.$getattr($B.get_stderr(),"write")(err)}catch(err1){console.log(err)}}}}}
 )(func)
@@ -14595,7 +14587,7 @@ var Query_iterator=$B.make_builtin_class("query string iterator")
 Query_iterator.tp_iter=function(self){return self}
 Query_iterator.tp_iternext=function*(self){for(var key of self.it){yield key}}
 Query.tp_iter=function(self){return{
-ob_type:Query_iterator,obj:self,it:Object.keys(self._values)[Symbol.iterator]()}}
+[$B.OB_TYPE]:Query_iterator,obj:self,it:Object.keys(self._values)[Symbol.iterator]()}}
 Query.mp_ass_subscript=function(self,key,value){self._values[key]=[value]
 return _b_.None}
 Query.tp_repr=function(self){
@@ -14619,7 +14611,7 @@ Query.tp_methods=["getfirst","getlist","getvalue","keys"]
 $B.set_func_names(Query,"<dom>")
 var TagSum=$B.make_builtin_class("TagSum")
 TagSum.$factory=function(){return{
-ob_type:TagSum,children:[]}}
+[$B.OB_TYPE]:TagSum,children:[]}}
 TagSum.sq_concat=function(self,other){if($B.get_class(other)===TagSum){self.children=self.children.concat(other.children)}else if($B.$isinstance(other,[_b_.str,_b_.int,_b_.float,_b_.dict,_b_.set,_b_.list])){self.children=self.children.concat(
 DOMNode.$factory(document.createTextNode(other)))}else{
 self.children.push(other)}
@@ -14710,7 +14702,7 @@ _b_.str.$factory(key)+')')}
 keys.push(key)
 let missing=$B.make_type('missing')
 missing.$factory=function(){return{
-ob_type:missing}}
+[$B.OB_TYPE]:missing}}
 $B.finalize_type(missing)
 try{
 let v=$B.$call($B.$getattr(subject,"get"),key,missing)
@@ -14772,7 +14764,7 @@ coroutine.tp_repr=function(self){if(self.$func.$function_infos){return "<corouti
 return "<coroutine object>"}}
 $B.coroutine.tp_finalize=function(self){}
 $B.coroutine.am_await=function(self){return{
-ob_type:$B.coroutine_wrapper,coroutine:self,state:'created'}}
+[$B.OB_TYPE]:$B.coroutine_wrapper,coroutine:self,state:'created'}}
 var coroutine_funcs=$B.coroutine.tp_funcs={}
 coroutine_funcs.__class_getitem__=function(self){}
 coroutine_funcs.__name___get=function(self){}
@@ -14848,7 +14840,7 @@ made=[]}
 $B.make_async=func=>{
 if(func.$is_genfunc){return func}
 var f=function(){var args=arguments
-var res={ob_type:coroutine,$args:args,$func:func}
+var res={[$B.OB_TYPE]:coroutine,$args:args,$func:func}
 if($B.frame_obj !==null){var frame=$B.frame_obj.frame
 res.$lineno=frame.$lineno
 if(made.length==0){queueMicrotask(watch_unstarted)}
@@ -14858,7 +14850,7 @@ f.$function_infos=func.$function_infos
 f.$is_func=true
 f.$is_async=true
 f.$args_parser=func.$args_parser
-f.ob_type=$B.function
+f[$B.OB_TYPE]=$B.function
 f.__annotate__=func.__annotate__
 $B.init_dict(f)
 return f}
@@ -14929,7 +14921,7 @@ $B.module.tp_init=function(self){var $=$B.args('__init__',3,{self:null,name:null
 var self=$.self
 $B.module_setattr(self,'__name__',$.name)
 $B.module_setattr(self,'__doc__',$.doc)}
-$B.module.tp_new=function(cls,args,kw){var res={ob_type:cls}
+$B.module.tp_new=function(cls,args,kw){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 return res}
 $B.module.tp_setattro=function(self,attr,value){
@@ -15012,7 +15004,7 @@ $B.addToImported=function(name,modobj){var module=$B.imported[name]
 if(modobj===undefined){$B.RAISE(_b_.ImportError,'imported not set by module')}
 for(var attr in modobj){if(typeof modobj[attr]=="function" && ! modobj[attr].$infos){modobj[attr].$infos={__module__:name,__name__:attr,__qualname__:attr,__code__:{co_filename:modobj.__file__,co_code:modobj[attr]+'',co_flags:$B.COMPILER_FLAGS.OPTIMIZED |$B.COMPILER_FLAGS.NEWLOCALS}}
 modobj[attr].$in_js_module=true
-modobj[attr].ob_type=modobj[attr].ob_type ?? $B.function
+modobj[attr][$B.OB_TYPE]=modobj[attr][$B.OB_TYPE]?? $B.function
 $B.init_dict(modobj[attr])
 $B.add_function_infos(modobj,attr,name,attr)}else if($B.$isinstance(modobj[attr],_b_.type)){if($B.get_dict(modobj[attr])){if($B.get_from_dict(modobj[attr],'__module__',$B.NULL)===
 $B.NULL){$B.set_to_dict(modobj[attr],'__module__',name)}}}
@@ -15025,7 +15017,7 @@ var new_keys=(new Set(Object.keys(globalThis))).difference(keys_before)
 var modobj=$B.imported[mod_name]
 if(modobj===undefined){console.log('_module',_module,mod_name)
 $B.RAISE(_b_.ImportError,'imported not set by module')}
-modobj.ob_type=Module
+modobj[$B.OB_TYPE]=Module
 $B.module_setattr(modobj,'__name__',mod_name)
 for(var new_key of new_keys){modobj[new_key]=globalThis[new_key]
 delete globalThis[new_key]}
@@ -15086,7 +15078,7 @@ throw err}}
 $B.run_py=run_py 
 $B.run_js=run_js
 var ModuleSpec=$B.ModuleSpec=$B.make_builtin_class("ModuleSpec")
-ModuleSpec.$factory=function(fields){var spec={ob_type:ModuleSpec}
+ModuleSpec.$factory=function(fields){var spec={[$B.OB_TYPE]:ModuleSpec}
 $B.init_dict(spec)
 for(var field in fields){$B.set_to_dict(spec,field,fields[field])}
 if(! fields.hasOwnProperty('loader')){console.log('no loader',fields)
@@ -15105,7 +15097,7 @@ parts.pop()
 return parts.join(".")}
 var VFSFinder=$B.make_builtin_class("VFSFinder")
 VFSFinder.$factory=function(){return{
-ob_type:VFSFinder}}
+[$B.OB_TYPE]:VFSFinder}}
 var VFSFinder_funcs=VFSFinder.tp_funcs={}
 VFSFinder_funcs.find_spec=function(cls,fullname){var stored,is_package,timestamp
 if(!$B.use_VFS){return _b_.None}
@@ -15122,7 +15114,7 @@ VFSFinder.classmethods=["find_spec"]
 $B.set_func_names(VFSFinder,"<import>")
 const VFSLoader=$B.make_builtin_class("VFSLoader")
 VFSLoader.$factory=function(){return{
-ob_type:VFSLoader}}
+[$B.OB_TYPE]:VFSLoader}}
 var VFSLoader_funcs=VFSLoader.tp_funcs={}
 VFSLoader_funcs.create_module=function(){
 return _b_.None}
@@ -15195,7 +15187,7 @@ VFSLoader.tp_methods=["create_module","exec_module"]
 $B.set_func_names(VFSLoader,"builtins")
 var StdlibStaticFinder=$B.make_builtin_class("StdlibStaticFinder")
 StdlibStaticFinder.$factory=function(){return{
-ob_type:StdlibStaticFinder}}
+[$B.OB_TYPE]:StdlibStaticFinder}}
 var StdlibStaticFinder_funcs=StdlibStaticFinder.tp_funcs={}
 StdlibStaticFinder_funcs.find_spec=function(self,fullname){
 if($B.stdlib && $B.get_option('static_stdlib_import')){var address=$B.stdlib[fullname]
@@ -15218,7 +15210,7 @@ StdlibStaticFinder.classmethods=["find_spec"]
 $B.set_func_names(StdlibStaticFinder,"<import>")
 var PathFinder=$B.make_builtin_class("PathFinder")
 PathFinder.$factory=function(){return{
-ob_type:PathFinder}}
+[$B.OB_TYPE]:PathFinder}}
 var PathFinder_funcs=PathFinder.tp_funcs={}
 PathFinder_funcs.find_spec=function(cls,fullname,path){var test=false 
 if(test){console.log('find_spec',fullname,'path',path)}
@@ -15247,7 +15239,7 @@ $B.set_func_names(PathFinder,"<import>")
 function is_abs(path){return path.startsWith('http://')||path.startsWith('https://')}
 var PathEntryFinder=$B.make_builtin_class("PathEntryFinder")
 PathEntryFinder.$factory=function(path_entry,hint){return{
-ob_type:PathEntryFinder,path_entry:path_entry,hint:hint}}
+[$B.OB_TYPE]:PathEntryFinder,path_entry:path_entry,hint:hint}}
 var PathEntryFinder_funcs=PathEntryFinder.tp_funcs={}
 PathEntryFinder_funcs.find_spec=function(self,fullname){
 var test=false 
@@ -15284,7 +15276,7 @@ PathEntryFinder.tp_methods=["find_spec"]
 $B.set_func_names(PathEntryFinder,"builtins")
 var PathLoader=$B.make_builtin_class("PathLoader")
 PathLoader.$factory=function(){return{
-ob_type:PathLoader}}
+[$B.OB_TYPE]:PathLoader}}
 var PathLoader_funcs=PathLoader.tp_funcs={}
 PathLoader_funcs.create_module=function(){
 return _b_.None}
@@ -15523,7 +15515,7 @@ if(mod_name==="__future__"){
 var exc=$B.EXC(_b_.SyntaxError,"future feature "+name+" is not defined")
 throw exc}
 var $frame=[mod_name,modobj,mod_name,modobj],suggestion=$B.offer_suggestions_for_name_error($err3,$frame)
-if($err3.$py_error){$err3.ob_type=_b_.ImportError
+if($err3.$py_error){$err3[$B.OB_TYPE]=_b_.ImportError
 $err3.args[0]=`cannot import name '${name}' `+
 `from '${mod_name}'`
 if(modobj.__file__){$err3.args[0]+=` (${modobj.__file__})`}
@@ -15578,7 +15570,7 @@ $B.lazy_import.tp_methods=["resolve"]
 $B.LAZY_IMPORTS=Symbol('LAZY_IMPORTS')
 $B._lazy_import=function(mod_name,fromlist,aliases,locals,inum){let test=false 
 if(test){console.log('lazy import',mod_name)}
-let obj={ob_type:$B.lazy_import,frame:$B.frame_obj.frame,builtins:_b_,name:mod_name,fromlist}
+let obj={[$B.OB_TYPE]:$B.lazy_import,frame:$B.frame_obj.frame,builtins:_b_,name:mod_name,fromlist}
 locals[$B.LAZY_IMPORTS]=locals[$B.LAZY_IMPORTS]??{}
 _b_.set.tp_funcs.add($B.lazy_modules,mod_name)
 let alias=mod_name
@@ -15596,7 +15588,7 @@ if(test){console.log('lazy import',mod_name,fromlist,'locals',locals)}
 if(Object.hasOwn($B.imported,mod_name)){return $B.$import_from(mod_name,fromlist,aliases,level,locals,inum)}
 locals[$B.LAZY_IMPORTS]=locals[$B.LAZY_IMPORTS]??{}
 _b_.set.tp_funcs.add($B.lazy_modules,mod_name)
-for(let name of fromlist){let obj={ob_type:$B.lazy_import,frame:$B.frame_obj.frame,builtins:_b_,module:mod_name,name}
+for(let name of fromlist){let obj={[$B.OB_TYPE]:$B.lazy_import,frame:$B.frame_obj.frame,builtins:_b_,module:mod_name,name}
 let alias=name
 if(Object.hasOwn(aliases,name)){alias=aliases[name][1]}
 Object.defineProperty(locals,alias,{enumerable:true,configurable:true,get(){if(! Object.hasOwn(locals[$B.LAZY_IMPORTS],alias)){if(test){console.log(alias,'not in locals[lazy import], frame',$B.frame_obj)}
@@ -15618,7 +15610,7 @@ function optimize_import_for_path(path,filetype){if(path.slice(-1)!="/"){path=pa
 var value=(filetype=='none')? _b_.None :
 url_hook(path,filetype)
 $B.path_importer_cache[path]=value}
-var Loader={ob_type:_b_.type,__mro__:[_b_.object],__name__ :"Loader"}
+var Loader={[$B.OB_TYPE]:_b_.type,__mro__:[_b_.object],__name__ :"Loader"}
 var _importlib_module=Module.$factory('_importlib',_b_.None)
 $B.assign_dict(_importlib_module,{__name__ :"_importlib",Loader:Loader,VFSFinder:VFSFinder,StdlibStatic:StdlibStaticFinder,ImporterPath:PathFinder,UrlPathFinder:url_hook,optimize_import_for_path :optimize_import_for_path}
 )
@@ -15716,7 +15708,7 @@ self.setAttribute(arg,$B.pyobj2jsobj(value))}catch(err){$B.RAISE(_b_.ValueError,
 cls.tp_new=function(cls){
 var res=document.createElement(tagName)
 if(cls !==html[tagName]){
-res.ob_type=cls}
+res[$B.OB_TYPE]=cls}
 return res}
 cls_funcs.__rmul__=function(self,num){return $B.DOMNode.nb_multiply(self,num)}
 $B.set_func_names(cls,"browser.html")
@@ -15735,6 +15727,7 @@ if(k.tp_name=='IFRAME'){
 return new Proxy(res,{get(target,prop){console.log('get IFRAME attr',prop)
 try{
 switch(prop){case 'ob_type':
+case $B.OB_TYPE:
 return k
 case '$target':
 return target
@@ -15801,7 +15794,7 @@ return $B.jsobj2pyobj($B.js_this)},Array:$B.js_array,Date:globalThis.Date,
 extends:function(js_constr){if((!js_constr.$js_func)||
 ! js_constr.$js_func.toString().startsWith('class ')){console.log(js_constr)
 $B.RAISE(_b_.TypeError,'argument of extend must be a Javascript class')}
-js_constr.ob_type=_b_.type
+js_constr[$B.OB_TYPE]=_b_.type
 return function(obj){obj.tp_bases.splice(0,0,js_constr)
 obj.__mro__.splice(0,0,js_constr)
 return obj}},import_js:function(){
@@ -15847,7 +15840,7 @@ var is=$B.module_getattr($B.imported.javascript,'import_scripts')
 is(refs,callback,loaded)}
 )
 document.body.appendChild(script)}else{
-return $B.$call(callback,...loaded)}},JSObject:$B.JSObj,JSON:{ob_type:$B.make_builtin_class("JSON")},jsobj2pyobj:function(obj){return $B.jsobj2pyobj(obj)},load:function(script_url){console.log('"javascript.load" is deprecrated. '+
+return $B.$call(callback,...loaded)}},JSObject:$B.JSObj,JSON:{[$B.OB_TYPE]:$B.make_builtin_class("JSON")},jsobj2pyobj:function(obj){return $B.jsobj2pyobj(obj)},load:function(script_url){console.log('"javascript.load" is deprecrated. '+
 'Use browser.load instead.')
 var file_obj=$B.builtins.open(script_url)
 var content=$B.$getattr(file_obj,'read')()
@@ -15872,7 +15865,7 @@ return write_big(value)},space)}}
 )
 modules.javascript.UndefinedType.__module__='javascript'
 var $io=$B.$io=$B.make_builtin_class("io")
-$io.$factory=function(out){var res={ob_type:$io,out,encoding:'utf-8'}
+$io.$factory=function(out){var res={[$B.OB_TYPE]:$io,out,encoding:'utf-8'}
 $B.init_dict(res)
 return res}
 var $io_funcs=$io.tp_funcs={}
@@ -15937,7 +15930,7 @@ $io.$factory("log"),stdout:$io.$factory("log"),stdin:{__get__:function(){return 
 return _b_.None}},__set__:function(){$B.RAISE(_b_.TypeError,"Read only property 'sys.vfs'")}}}
 var WarningMessage=$B.make_builtin_class("WarningMessage")
 WarningMessage.$factory=function(){var $=$B.make_args("WarningMessage",8,{message:null,category:null,filename:null,lineno:null,file:null,line:null,source:null},['message','category','filename','lineno','file','line','source'],arguments,{filename:_b_.None,file:_b_.None,line:_b_.None,source:_b_.None},null,null)
-var res={ob_type:WarningMessage}
+var res={[$B.OB_TYPE]:WarningMessage}
 $B.assign_dict(res,{message:$.message,category:$.category,filename:$.filename,lineno:$.lineno,file:$.file,line:$.line,source:$.source,_category_name:_b_.bool.$factory($.category)?
 $B.$getattr($.category,"__name__"):_b_.None}
 )}
@@ -15964,7 +15957,7 @@ var warning_message,file=$B.get_stderr(),line
 if(category===_b_.SyntaxWarning){line=$B.get_from_dict(message,'text',_b_.None)
 let src=$B.file_cache[filename]
 if(src){line=src.split('\n')[lineno-1]}
-warning_message={ob_type:WarningMessage}
+warning_message={[$B.OB_TYPE]:WarningMessage}
 $B.assign_dict(warning_message,{message,category,filename,lineno,file,line,module:filename,
 source:_b_.None,_category_name:category.__name__}
 )}else{
@@ -15974,7 +15967,7 @@ let f_code=$B.$getattr(frame,'f_code'),src=$B.file_cache[filename]
 var co_filename=$B.$getattr(f_code,'co_filename')
 lineno=message.lineno ||frame.$lineno
 line=src ? src.split('\n')[lineno-1]:_b_.None
-warning_message={ob_type:WarningMessage}
+warning_message={[$B.OB_TYPE]:WarningMessage}
 $B.assign_dict(warning_message,{message:message_text,category,filename:co_filename,lineno,file,line,module:co_filename,
 source:_b_.None,_category_name:category.__name__}
 )}
@@ -16083,7 +16076,7 @@ var promise=new Promise(function(resolve,reject){methods.resolve=resolve
 methods.reject=reject})
 promise._methods=methods
 promise._done=false
-promise.ob_type=Future
+promise[$B.OB_TYPE]=Future
 return promise}
 var Future_funcs=Future.tp_funcs={}
 Future_funcs.done=function(){var $=$B.args('done',1,{self:null},arguments)
@@ -16108,7 +16101,7 @@ xhr.open(method,url,true)
 for(var key in args.headers){xhr.setRequestHeader(key,args.headers[key])}
 xhr.format=args.format
 xhr.responseType=responseType[args.format]
-xhr.onreadystatechange=function(){if(this.readyState==4){this.ob_type=HTTPRequest
+xhr.onreadystatechange=function(){if(this.readyState==4){this[$B.OB_TYPE]=HTTPRequest
 resolve(this)}}
 if(args.body &&
 ['POST','PUT','DELETE','PATCH'].indexOf(method)>-1){xhr.send(args.body)}else{
@@ -16117,7 +16110,7 @@ func.$infos={__name__:"ajax_"+method}
 func.$function_infos=[]
 func.$function_infos[$B.func_attrs.name]=`ajax_${method}`
 return{
-ob_type:$B.coroutine,$args:[url,args],$func:func}},event:function(){
+[$B.OB_TYPE]:$B.coroutine,$args:[url,args],$func:func}},event:function(){
 var $=$B.args("event",1,{element:null},arguments,null,'names')
 var element=$.element,names=$.names
 return new Promise(function(resolve){var callbacks=[]
@@ -16141,7 +16134,7 @@ func.$infos={__name__:"sleep"}
 func.$function_infos=[]
 func.$function_infos[$B.func_attrs.name]='sleep'
 return{
-ob_type:$B.coroutine,$args:[seconds],$func:func}},Future,__getattr__:function(attr){
+[$B.OB_TYPE]:$B.coroutine,$args:[seconds],$func:func}},Future,__getattr__:function(attr){
 $B.import('_aio')
 return $B.$getattr($B.imported._aio,attr)}}
 function load(name,module_obj){
@@ -16155,17 +16148,17 @@ $B.set_function_infos(module_obj[attr],{__module__:name,__name__:attr,__qualname
 )}
 $B.module_setattr(module_obj,attr,module_obj[attr])
 delete module_obj[attr]}
-module_obj.ob_type=$B.module
+module_obj[$B.OB_TYPE]=$B.module
 $B.module_setattr(module_obj,'__name__',name)
 $B.module_setattr(module_obj,'__module__','builtins')}
 for(let attr in modules){load(attr,modules[attr])}
 if(!($B.isWebWorker ||$B.isNode)){modules['browser'].html=modules['browser.html']
 modules['browser'].aio=modules['browser.aio']}
 for(let attr in _b_){$B.builtins_scope.binding[attr]=true}
-for(let attr in $B){if(Array.isArray($B[attr])){$B[attr].ob_type=_b_.list}}
+for(let attr in $B){if(Array.isArray($B[attr])){$B[attr][$B.OB_TYPE]=_b_.list}}
 $B.cell=$B.make_builtin_class("cell")
 $B.cell.$factory=function(value){return{
-ob_type:$B.cell,$cell_contents:value}}
+[$B.OB_TYPE]:$B.cell,$cell_contents:value}}
 var $comps=Object.values($B.$comps).concat(["eq","ne"])
 for(let comp of $comps){var op="__"+comp+"__"
 $B.cell[op]=(function(op){return function(self,other){if(! $B.$isinstance(other,$B.cell)){return _b_.NotImplemented}
@@ -16183,7 +16176,7 @@ cell_funcs.cell_contents_set=function(self){self.$cell_contents=value}
 $B.cell.functions_or_methods=["__new__"]
 $B.cell.tp_getset=["cell_contents"]
 $B.set_func_names($B.cell,"builtins")
-$B.stdin={ob_type:$io,__original__:true,closed:false,len:1,pos:0,read:function(){return ""},readline:function(){return ""}}
+$B.stdin={[$B.OB_TYPE]:$io,__original__:true,closed:false,len:1,pos:0,read:function(){return ""},readline:function(){return ""}}
 $B.__ARGV=$B.$list([])
 $B.tracefunc=_b_.None
 var builtins_doc="Built-in functions, types, exceptions, and other "+
@@ -16567,7 +16560,7 @@ for(let klass of args){ast[klass]._attributes=_attributes}}}
 ast[kl].$name=kl}
 $B.ast_js_to_py=function(obj){$B.create_python_ast_classes()
 if(obj===undefined){return _b_.None}else if(Array.isArray(obj)){return $B.$list(obj.map($B.ast_js_to_py))}else{
-var class_name=obj.constructor.$name,py_class=$B.python_ast_classes[class_name],py_ast_obj={ob_type:py_class}
+var class_name=obj.constructor.$name,py_class=$B.python_ast_classes[class_name],py_ast_obj={[$B.OB_TYPE]:py_class}
 $B.init_dict(py_ast_obj)
 if(py_class===undefined){return obj}
 for(var field of $B.get_from_dict(py_class,'_fields',[])){$B.set_to_dict(py_ast_obj,field,$B.ast_js_to_py(obj[field]))}
@@ -16720,7 +16713,7 @@ for(let name in $B.ast_classes){if(base_class[name]=='AST'){$B.python_ast_classe
 for(let name in $B.ast_classes){let base=base_class[name]
 if(base !=='AST'){$B.python_ast_classes[name]=$B.make_builtin_class(name,[$B.python_ast_classes[base]])}}
 for(let[name,cls]of Object.entries($B.python_ast_classes)){$B.init_dict(cls)}
-Load={ob_type:$B.python_ast_classes.Load}
+Load={[$B.OB_TYPE]:$B.python_ast_classes.Load}
 for(let name in $B.ast_classes){let cls=$B.python_ast_classes[name]
 let _fields,raw_fields,_field_types
 if(typeof $B.ast_classes[name]=="string"){if($B.ast_classes[name]==''){raw_fields=_fields=[]}else{
@@ -16736,7 +16729,7 @@ if(rf[0].endsWith('*')){$defaults[f]=[]}else if(rf[0].endsWith('?')){$defaults[f
 $defaults[rf[1]]=Load}}}
 $B.set_to_dict(cls,'__match_args__',$B.fast_tuple(Object.keys(slots)))
 $B.set_to_dict(cls,'__module__','ast')
-cls.$factory=function(){var res={ob_type:cls}
+cls.$factory=function(){var res={[$B.OB_TYPE]:cls}
 $B.init_dict(res)
 AST_init(res,...arguments)
 return res
@@ -16747,7 +16740,7 @@ if(_fields){$B.set_to_dict(cls,'_fields',$B.fast_tuple(_fields))
 set_field_types(cls,_fields,_field_types)}
 cls.tp_new=function(cls,args,kw){var _args=args.concat($B.dict2kwarg(kw))
 var obj=cls.$factory(..._args)
-obj.ob_type=cls
+obj[$B.OB_TYPE]=cls
 if(cls.tp_name==='ast.Module'){console.log(obj)}
 return obj}
 if(raw_fields){for(let i=0,len=raw_fields.length;i < len;i++){var raw_field=raw_fields[i]
@@ -16804,7 +16797,7 @@ cls,'__getattribute__',ga_func
 )}
 function make_new(cls){function new_func(){var $=$B.args('__new__',1,{cls:null},arguments,null,'args','kw')
 return cls.tp_new($.cls,$.args,$.kw)}
-new_func.ob_type=$B.builtin_function_or_method
+new_func[$B.OB_TYPE]=$B.builtin_function_or_method
 new_func.m_module=_b_.None
 new_func.m_self=cls
 new_func.ml={ml_name:'__new__'}
@@ -16816,7 +16809,7 @@ function make_next(cls){var next_func=function(obj){var itn=cls.tp_iternext(obj)
 var res=itn.next()
 if(res.done){$B.RAISE(_b_.StopIteration,res.value)}
 return res.value}
-next_func.ob_type=$B.function
+next_func[$B.OB_TYPE]=$B.function
 next_func.$iternext_of=cls
 var descr=$B.wrapper_descriptor.$factory(
 cls,'__next__',next_func
@@ -16874,13 +16867,13 @@ $B.set_to_dict(cls,descr,$B.getset_descriptor.$factory(cls,descr,getset))}}
 if(cls.tp_methods){for(var descr of cls.tp_methods){var method=cls.tp_funcs[descr]
 if(method===undefined){console.log('no method',cls,cls.tp_funcs,descr)
 alert()}
-method.ob_type=$B.builtin_method
-$B.set_to_dict(cls,descr,{ob_type:$B.method_descriptor,method,d_name:descr,d_type:cls})
+method[$B.OB_TYPE]=$B.builtin_method
+$B.set_to_dict(cls,descr,{[$B.OB_TYPE]:$B.method_descriptor,method,d_name:descr,d_type:cls})
 method.self=$B.get_from_dict(cls,descr)}}
 if(cls.tp_members){for(var descr of cls.tp_members){var[name,type,attr,flags]=descr
-$B.set_to_dict(cls,name,{ob_type:$B.member_descriptor,d_member:{name,type,attr,flags},d_name:name,d_type:cls}
+$B.set_to_dict(cls,name,{[$B.OB_TYPE]:$B.member_descriptor,d_member:{name,type,attr,flags},d_name:name,d_type:cls}
 )}}
-if(cls.classmethods){for(var descr of cls.classmethods){$B.set_to_dict(cls,descr,{ob_type:$B.classmethod_descriptor,d_name:descr,d_type:cls,d_method:cls.tp_funcs[descr]})}}
+if(cls.classmethods){for(var descr of cls.classmethods){$B.set_to_dict(cls,descr,{[$B.OB_TYPE]:$B.classmethod_descriptor,d_name:descr,d_type:cls,d_method:cls.tp_funcs[descr]})}}
 if(cls.staticmethods){for(var descr of cls.staticmethods){let func=cls.tp_funcs[descr]
 $B.set_type(func,$B.builtin_function_or_method)
 func.ml={ml_name:descr}
@@ -16893,7 +16886,7 @@ break}}}}}
 $B.make_getattr(cls)}
 for(var ns of[$B.builtin_types,$B.created_types]){for(var name in ns){var cls=ns[name]
 $B.finalize_type(cls)}}
-for(var builtin_func of $B.builtin_funcs){if(_b_[builtin_func]){_b_[builtin_func].ob_type=$B.builtin_function_or_method
+for(var builtin_func of $B.builtin_funcs){if(_b_[builtin_func]){_b_[builtin_func][$B.OB_TYPE]=$B.builtin_function_or_method
 _b_[builtin_func].m_module='builtins'
 _b_[builtin_func].$function_infos=['builtins',builtin_func,builtin_func]}else{
 console.log('missing builtin function',builtin_func)}}})(__BRYTHON__)

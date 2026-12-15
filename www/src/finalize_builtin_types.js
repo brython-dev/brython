@@ -178,7 +178,7 @@ function make_new(cls) {
                     'kw')
         return cls.tp_new($.cls, $.args, $.kw)
     }
-    new_func.ob_type = $B.builtin_function_or_method
+    new_func[$B.OB_TYPE] = $B.builtin_function_or_method
     new_func.m_module = _b_.None
     new_func.m_self = cls
     new_func.ml = {ml_name: '__new__'}
@@ -201,7 +201,7 @@ function make_next(cls) {
         }
         return res.value
     }
-    next_func.ob_type = $B.function
+    next_func[$B.OB_TYPE] = $B.function
     // read by $B.make_js_iterator, which walks tp_iternext itself
     next_func.$iternext_of = cls
     var descr = $B.wrapper_descriptor.$factory(
@@ -327,9 +327,9 @@ $B.finalize_type = function(cls) {
                 console.log('no method', cls, cls.tp_funcs, descr)
                 alert()
             }
-            method.ob_type = $B.builtin_method
+            method[$B.OB_TYPE] = $B.builtin_method
             $B.set_to_dict(cls, descr, {
-                ob_type: $B.method_descriptor,
+                [$B.OB_TYPE]: $B.method_descriptor,
                 method,
                 d_name: descr,
                 d_type: cls
@@ -342,7 +342,7 @@ $B.finalize_type = function(cls) {
             var [name, type, attr, flags] = descr
             $B.set_to_dict(cls, name,
                 {
-                    ob_type: $B.member_descriptor,
+                    [$B.OB_TYPE]: $B.member_descriptor,
                     d_member: {name, type, attr, flags},
                     d_name: name,
                     d_type: cls
@@ -353,7 +353,7 @@ $B.finalize_type = function(cls) {
     if (cls.classmethods) {
         for (var descr of cls.classmethods) {
             $B.set_to_dict(cls, descr, {
-                ob_type: $B.classmethod_descriptor,
+                [$B.OB_TYPE]: $B.classmethod_descriptor,
                 d_name: descr,
                 d_type: cls,
                 d_method: cls.tp_funcs[descr]
@@ -404,7 +404,7 @@ for (var ns of [$B.builtin_types, $B.created_types]) {
 // builtin functions
 for (var builtin_func of $B.builtin_funcs) {
     if (_b_[builtin_func]) {
-        _b_[builtin_func].ob_type = $B.builtin_function_or_method
+        _b_[builtin_func][$B.OB_TYPE] = $B.builtin_function_or_method
         _b_[builtin_func].m_module = 'builtins'
         _b_[builtin_func].$function_infos = ['builtins', builtin_func, builtin_func]
     } else {

@@ -86,7 +86,7 @@ $B.module.tp_init = function(self) {
 
 $B.module.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls
+        [$B.OB_TYPE]: cls
     }
     $B.init_dict(res)
     return res
@@ -320,7 +320,7 @@ $B.addToImported = function(name, modobj) {
                 }
             }
             modobj[attr].$in_js_module = true
-            modobj[attr].ob_type = modobj[attr].ob_type ?? $B.function
+            modobj[attr][$B.OB_TYPE]= modobj[attr][$B.OB_TYPE] ?? $B.function
             $B.init_dict(modobj[attr])
             $B.add_function_infos(modobj, attr, name, attr)
         } else if ($B.$isinstance(modobj[attr], _b_.type)) {
@@ -349,7 +349,7 @@ function run_js(module_contents, path, _module) {
         console.log('_module', _module, mod_name)
         $B.RAISE(_b_.ImportError, 'imported not set by module')
     }
-    modobj.ob_type = Module
+    modobj[$B.OB_TYPE] = Module
     $B.module_setattr(modobj, '__name__', mod_name)
     for (var new_key of new_keys) {
         modobj[new_key] = globalThis[new_key]
@@ -487,7 +487,7 @@ var ModuleSpec = $B.ModuleSpec = $B.make_builtin_class("ModuleSpec")
 
 ModuleSpec.$factory = function(fields) {
     var spec = {
-        ob_type: ModuleSpec
+        [$B.OB_TYPE]: ModuleSpec
     }
     $B.init_dict(spec)
     for (var field in fields) {
@@ -528,7 +528,7 @@ var VFSFinder = $B.make_builtin_class("VFSFinder")
 
 VFSFinder.$factory = function() {
     return {
-        ob_type: VFSFinder
+        [$B.OB_TYPE]: VFSFinder
     }
 }
 
@@ -579,7 +579,7 @@ const VFSLoader = $B.make_builtin_class("VFSLoader")
 
 VFSLoader.$factory = function() {
     return {
-        ob_type: VFSLoader
+        [$B.OB_TYPE]: VFSLoader
     }
 }
 
@@ -731,7 +731,7 @@ var StdlibStaticFinder = $B.make_builtin_class("StdlibStaticFinder")
 
 StdlibStaticFinder.$factory = function() {
     return {
-        ob_type: StdlibStaticFinder
+        [$B.OB_TYPE]: StdlibStaticFinder
     }
 }
 
@@ -800,7 +800,7 @@ var PathFinder = $B.make_builtin_class("PathFinder")
 
 PathFinder.$factory = function() {
     return {
-        ob_type: PathFinder
+        [$B.OB_TYPE]: PathFinder
     }
 }
 
@@ -889,7 +889,7 @@ var PathEntryFinder = $B.make_builtin_class("PathEntryFinder")
 
 PathEntryFinder.$factory = function(path_entry, hint) {
     return {
-        ob_type: PathEntryFinder,
+        [$B.OB_TYPE]: PathEntryFinder,
         path_entry: path_entry,
         hint: hint
     }
@@ -981,7 +981,7 @@ var PathLoader = $B.make_builtin_class("PathLoader")
 
 PathLoader.$factory = function() {
     return {
-        ob_type: PathLoader
+        [$B.OB_TYPE]: PathLoader
     }
 }
 
@@ -1638,7 +1638,7 @@ $B.import = function(mod_name, fromlist, aliases, locals, inum) {
                         var $frame = [mod_name, modobj, mod_name, modobj],
                             suggestion = $B.offer_suggestions_for_name_error($err3, $frame)
                         if ($err3.$py_error) {
-                            $err3.ob_type = _b_.ImportError
+                            $err3[$B.OB_TYPE] = _b_.ImportError
                             $err3.args[0] = `cannot import name '${name}' ` +
                                 `from '${mod_name}'`
                             if (modobj.__file__) {
@@ -1771,7 +1771,7 @@ $B._lazy_import = function(mod_name, fromlist, aliases, locals, inum) {
         // console.log('in imported ?', Object.hasOwn($B.imported, mod_name))
     }
     let obj = {
-        ob_type: $B.lazy_import,
+        [$B.OB_TYPE]: $B.lazy_import,
         frame: $B.frame_obj.frame,
         builtins: _b_,
         name: mod_name,
@@ -1830,7 +1830,7 @@ $B.lazy_import_from = function(mod_name, fromlist, aliases, level, locals, inum)
 
     for (let name of fromlist) {
         let obj = {
-            ob_type: $B.lazy_import,
+            [$B.OB_TYPE]: $B.lazy_import,
             frame: $B.frame_obj.frame,
             builtins: _b_,
             module: mod_name,
@@ -1898,7 +1898,7 @@ function optimize_import_for_path(path, filetype) {
 
 // Introspection for builtin importers
 var Loader = {
-    ob_type: _b_.type,
+    [$B.OB_TYPE]: _b_.type,
     __mro__: [_b_.object],
     __name__ : "Loader"
 }

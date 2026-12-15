@@ -56,7 +56,7 @@ $B.code.tp_hash = function(self) {
 
 $B.code.tp_new = function(cls, args, kw) {
     var res = {
-        ob_type: cls
+        [$B.OB_TYPE]: cls
     }
     $B.init_dict(res)
     return res

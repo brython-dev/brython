@@ -41,7 +41,7 @@ $B.String = function(s) {
 
 $B.make_String = function(s, surrogates) {
     var res = new String(s)
-    res.ob_type = str
+    res[$B.OB_TYPE] = str
     res.surrogates = surrogates
     return res
 }
@@ -84,7 +84,7 @@ function to_string(...args) {
 function conv_str(obj) {
     if (typeof obj == 'string') {
         return obj
-    } else if (obj.ob_type == str) {
+    } else if (obj[$B.OB_TYPE] == str) {
         return obj
     } else if ($B.is_str(obj)) {
         return obj.$brython_value
@@ -763,7 +763,7 @@ _b_.str.tp_str = function(self) {
 
 _b_.str.tp_iter = function(self) {
     return {
-        ob_type: $B.str_iterator,
+        [$B.OB_TYPE]: $B.str_iterator,
         obj: self,
         len: _b_.str.mp_length(self),
         it: to_string(self)[Symbol.iterator](),
@@ -809,7 +809,7 @@ _b_.str.tp_new = function(cls, args, kw) {
         return str.$factory(arg, encoding, errors)
     }
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         $brython_value: str.$factory(arg, encoding, errors)
     }
     if ($B.instance_has_dict(cls)) {
@@ -2128,7 +2128,7 @@ Interpolation.tp_flags = 0b101000100000010 // not a BASETYPE
 Interpolation.$factory = function(value, expression = '', conversion = _b_.None,
         format_spec = '') {
     return {
-        ob_type: Interpolation,
+        [$B.OB_TYPE]: Interpolation,
         value,
         expression,
         conversion,
@@ -2191,7 +2191,7 @@ Template.$factory = function() {
         strings.push('')
     }
     return {
-        ob_type: Template,
+        [$B.OB_TYPE]: Template,
         strings,
         interpolations
     }
@@ -2203,7 +2203,7 @@ TemplateIter.tp_flags = 0b101000110000010 // not a BASETYPE, not instantiable
 
 Template.tp_iter = function(self) {
     return {
-        ob_type: TemplateIter,
+        [$B.OB_TYPE]: TemplateIter,
         template: self,
         $counter: -1,
         $len: self.strings.length + self.interpolations.length
@@ -2244,7 +2244,7 @@ Template.tp_new = function(cls, args, kw) {
             "Template.__new__ only accepts *args arguments")
     }
     var res = Template.$factory(...args)
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     return res
 }
 
@@ -2254,7 +2254,7 @@ Template.sq_concat = function(self, other) {
     }
     var last = self.strings.length - 1
     return {
-        ob_type: Template,
+        [$B.OB_TYPE]: Template,
         strings: $B.fast_tuple([...self.strings.slice(0, last),
             _b_.str.sq_concat(self.strings[last], other.strings[0]),
             ...other.strings.slice(1)]),

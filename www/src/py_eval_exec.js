@@ -257,7 +257,7 @@ var $$eval = _b_.eval = function() {
     try {
         var res = exec_func(exec_locals, exec_globals, frame, _frame_obj)
     } catch (err) {
-        if (err.ob_type === undefined || err.ob_type == _b_.JavascriptError) {
+        if (err[$B.OB_TYPE] === undefined || err[$B.OB_TYPE] == _b_.JavascriptError) {
             console.log('JS error')
             console.log(err)
             console.log('frame obj', $B.frame_obj)

@@ -436,7 +436,7 @@ var loop = $B.loop = function() {
                 console.log(err.stack)
                 console.log('frame obj', $B.frame_obj)
             }
-            if (err.ob_type === undefined) {
+            if (err[$B.OB_TYPE] === undefined) {
                 err.filename = script.filename
                 if (err.$py_exc) {
                     err = err.$py_exc

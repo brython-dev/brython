@@ -38,7 +38,7 @@ _b_.sentinel.tp_new = function(cls, args, kw) {
     let frame = $B.frame_obj.frame
     let module = frame[2] // module name
     return {
-        ob_type: _b_.sentinel,
+        [$B.OB_TYPE]: _b_.sentinel,
         module,
         name,
         repr

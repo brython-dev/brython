@@ -121,7 +121,7 @@ object.$new = function(cls) {
             $B.RAISE(_b_.TypeError, "object() takes no parameters")
         }
         var res = Object.create(null)
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         if (cls !== object) {
             $B.set_dict(res, $B.obj_dict({}))
         }
@@ -133,7 +133,7 @@ object.$no_new_init = function(cls) {
     // Used to create instances of classes with no explicit __new__ and an
     // explicit __init__
     var res = Object.create(null)
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     if (cls !== object) {
         $B.set_dict(res, $B.obj_dict({}))
     }
@@ -190,7 +190,7 @@ object.$factory = function() {
         $B.RAISE(_b_.TypeError, 'object() takes no arguments')
     }
     var res = {
-            ob_type: object
+            [$B.OB_TYPE]: object
         },
         args = [res]
     object.tp_init.apply(null, args)
@@ -508,7 +508,7 @@ _b_.object.tp_new = function(cls, args, kw) {
         )
     }
     var res = {
-        ob_type: cls
+        [$B.OB_TYPE]: cls
     }
     if ($B.instance_has_dict(cls)) {
         $B.init_dict(res)
@@ -554,7 +554,7 @@ object_funcs.__class___set = function(cls, new_cls) {
             ` not '${$B.class_name(new_cls)}' object"`)
     }
     // XXX skip code in CPython Objects/typeobject/object_set_class_world_stopped
-    cls.ob_type = new_cls
+    cls[$B.OB_TYPE] = new_cls
 }
 
 object_funcs.__dir__ = function(self) {
@@ -691,7 +691,7 @@ object_funcs.__reduce_ex__ = function(self, protocol) {
     // Honor ANY non-default override: a Python-level __reduce__ is a plain
     // function (not a method_descriptor) and was silently ignored.
     var reduce_is_default = (reduce === object.tp_funcs.__reduce__) ||
-            (reduce.ob_type === $B.method_descriptor &&
+            (reduce[$B.OB_TYPE] === $B.method_descriptor &&
              reduce.method === object.tp_funcs.__reduce__)
     if(! reduce_is_default){
         return $B.$call(reduce, self)

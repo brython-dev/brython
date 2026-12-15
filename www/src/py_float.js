@@ -19,7 +19,7 @@ function conv_num(x) {
     } else if ($B.is_int(x)) {
         // int subclass
         return conv_num($B.int_value(x))
-    } else if (x.ob_type === _b_.float) {
+    } else if (x[$B.OB_TYPE] === _b_.float) {
         return x.value
     } else if ($B.$isinstance(x, _b_.float)) {
         return x.value
@@ -36,7 +36,7 @@ function conv_number(...objs) {
 }
 
 var float_value = $B.float_value = function(obj) {
-    return obj.ob_type === float ? obj : fast_float(obj.value)
+    return obj[$B.OB_TYPE] === float ? obj : fast_float(obj.value)
 }
 
 function copysign(x, y) {
@@ -373,7 +373,7 @@ function to_digits(s) {
 }
 
 var Float = $B.Float = function(value) {
-    this.ob_type = _b_.float
+    this[$B.OB_TYPE] = _b_.float
     this.value = value
 }
 
@@ -825,7 +825,7 @@ _b_.float.tp_new = function(cls, args, kw) {
         $B.RAISE(_b_.TypeError, "float.__new__(X): X is not a type object")
     }
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         value: float.$factory(value).value
     }
     if ($B.instance_has_dict(cls)) {
@@ -1022,7 +1022,7 @@ float_funcs.from_number = function(cls, self) {
     let res = null
     if ($B.$isinstance(number, _b_.float)) {
         res = float_value(number) // ensure class is float
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
     } else {
         let klass = $B.get_class(number)
         let __float__ = $B.search_in_mro(klass, '__float__')
@@ -1043,7 +1043,7 @@ float_funcs.from_number = function(cls, self) {
     }
 
     if (res !== null) {
-        res.ob_type = cls
+        res[$B.OB_TYPE] = cls
         return res
     }
 

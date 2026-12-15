@@ -192,7 +192,7 @@ set_additional_data = """
 
 for (var name in $B.builtin_types) {
     var cls = $B.builtin_types[name]
-    cls.ob_type = _b_.type
+    cls[$B.OB_TYPE] = _b_.type
     cls.tp_mro = $B.make_mro(cls)
 }
 

@@ -41,7 +41,7 @@ var NoneType_funcs = $B.NoneType.tp_funcs = {}
 /* NoneType end */
 
 var None = _b_.None = {
-    ob_type: NoneType
+    [$B.OB_TYPE]: NoneType
 }
 
 None.__doc__ = None
@@ -224,7 +224,7 @@ _b_.compile = function() {
          null, null)
 
     var module_name = '$exec_' + $B.UUID()
-    $.ob_type = $B.code
+    $[$B.OB_TYPE] = $B.code
     $B.init_dict($)
     var infos = {
         co_flags: $.flags,
@@ -329,7 +329,7 @@ _b_.compile = function() {
             if(tester && (
                     (tester.type == "NEWLINE" && ($.flags & $B.PyCF_ALLOW_INCOMPLETE_INPUT)) ||
                     (tester.type == "DEDENT" && ($.flags & 0x200)))){
-                err.ob_type = _b_._IncompleteInputError
+                err[$B.OB_TYPE] = _b_._IncompleteInputError
                 err.args[0] = 'incomplete input'
             }
         }
@@ -493,7 +493,7 @@ enumerate.$factory = function() {
     var iterable = $ns["iterable"],
         start = $ns["start"]
     return {
-        ob_type: enumerate,
+        [$B.OB_TYPE]: enumerate,
         __name__: 'enumerate iterator',
         it: $B.make_js_iterator(iterable),
         counter: $B.PyNumber_Index(start)
@@ -544,7 +544,7 @@ _b_.enumerate.tp_new = function(cls, args, kw) {
         }
     }
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         it: $B.make_js_iterator(iterable),
         counter: $B.PyNumber_Index(start ?? 0)
     }
@@ -591,7 +591,7 @@ filter.$factory = function(func, iterable) {
     }
 
     return {
-        ob_type: filter,
+        [$B.OB_TYPE]: filter,
         func: func,
         iterable
     }
@@ -618,7 +618,7 @@ filter.tp_new = function(cls, args, kw) {
     $B.check_kw_empty('filter', kw)
     var func = func === _b_.None ? (x) => x : func
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         func,
         iterable
     }
@@ -814,12 +814,12 @@ $B.$getattr = function(obj, attr, _default) {
             var func = $B.get_from_dict(klass, attr, $B.NULL)
             if (func !== $B.NULL) {
                 var res = $B.NULL
-                switch (func.ob_type) {
+                switch (func[$B.OB_TYPE]) {
                     case $B.builtin_method:
                         res = function() {
                             return func(obj, ...arguments)
                         }
-                        res.ob_type = func.ob_type
+                        res[$B.OB_TYPE] = func[$B.OB_TYPE]
                         return res
                     case $B.getset_descriptor:
                         return func.getter(obj)
@@ -827,12 +827,11 @@ $B.$getattr = function(obj, attr, _default) {
                         return obj[func.d_member.attr]
                     case $B.method_descriptor:
                     case $B.wrapper_descriptor:
-                        return func.ob_type.tp_descr_get(func, obj, klass)
+                        return func[$B.OB_TYPE].tp_descr_get(func, obj, klass)
                     case $B.builtin_function_or_method:
                     case _b_.staticmethod:
                         return func
                     default:
-                        // console.log('builtin type', func, func.ob_type)
                         break
                 }
             }
@@ -853,7 +852,7 @@ $B.$getattr = function(obj, attr, _default) {
             }
             if (in_klass_dict &&
                     klass.$getattribute === _b_.object.tp_getattro) {
-                switch (in_klass_dict.ob_type) {
+                switch (in_klass_dict[$B.OB_TYPE]) {
                     case $B.function:
                         if (in_own_dict === $B.NULL) {
                             return $B.method.$factory(in_klass_dict, obj)
@@ -932,7 +931,6 @@ $B.$getattr = function(obj, attr, _default) {
                 case undefined:
                     res = in_dict
                 default:
-                    //console.log('attr', attr, 'ob type', in_dict.ob_type)
                     break
             }
             if (res !== $B.NULL) {
@@ -1087,7 +1085,7 @@ Helper.tp_repr = function() {
         "for help about object."
 }
 
-_b_.help = {ob_type: Helper}
+_b_.help = {[$B.OB_TYPE]: Helper}
 
 _b_.hex = function(obj) {
     check_nb_args_no_kw('hex', 1, arguments)
@@ -1171,7 +1169,7 @@ $B.$isinstance = function(obj, cls, with_reported) {
     if (Array.isArray(cls)) {
         // a tuple, or a Javascript array of classes passed by Brython itself;
         // not a list
-        if (cls.ob_type !== undefined && ! $B.is_tuple(cls)) {
+        if (cls[$B.OB_TYPE] !== undefined && ! $B.is_tuple(cls)) {
             $B.RAISE(_b_.TypeError, "isinstance() arg 2 must be a type, " +
                 "a tuple of types, or a union")
         }
@@ -1245,7 +1243,11 @@ $B.$isinstance = function(obj, cls, with_reported) {
 
 var issubclass = _b_.issubclass = function(cls, class_or_tuple) {
     check_nb_args_no_kw('issubclass', 2, arguments)
-
+    let test = false // class_or_tuple === _b_.int
+    if (test) {
+        console.log('cls', cls,
+            'subclass of int ?')
+    }
     let _class
 
     if ($B.is_tuple(class_or_tuple)) {
@@ -1258,6 +1260,11 @@ var issubclass = _b_.issubclass = function(cls, class_or_tuple) {
     }
 
     _class = class_or_tuple // single class
+
+    if (test) {
+        console.log('cls', cls,
+            'subclass of int 2 ?')
+    }
 
     if (! $B.is_type(cls)) {
         $B.RAISE(_b_.TypeError, "issubclass() arg 1 must be a class")
@@ -1275,11 +1282,18 @@ var issubclass = _b_.issubclass = function(cls, class_or_tuple) {
             'issubclass() arg 2 cannot be a parameterized generic')
     }
 
+    if (test) {
+        console.log('class_type', class_type)
+    }
     if (class_type === _b_.type) {
         if (cls === _class) {
             return true
         }
-        return $B.get_mro(cls).indexOf(_class) > -1
+        let res = $B.get_mro(cls).indexOf(_class) > -1
+        if (test) {
+            console.log('res', res)
+        }
+        return res
     }
 
     // Search __subclasscheck__ on classinfo
@@ -1363,7 +1377,7 @@ const callable_iterator = $B.callable_iterator
 
 callable_iterator.$factory = function(func, sentinel) {
     return {
-        ob_type: callable_iterator,
+        [$B.OB_TYPE]: callable_iterator,
         func: func,
         sentinel: sentinel,
         exhausted: false
@@ -1439,7 +1453,7 @@ $B.$iter = function(obj, sentinel) {
         }
         if (getitem_func !== $B.NULL) {
             return {
-                ob_type: $B.iterator,
+                [$B.OB_TYPE]: $B.iterator,
                 it_seq: obj,
                 getitem: getitem_func,
                 it_index: 0
@@ -1540,7 +1554,7 @@ map.$factory = function() {
         iter_args.push($B.make_js_iterator(arg))
     }
     return {
-        ob_type: map,
+        [$B.OB_TYPE]: map,
         args: iter_args,
         func: func,
         iterables: [$.it1, ...$.args]
@@ -1575,7 +1589,7 @@ _b_.map.tp_new = function(cls, args, kw) {
         iter_args.push($B.make_js_iterator(arg))
     }
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         args: iter_args,
         func: func,
         iterables: [it1, ...extra_args]
@@ -1603,8 +1617,6 @@ _b_.map.tp_methods = ["__reduce__", "__setstate__"]
 /* map end */
 
 $B.set_func_names(map, "builtins")
-
-$B.nb_min = 0
 
 function $extreme(args, op) { // used by min() and max()
     var $op_name = op == '__lt__' ? 'min' : 'max'
@@ -1661,7 +1673,6 @@ function $extreme(args, op) { // used by min() and max()
         }
         if (res === null) {
             if (has_default) {
-        $B.nb_min++
                 return default_value
             } else {
                 $B.RAISE(_b_.ValueError, $op_name +
@@ -1759,7 +1770,7 @@ NotImplementedType.tp_methods = ['__reduce__']
 $B.set_func_names(NotImplementedType, "builtins")
 
 var NotImplemented = _b_.NotImplemented = {
-    ob_type: NotImplementedType
+    [$B.OB_TYPE]: NotImplementedType
 }
 
 _b_.oct = function(obj) {
@@ -1881,7 +1892,7 @@ var $print = _b_.print = function() {
     return None
 }
 
-$print.ob_type = $B.builtin_function_or_method
+$print[$B.OB_TYPE] = $B.builtin_function_or_method
 
 var quit = _b_.quit = function() {
     throw _b_.SystemExit
@@ -1942,7 +1953,7 @@ reversed.$factory = function(seq) {
         else seqlen = Number(seqlen) | 0
     }
     var res = {
-        ob_type: reversed,
+        [$B.OB_TYPE]: reversed,
         seq,
         len : seqlen,
         // Initialize `counter` here too — CPython's reverseiterator
@@ -2002,7 +2013,7 @@ _b_.reversed.tp_new = function(cls, args, kw) {
         else seqlen = Number(seqlen)
     }
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         seq,
         len: seqlen,
         // `counter` was missing — `tp_iternext` does `self.counter--`
@@ -2030,7 +2041,7 @@ reversed_funcs.__length_hint__ = function(self) {
 reversed_funcs.__reduce__ = function(self) {
     $B.meth_noargs("reversed.__reduce__", arguments)
     check_nb_args_no_kw('__reduce__', 1, arguments)
-    var cls = self.ob_type
+    var cls = self[$B.OB_TYPE]
     if (self.seq === undefined) {
         return $B.fast_tuple([cls, $B.fast_tuple([$B.fast_tuple([])])])
     }
@@ -2345,7 +2356,7 @@ _b_.super.tp_init = function(self, _type, object_or_type) {
 
 _b_.super.tp_new = function(cls) {
     var res = {
-        ob_type: cls
+        [$B.OB_TYPE]: cls
     }
     $B.init_dict(res)
     return res
@@ -2384,7 +2395,7 @@ zip.$factory = function() {
     var strict = $B.$bool($B.str_dict_get(kw, 'strict', false))
     args = Array.from(args)
     return {
-        ob_type: zip,
+        [$B.OB_TYPE]: zip,
         args,
         iters: args.map(x => $B.make_js_iterator(x)),
         strict
@@ -2429,7 +2440,7 @@ _b_.zip.tp_iternext = function*(self){
 _b_.zip.tp_new = function(cls, args, kw) {
     var strict = $B.$bool($B.str_dict_get(kw, 'strict', false))
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         args: Array.from(args),
         strict
     }
@@ -2489,7 +2500,7 @@ ellipsis.tp_new = function() {
 }
 
 var Ellipsis = _b_.Ellipsis = {
-    ob_type: ellipsis
+    [$B.OB_TYPE]: ellipsis
 }
 
 // pickled as a global reference, like CPython (ellipsis_reduce)

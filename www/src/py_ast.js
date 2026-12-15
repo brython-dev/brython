@@ -100,7 +100,7 @@ $B.ast_js_to_py = function(obj) {
         var class_name = obj.constructor.$name,
             py_class = $B.python_ast_classes[class_name],
             py_ast_obj = {
-                ob_type: py_class
+                [$B.OB_TYPE]: py_class
             }
             $B.init_dict(py_ast_obj)
         if (py_class === undefined) {
@@ -442,7 +442,7 @@ $B.create_python_ast_classes = function() {
 
     // define singleton Load
     Load = {
-        ob_type: $B.python_ast_classes.Load
+        [$B.OB_TYPE]: $B.python_ast_classes.Load
     }
 
     for (let name in $B.ast_classes) {
@@ -485,7 +485,7 @@ $B.create_python_ast_classes = function() {
 
         cls.$factory = function() {
             var res = {
-                ob_type: cls
+                [$B.OB_TYPE]: cls
             }
             $B.init_dict(res)
             AST_init(res, ...arguments)
@@ -510,7 +510,7 @@ $B.create_python_ast_classes = function() {
         cls.tp_new = function(cls, args, kw) {
             var _args = args.concat($B.dict2kwarg(kw))
             var obj = cls.$factory(..._args)
-            obj.ob_type = cls
+            obj[$B.OB_TYPE] = cls
             if (cls.tp_name === 'ast.Module') {
                 console.log(obj)
             }

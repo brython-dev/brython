@@ -228,7 +228,7 @@ _b_.range.tp_iter = function(self) {
     }
 
     return {
-        ob_type: $B.range_iterator,
+        [$B.OB_TYPE]: $B.range_iterator,
         start,
         stop,
         step,
@@ -248,7 +248,7 @@ _b_.range.tp_new = function(cls, args, kw) {
         stop = $B.PyNumber_Index(start)
         safe = typeof stop === "number"
         return{
-            ob_type: range,
+            [$B.OB_TYPE]: range,
             start: 0,
             stop: stop,
             step: 1,
@@ -268,7 +268,7 @@ _b_.range.tp_new = function(cls, args, kw) {
     safe = (typeof start == "number" && typeof stop == "number" &&
         typeof step == "number")
     return {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         start: start,
         stop: stop,
         step: step,
@@ -559,7 +559,7 @@ slice.$fast_slice = function(start, stop, step) {
     }
 
     var res = {
-        ob_type: slice,
+        [$B.OB_TYPE]: slice,
         start: start,
         stop: stop,
         step: step
@@ -618,7 +618,7 @@ _b_.slice.tp_new = function(cls, args, kw) {
     var [start, stop, step] = $B.unpack_args('slice', args,
         ['start', 'stop', 'step'], {stop: $B.NULL, step: $B.NULL})
     var res = slice.$fast_slice(start, stop, step)
-    res.ob_type = cls
+    res[$B.OB_TYPE] = cls
     return res
 }
 

@@ -739,7 +739,7 @@ _b_.int.tp_new = function(cls, args, kw) {
     // subclasses must convert the argument too: MyInt(Fraction(17))
     // stored the raw Fraction as its value
     var res = {
-        ob_type: cls,
+        [$B.OB_TYPE]: cls,
         value: int.$factory(value, base)
     }
     if ($B.instance_has_dict(cls)) {
@@ -968,7 +968,7 @@ int_funcs.to_bytes = function(self) {
         res.reverse()
     }
     return {
-        ob_type: _b_.bytes,
+        [$B.OB_TYPE]: _b_.bytes,
         source: res
     }
 }

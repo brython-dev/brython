@@ -9,7 +9,7 @@ var _b_ = $B.builtins
 var $GeneratorReturn = {}
 $B.generator_return = function(value) {
     return {
-        ob_type: $GeneratorReturn,
+        [$B.OB_TYPE]: $GeneratorReturn,
         value: value
     }
 }
@@ -25,7 +25,7 @@ $B.generator.$factory = function(func, name) {
         gen.$func = func
         gen.$has_run = false
         return {
-            ob_type: $B.generator,
+            [$B.OB_TYPE]: $B.generator,
             js_gen: gen
         }
     }
@@ -68,7 +68,7 @@ $B.generator.$iterator = function(next, name) {
     js_gen.$name = name
     js_gen.$has_run = false
     return {
-        ob_type: $B.generator,
+        [$B.OB_TYPE]: $B.generator,
         js_gen
     }
 }
@@ -240,7 +240,7 @@ function resume(self, value) {
     }
     // restore stack
     $B.frame_obj = save_frame_obj
-    if (res.value && res.value.ob_type === $GeneratorReturn) {
+    if (res.value && res.value[$B.OB_TYPE] === $GeneratorReturn) {
         gen.$finished = true
         return {done: true, value: res.value.value}
     }
@@ -317,7 +317,7 @@ $B.async_generator.$factory = function(func) {
     var f = function() {
         var gen = func.apply(null, arguments)
         var res = Object.create(null)
-        res.ob_type = $B.async_generator
+        res[$B.OB_TYPE] = $B.async_generator
         res.js_gen = gen
         res.ag_running = false
         return res
