@@ -423,6 +423,7 @@ float.$factory = function(value) {
     if (typeof value == "number") {
         return fast_float(value)
     }
+
     if ($B.exact_type(value, float)) {
         return $B.float_value(value)
     }
@@ -441,7 +442,13 @@ float.$factory = function(value) {
         }
     }
 
-    if (typeof value == "string") {
+    if (value instanceof String) {
+        // string with surrogate pairs
+        $B.RAISE(_b_.ValueError,
+                `could not convert string to float: ${_b_.repr(value)}`)
+    }
+
+    if (typeof value == 'string') {
        if (value.trim().length == 0) {
            $B.RAISE(_b_.ValueError,
                    `could not convert string to float: ${_b_.repr(value)}`)
@@ -514,59 +521,45 @@ float.$factory = function(value) {
          }
     }
 
-    let klass = $B.get_class(value),
-        float_method = $B.$getattr(klass, '__float__', null)
+    let number = $B.to_num(value, ['__float__', '__index__']) // in py_utils.js
 
-    if (float_method === null) {
-        var index_method = $B.$getattr(klass, '__index__', null)
-
-        if (index_method === null) {
-            if ($B.is_str(value)) {
-                return float.$factory(_b_.str.$to_string(value).valueOf())
-            }
-            $B.RAISE(_b_.TypeError, "float() argument must be a string or a " +
-                "real number, not '" + $B.class_name(value) + "'")
+    if (number === null) {
+        if ($B.is_str(value)) {
+            // subclass of str that doesn't have __float__ or __index__
+            value = _b_.str.$to_string(value)
+            return _b_.float.$factory(value)
         }
-        let index = $B.$call(index_method, value),
-            index_klass = $B.get_class(index)
-
-        if (index_klass === _b_.int) {
-            if(index.toString(2).length > DBL_MAX_EXP) {
-                $B.RAISE(_b_.OverflowError,
-                    'int too large to convert to float'
-                )
-            }
-            return fast_float(Number(index))
-        } else if ($B.get_mro(index_klass).indexOf(_b_.int) > -1) {
-            let msg =  `${$B.class_name(value)}.__index__ returned ` +
-                `non-int (type ${$B.class_name(index)}).  The ` +
-                'ability to return an instance of a strict subclass' +
-                ' of int is deprecated, and may be removed in a ' +
-                'future version of Python.'
-            $B.warn(_b_.DeprecationWarning, msg)
-            return fast_float(index)
-        }
-        $B.RAISE(_b_.TypeError, '__index__ returned non-int' +
-            ` (type ${$B.class_name(index)})`)
+        $B.RAISE(_b_.TypeError, "float() argument must be a string or a " +
+            "real number, not '" + $B.class_name(value) + "'")
     }
-    let res = $B.$call(float_method, value)
-    klass = $B.get_class(res)
 
-    if (klass !== _b_.float) {
-        if (klass.tp_mro.indexOf(_b_.float) > -1) {
-            let msg =  `${$B.class_name(value)}.__float__ returned ` +
-                `non-float (type ${$B.class_name(res)}).  The ` +
-                'ability to return an instance of a strict subclass' +
-                ' of float is deprecated, and may be removed in a ' +
-                'future version of Python.'
-            $B.warn(_b_.DeprecationWarning, msg)
+    let res = number.result
+
+    switch (number.method) {
+
+        case '__float__':
+            if (! $B.exact_type(res, _b_.float)) {
+                let msg =  `${$B.class_name(value)}.__float__() must return ` +
+                    `a float, not ${$B.class_name(res)}. The ` +
+                    'ability to return an instance of a strict subclass' +
+                    ' of float is deprecated, and may be removed in a ' +
+                    'future version of Python.'
+                $B.warn(_b_.DeprecationWarning, msg)
+            }
             return float.$factory(res.value)
-        }
-        $B.RAISE(_b_.TypeError, '__float__ returned non-float' +
-            ` (type ${$B.class_name(res)})`)
+
+        case '__index__':
+            if (! $B.exact_type(res, _b_.int)) {
+                let msg =  `${$B.class_name(value)}.__index__() must return ` +
+                    `an int, not ${$B.class_name(res)}. The ` +
+                    'ability to return an instance of a strict subclass' +
+                    ' of int is deprecated, and may be removed in a ' +
+                    'future version of Python.'
+                $B.warn(_b_.DeprecationWarning, msg)
+            }
+            return fast_float(index)
     }
 
-    return res
 }
 
 /* float start */
@@ -1022,28 +1015,15 @@ float_funcs.from_number = function(cls, self) {
     let res = null
     if ($B.$isinstance(number, _b_.float)) {
         res = float_value(number) // ensure class is float
-        res[$B.OB_TYPE] = cls
     } else {
-        let klass = $B.get_class(number)
-        let __float__ = $B.search_in_mro(klass, '__float__')
-        if (__float__) {
-            res = $B.$call(__float__, number)
-        } else {
-            let __index__ = $B.search_in_mro(klass, '__index__')
-            if (__index__) {
-                res = __index__(number)
-                if ($B.is_int(res)) {
-                    res = fast_float(res)
-                } else {
-                    $B.RAISE(_b_.TypeError, '__index__ returned non-int of type ' +
-                        $B.class_name(res))
-                }
-            }
+        let num = $B.to_num(number, ['__float__', '__index__'])
+        if (num !== null) {
+            res = $B.fast_float(num.result)
         }
     }
 
     if (res !== null) {
-        res[$B.OB_TYPE] = cls
+        $B.set_type(res, cls)
         return res
     }
 

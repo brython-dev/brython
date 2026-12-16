@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-15 20:12:25.655692"
-__BRYTHON__.timestamp=1797361945655
+__BRYTHON__.compiled_date="2026-12-16 09:57:01.748888"
+__BRYTHON__.timestamp=1797411421748
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1832,10 +1832,13 @@ $B.to_num=function(obj,methods){
 var expected_class={"__complex__":_b_.complex,"__float__":_b_.float,"__index__":_b_.int,"__int__":_b_.int}
 var klass=$B.get_class(obj)
 for(var i=0;i < methods.length;i++){var missing={},method=$B.$getattr(klass,methods[i],missing)
-if(method !==missing){var res=$B.$call(method,obj)
-if(!$B.$isinstance(res,expected_class[methods[i]])){$B.RAISE(_b_.TypeError,methods[i]+"returned non-"+
-expected_class[methods[i]].__name__+
-"(type "+$B.get_class(res)+")")}
+if(method !==missing){let res=$B.$call(method,obj)
+let ex_name=expected_class[methods[i]].tp_name
+let article='a'+('aeiou'.includes(ex_name[0])? 'n' :'')
+if(!$B.$isinstance(res,expected_class[methods[i]])){$B.RAISE(_b_.TypeError,`${klass.tp_name}.${methods[i]}() `+
+`must return ${article} ${ex_name}, `+
+`not ${$B.class_name(res)}`
+)}
 return{result:res,method:methods[i]}}}
 return null}
 $B.PyNumber_Index=function(item){switch(typeof item){case "boolean":
@@ -11166,7 +11169,9 @@ if($B.$isinstance(value,_b_.memoryview)){value=_b_.memoryview.tp_funcs.tobytes(v
 if($B.is_bytes(value)){try{
 value=$B.$getattr(value,"decode")("utf-8")}catch(err){$B.RAISE(_b_.ValueError,"could not convert string to float: "+
 _b_.repr(original_value))}}
-if(typeof value=="string"){if(value.trim().length==0){$B.RAISE(_b_.ValueError,`could not convert string to float: ${_b_.repr(value)}`)}
+if(value instanceof String){
+$B.RAISE(_b_.ValueError,`could not convert string to float: ${_b_.repr(value)}`)}
+if(typeof value=='string'){if(value.trim().length==0){$B.RAISE(_b_.ValueError,`could not convert string to float: ${_b_.repr(value)}`)}
 value=value.trim()
 switch(value.toLowerCase()){case "+inf":
 case "inf":
@@ -11205,35 +11210,29 @@ var num=Number(value)
 if(num===Infinity ||num===-Infinity){return fast_float(num)}
 $B.RAISE(_b_.ValueError,"could not convert string to float: "+
 _b_.repr(original_value))}}}
-let klass=$B.get_class(value),float_method=$B.$getattr(klass,'__float__',null)
-if(float_method===null){var index_method=$B.$getattr(klass,'__index__',null)
-if(index_method===null){if($B.is_str(value)){return float.$factory(_b_.str.$to_string(value).valueOf())}
+let number=$B.to_num(value,['__float__','__index__'])
+if(number===null){if($B.is_str(value)){
+value=_b_.str.$to_string(value)
+return _b_.float.$factory(value)}
 $B.RAISE(_b_.TypeError,"float() argument must be a string or a "+
 "real number, not '"+$B.class_name(value)+"'")}
-let index=$B.$call(index_method,value),index_klass=$B.get_class(index)
-if(index_klass===_b_.int){if(index.toString(2).length > DBL_MAX_EXP){$B.RAISE(_b_.OverflowError,'int too large to convert to float'
-)}
-return fast_float(Number(index))}else if($B.get_mro(index_klass).indexOf(_b_.int)>-1){let msg=`${$B.class_name(value)}.__index__ returned `+
-`non-int (type ${$B.class_name(index)}).  The `+
-'ability to return an instance of a strict subclass'+
-' of int is deprecated, and may be removed in a '+
-'future version of Python.'
-$B.warn(_b_.DeprecationWarning,msg)
-return fast_float(index)}
-$B.RAISE(_b_.TypeError,'__index__ returned non-int'+
-` (type ${$B.class_name(index)})`)}
-let res=$B.$call(float_method,value)
-klass=$B.get_class(res)
-if(klass !==_b_.float){if(klass.tp_mro.indexOf(_b_.float)>-1){let msg=`${$B.class_name(value)}.__float__ returned `+
-`non-float (type ${$B.class_name(res)}).  The `+
+let res=number.result
+switch(number.method){case '__float__':
+if(! $B.exact_type(res,_b_.float)){let msg=`${$B.class_name(value)}.__float__() must return `+
+`a float, not ${$B.class_name(res)}. The `+
 'ability to return an instance of a strict subclass'+
 ' of float is deprecated, and may be removed in a '+
 'future version of Python.'
-$B.warn(_b_.DeprecationWarning,msg)
-return float.$factory(res.value)}
-$B.RAISE(_b_.TypeError,'__float__ returned non-float'+
-` (type ${$B.class_name(res)})`)}
-return res}
+$B.warn(_b_.DeprecationWarning,msg)}
+return float.$factory(res.value)
+case '__index__':
+if(! $B.exact_type(res,_b_.int)){let msg=`${$B.class_name(value)}.__index__() must return `+
+`an int, not ${$B.class_name(res)}. The `+
+'ability to return an instance of a strict subclass'+
+' of int is deprecated, and may be removed in a '+
+'future version of Python.'
+$B.warn(_b_.DeprecationWarning,msg)}
+return fast_float(index)}}
 _b_.float.tp_richcompare=function(self,other,op){var other_type=$B.get_class(other)
 var other_nb_float=$B.search_slot(other_type,'nb_float',$B.NULL)
 if(other_nb_float===$B.NULL){return _b_.NotImplemented}
@@ -11412,17 +11411,10 @@ return float_value(self)}
 float_funcs.from_number=function(cls,self){let $=$B.args('from_number',2,{cls:null,number:null},arguments)
 let number=$.number
 let res=null
-if($B.$isinstance(number,_b_.float)){res=float_value(number)
-res[$B.OB_TYPE]=cls}else{
-let klass=$B.get_class(number)
-let __float__=$B.search_in_mro(klass,'__float__')
-if(__float__){res=$B.$call(__float__,number)}else{
-let __index__=$B.search_in_mro(klass,'__index__')
-if(__index__){res=__index__(number)
-if($B.is_int(res)){res=fast_float(res)}else{
-$B.RAISE(_b_.TypeError,'__index__ returned non-int of type '+
-$B.class_name(res))}}}}
-if(res !==null){res[$B.OB_TYPE]=cls
+if($B.$isinstance(number,_b_.float)){res=float_value(number)}else{
+let num=$B.to_num(number,['__float__','__index__'])
+if(num !==null){res=$B.fast_float(num.result)}}
+if(res !==null){$B.set_type(res,cls)
 return res}
 $B.RAISE(_b_.TypeError,'TypeError: must be real number, not '+
 $B.class_name(number))}

@@ -842,11 +842,14 @@ $B.to_num = function(obj, methods) {
         var missing = {},
             method = $B.$getattr(klass, methods[i], missing)
         if (method !== missing) {
-            var res = $B.$call(method, obj)
+            let res = $B.$call(method, obj)
+            let ex_name = expected_class[methods[i]].tp_name
+            let article = 'a' + ('aeiou'.includes(ex_name[0]) ? 'n' : '')
             if (!$B.$isinstance(res, expected_class[methods[i]])) {
-                $B.RAISE(_b_.TypeError, methods[i] + "returned non-" +
-                    expected_class[methods[i]].__name__ +
-                    "(type " + $B.get_class(res) +")")
+                $B.RAISE(_b_.TypeError, `${klass.tp_name}.${methods[i]}() ` +
+                    `must return ${article} ${ex_name}, ` +
+                    `not ${$B.class_name(res)}`
+                )
             }
             return {result: res, method: methods[i]}
         }
