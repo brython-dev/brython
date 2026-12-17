@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-16 09:57:01.748888"
-__BRYTHON__.timestamp=1797411421748
+__BRYTHON__.compiled_date="2026-12-17 08:02:12.516255"
+__BRYTHON__.timestamp=1797490932516
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -1823,7 +1823,7 @@ frame.$lineno=lineno
 let $b=$B.$call(exit,$B.get_class(err),err,$B.$getattr(err,'__traceback__'))
 if(! $B.$bool($b)){frame.$lineno=save_lineno
 throw err}}
-$B.handle_cm_finally=function(exc,frame,lineno,exit,satck_length){if(exc){frame.$lineno=lineno
+$B.handle_cm_finally=function(exc,frame,lineno,exit,stack_length){if(exc){frame.$lineno=lineno
 try{
 $B.$call(exit,_b_.None,_b_.None,_b_.None)}catch(err){
 if($B.count_frames()< stack_length){$B.frame_obj=$B.push_frame(frame)}

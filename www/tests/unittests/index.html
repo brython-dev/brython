@@ -161,6 +161,7 @@ class _TestResult(TestResult):
         self.report_success = report_success
 
     def startTest(self, test):
+        print('start test', test)
         TestResult.startTest(self, test)
         test.startTime = time.time()
         method = getattr(test.__class__, test._testMethodName)
@@ -169,6 +170,7 @@ class _TestResult(TestResult):
 
     def ident(self, test):
         return [test.__class__.__name__,
+                test.__class__.__module__,
                 test._testMethodName,
                 test.lineno,
                 round(1000 * (time.time() - test.startTime))]
@@ -182,6 +184,7 @@ class _TestResult(TestResult):
             str(subtest._subDescription())[:50])
 
         row = [test.__class__.__name__,
+               test.__class__.__module__,
                cell2,
                test.lineno,
                round(1000*(time.time() - test.startTime)),
@@ -320,10 +323,13 @@ def copy(code):
     window.navigator.clipboard.writeText(code).then(
       InfoDialog('copy', 'copied', remove_after=2))
 
-def show_method(ev):
+def show_method(ev, module):
     sel = document['test']
-    module = sel.options[sel.selectedIndex].value
-    path = os.path.join(test_dir, f'{module}.py')
+    #module = sel.options[sel.selectedIndex].value
+    __import__(module)
+    mod = sys.modules[module]
+    console.log('module', module, 'mod', mod, mod.__file__)
+    path = mod.__file__
     with open(path, encoding='utf-8') as f:
         lines = f.readlines()
     lineno = int(ev.target.text)
@@ -370,11 +376,11 @@ def message(ev):
         document['test_name'].text = ev.data[1]
         return
     else:
-        test_class, method, lineno, duration, result, *comment = ev.data
+        test_class, module, method, lineno, duration, result, *comment = ev.data
         if result == 'ok' and duration < float(limit.value) * 1000:
             return
         link = html.A(lineno, href='#')
-        link.bind('click', show_method)
+        link.bind('click', lambda ev: show_method(ev, module))
         row = html.TR(
             html.TD(f'{test_class}.{method}') +
             html.TD(link, Class="number") +

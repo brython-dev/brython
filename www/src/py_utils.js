@@ -811,7 +811,7 @@ $B.handle_cm_error = function(err, frame, lineno, exit) {
     }
 }
 
-$B.handle_cm_finally = function(exc, frame, lineno, exit, satck_length) {
+$B.handle_cm_finally = function(exc, frame, lineno, exit, stack_length) {
     if (exc) {
         frame.$lineno = lineno
         try {

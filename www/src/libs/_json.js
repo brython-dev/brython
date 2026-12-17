@@ -796,14 +796,17 @@ var JSONDecoder = $B.make_type("json.decoder.JSONDecoder")
 JSONDecoder.$factory = function() {
     var $defaults = {cls: _b_.None, object_hook: _b_.None,
             parse_float: _b_.None, parse_int: _b_.None,
-            parse_constant: _b_.None, object_pairs_hook: _b_.None}
+            parse_constant: _b_.None, object_pairs_hook: _b_.None,
+            array_hook: _b_.None}
     var $ = $B.args("decode", 0, {}, arguments, null, null, "kw")
     var kw = _b_.dict.$to_obj($.kw)
+
     for (var key in $defaults) {
         if (kw[key] === undefined) {
             kw[key] = $defaults[key]
         }
     }
+
     return {
         [$B.OB_TYPE]: JSONDecoder,
         object_hook: kw.object_hook,
@@ -811,6 +814,7 @@ JSONDecoder.$factory = function() {
         parse_int: kw.parse_int,
         parse_constant: kw.parse_constant,
         object_pairs_hook: kw.object_pairs_hook,
+        array_hook: kw.array_hook,
         memo: $B.empty_dict()
     }
 }
@@ -945,6 +949,20 @@ function write_newline_indent(writer, indent_level, indent_cache) {
     return writer.write(newline_indent)
 }
 
+function _encoded_const(obj) {
+    /* Return the JSON string representation of None, True, False */
+    if (obj === _b_.None) {
+        return 'null'
+    } else if (obj === true) {
+        return 'true'
+    } else if (obj === false) {
+        return 'false'
+    } else {
+        $B.RAISE(_b_.ValueError, "not a const")
+    }
+}
+
+
 function encoder_encode_float(s, obj) {
     /* Return the JSON representation of a PyFloat. */
     let v = obj.value
@@ -1062,8 +1080,11 @@ function encoder_listencode_dict(s, writer, dct, indent_level, indent_cache) {
 
     let sort_keys = $B.$getattr(s, 'sort_keys')
 
-    if (sort_keys || ! $B.is_dict(dct)) {
-        items = _b_.list.$factory(_b_.dict.tp_funcs.items(dct))
+    if (sort_keys || ! $B.exact_type(dct, _b_.dict)) {
+        let cls = $B.get_class(dct)
+        let items_method = $B.$call($B.$getattr(cls, 'items'), dct)
+        let items = Array.from($B.make_js_iterator(items_method))
+
         if ($B.$getattr(s, 'sort_keys')) {
             _b_.list.tp_funcs.sort(items)
         }
@@ -1130,8 +1151,13 @@ function encoder_listencode_list(s, writer, seq, indent_level, indent_cache) {
         if (i) {
             writer.write(separator)
         }
-        if (encoder_listencode_obj(s, writer, obj, indent_level, indent_cache)) {
-            _PyErr_FormatNote("when serializing %T item %zd", seq, i)
+        try {
+            encoder_listencode_obj(s, writer, obj, indent_level, indent_cache)
+        } catch(err) {
+            _b_.BaseException.tp_funcs.add_note(err,
+                `when serializing ${$B.class_name(seq)} item ${i}`
+            )
+            throw err
         }
     }
     if (ident !== undefined) {
@@ -1187,7 +1213,9 @@ function encoder_listencode_obj(s, writer, obj, indent_level, indent_cache) {
             indent_cache)
         _Py_LeaveRecursiveCall()
         return rv
+
     } else {
+
         let ident
         let markers = $B.$getattr(s, 'markers')
         if (markers !== _b_.None) {
@@ -1206,11 +1234,24 @@ function encoder_listencode_obj(s, writer, obj, indent_level, indent_cache) {
         if (_Py_EnterRecursiveCall(" while encoding a JSON object")) {
             return -1
         }
-        rv = encoder_listencode_obj(s, writer, newobj, indent_level, indent_cache);
-        _Py_LeaveRecursiveCall();
+
+        try {
+            rv = encoder_listencode_obj(s, writer, newobj, indent_level, indent_cache)
+        } catch(err) {
+            if ($B.is_exc(err, _b_.GeneratorExit)) {
+                // ignore
+            } else if ($B.is_exc(err, _b_.BaseException)) {
+                _b_.BaseException.tp_funcs.add_note(err,
+                    `when serializing ${$B.class_name(obj)} object`
+                )
+            }
+            throw err
+        }
+
+        _Py_LeaveRecursiveCall()
 
         if (rv) {
-            _PyErr_FormatNote("when serializing %T object", obj);
+            _PyErr_FormatNote("when serializing %T object", obj)
             return -1
         }
         if (ident !== undefined) {
@@ -1460,6 +1501,13 @@ function _parse_array_unicode(s, memo, pystr, idx) {
     if (idx > end_idx || char_at(pystr, idx) != ']') {
         raise_errmsg("Expecting value", pystr, end_idx)
     }
+
+    /* if array_hook is not None: return array_hook(rval) */
+    if (s.array_hook !== _b_.None ) {
+        let res = $B.$call(s.array_hook, rval)
+        return $B.fast_tuple([res, idx + 1])
+    }
+
     return $B.fast_tuple([rval, idx + 1])
 }
 
@@ -1586,6 +1634,7 @@ function _parse_object_unicode(s, memo, pystr, idx) {
         val = $B.$call(object_hook, rval)
         return $B.fast_tuple([val, next_idx_ptr])
     }
+
     return $B.fast_tuple([rval, next_idx_ptr])
 }
 
@@ -1624,7 +1673,7 @@ function scan_once_unicode(s, memo, pystr, idx) {
                                        "from a unicode string")
             res = _parse_array_unicode(s, memo, pystr, idx + 1)
             _Py_LeaveRecursiveCall()
-            return res;
+            return res
         case 'n':
             /* null */
             if ((idx + 3 < length) &&
@@ -1659,14 +1708,14 @@ function scan_once_unicode(s, memo, pystr, idx) {
                     slice(pystr, idx + 1, idx + 8) == 'nfinity') {
                 return _parse_constant(s, "Infinity", idx)
             }
-            break;
+            break
         case '-':
             /* -Infinity */
             if ((idx + 8 < length) &&
                     slice(pystr, idx + 1, idx + 9) == 'Infinity') {
                 return _parse_constant(s, "-Infinity", idx)
             }
-            break;
+            break
     }
     /* Didn't find a string, object, array, or named constant. Look for a number. */
     return _match_number_unicode(s, pystr, idx)
@@ -1705,7 +1754,6 @@ function scanstring_unicode(pystr, end, strict) {
                 break
             }
             if (d.codePointAt(0) <= 0x1f && strict) {
-                console.log('scan d', d)
                 raise_errmsg("Invalid control character at", pystr, next)
             }
         }
@@ -1813,6 +1861,7 @@ Scanner.tp_new = function(cls, args, kw) {
         strict: $B.$bool($B.$getattr(ctx, 'strict')),
         object_hook: $B.$getattr(ctx, 'object_hook'),
         object_pairs_hook: $B.$getattr(ctx, 'object_pairs_hook'),
+        array_hook: $B.$getattr(ctx, 'array_hook'),
         parse_float: $B.$getattr(ctx, 'parse_float'),
         parse_int: $B.$getattr(ctx, 'parse_int'),
         parse_constant: $B.$getattr(ctx, 'parse_constant')
@@ -1837,7 +1886,8 @@ Scanner.tp_call = function(){
 
     let memo = $B.empty_dict()
 
-    return scan_once_unicode(self, memo, pystr, idx)
+    let res = scan_once_unicode(self, memo, pystr, idx)
+    return $B.fast_tuple(res)
 }
 
 Scanner.tp_members = [
