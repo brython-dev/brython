@@ -802,7 +802,11 @@ $B._FileIO.tp_init = function() {
     var cache = $B.get_option('cache'),
         fake_qs = cache ? '' : '?foo=' + (new Date().getTime())
     _self.fd.open('GET', encodeURI(name + fake_qs), false)
-    _self.fd.send()
+    try {
+        _self.fd.send()
+    } catch(err) {
+        $B.RAISE(_b_.OSError, 'cannot open ' + name)
+    }
     if (_self.fd.error) {
         throw _self.fd.error
     }

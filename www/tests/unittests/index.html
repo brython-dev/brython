@@ -124,7 +124,6 @@ Version in 0.7.1
 # TODO: simplify javascript using more than 1 class in the class attribute?
 
 import datetime
-#import StringIO
 import io as StringIO
 import os
 import sys
@@ -161,7 +160,8 @@ class _TestResult(TestResult):
         self.report_success = report_success
 
     def startTest(self, test):
-        print('start test', test)
+        if test.__class__.__name__ == '_FailedTest':
+          console.log('start test', test, __BRYTHON__.frame_obj)
         TestResult.startTest(self, test)
         test.startTime = time.time()
         method = getattr(test.__class__, test._testMethodName)
@@ -193,6 +193,8 @@ class _TestResult(TestResult):
         target.send(row)
         # reset startTime
         test.startTime = time.time()
+        console.log('new modules', set(sys.modules) - test.modules)
+        test.modules = set(sys.modules)
         document['report'] <= row
 
     def addSuccess(self, test):
@@ -278,8 +280,10 @@ class HTMLTestRunner:
 @bind(target, 'message')
 def message(evt):
     module = evt.data
+    modules = set(sys.modules)
     test = __import__('test', fromlist=[module])
     mod = getattr(test, module)
+    console.log('imported modules', set(sys.modules) - modules)
     _suite = unittest.TestLoader().loadTestsFromModule(mod)
     runner = HTMLTestRunner(sys.stdout, verbosity=2)
     runner.run(_suite)

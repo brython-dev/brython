@@ -1885,8 +1885,8 @@ Scanner.tp_call = function(){
     pystr = _b_.str.$to_string(pystr)
 
     let memo = $B.empty_dict()
-
     let res = scan_once_unicode(self, memo, pystr, idx)
+
     return $B.fast_tuple(res)
 }
 

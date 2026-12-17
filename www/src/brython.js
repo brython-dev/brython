@@ -713,7 +713,7 @@ $B.builtin_funcs=['__build_class__','__import__','__lazy_import__','abs','aiter'
 ;
 ;"use strict";
 (function($B){$B.stdlib={}
-var pylist=['VFS_import','__future__','_aio','_ast_unparse','_codecs','_codecs_jp','_collections','_collections_abc','_colorize','_compat_pickle','_compression','_contextvars','_csv','_dummy_thread','_frozen_importlib','_functools','_imp','_io','_markupbase','_multibytecodec','_opcode','_operator','_pickle','_py_abc','_py_warnings','_pydatetime','_pydecimal','_pyio','_queue','_signal','_socket','_sre','_strptime','_struct','_sysconfigdata','_sysconfigdata_0_brython_','_testcapi','_thread','_threading_local','_typing','_weakref','_weakrefset','abc','annotationlib','antigravity','argparse','ast','asyncio','atexit','base64','bdb','binascii','bisect','browser.ajax','browser.highlight','browser.idbcache','browser.indexed_db','browser.local_storage','browser.markdown','browser.object_storage','browser.session_storage','browser.svg','browser.template','browser.timer','browser.ui','browser.webcomponent','browser.websocket','browser.worker','calendar','cmath','cmd','code','codecs','codeop','colorsys','configparser','contextlib','contextvars','copy','copyreg','csv','dataclasses','datetime','decimal','difflib','doctest','enum','errno','external_import','faulthandler','fnmatch','formatter','fractions','functools','gc','genericpath','getopt','getpass','gettext','glob','gzip','heapq','hmac','imp','inspect','interpreter','io','ipaddress','itertools','keyword','linecache','locale','mimetypes','ntpath','numbers','opcode','operator','optparse','os','pathlib','pdb','pickle','pkgutil','platform','posixpath','pprint','profile','pwd','py_compile','pyclbr','pydoc','queue','quopri','random','re','re1','reprlib','rlcompleter','secrets','select','selectors','shlex','shutil','signal','site','site-packages.__future__','site-packages.docs','site-packages.header','site-packages.test_sp','socket','sre_compile','sre_constants','sre_parse','stat','statistics','string','stringprep','struct','subprocess','symtable','sys','sysconfig','tabnanny','tarfile','tb','tempfile','textwrap','this','threading','time','timeit','token','tokenize','traceback','turtle','types','typing','uuid','warnings','weakref','webbrowser','zipfile','zipimport','zlib']
+var pylist=['VFS_import','__future__','_aio','_ast_unparse','_codecs','_codecs_jp','_collections','_collections_abc','_colorize','_compat_pickle','_compression','_contextvars','_csv','_dummy_thread','_frozen_importlib','_functools','_imp','_io','_markupbase','_multibytecodec','_opcode','_operator','_pickle','_py_abc','_py_warnings','_pydatetime','_pydecimal','_pyio','_queue','_signal','_socket','_sre','_strptime','_struct','_sysconfigdata','_sysconfigdata_0_brython_','_testcapi','_thread','_threading_local','_typing','_weakref','_weakrefset','abc','annotationlib','antigravity','argparse','ast','asyncio','atexit','base64','bdb','binascii','bisect','browser.ajax','browser.highlight','browser.idbcache','browser.indexed_db','browser.local_storage','browser.markdown','browser.object_storage','browser.session_storage','browser.svg','browser.template','browser.timer','browser.ui','browser.webcomponent','browser.websocket','browser.worker','calendar','cmath','cmd','code','codecs','codeop','colorsys','configparser','contextlib','contextvars','copy','copyreg','csv','dataclasses','datetime','decimal','difflib','doctest','enum','errno','external_import','faulthandler','fnmatch','formatter','fractions','functools','gc','genericpath','getopt','getpass','gettext','glob','gzip','heapq','hmac','imp','inspect','interpreter','io','ipaddress','itertools','keyword','linecache','locale','mimetypes','ntpath','numbers','opcode','operator','optparse','os','pathlib','pdb','pickle','pkgutil','platform','posixpath','pprint','profile','pwd','py_compile','pyclbr','pydoc','queue','quopri','random','re','re1','reprlib','resource','rlcompleter','secrets','select','selectors','shlex','shutil','signal','site','site-packages.__future__','site-packages.docs','site-packages.header','site-packages.test_sp','socket','sre_compile','sre_constants','sre_parse','stat','statistics','string','stringprep','struct','subprocess','symtable','sys','sysconfig','tabnanny','tarfile','tb','tempfile','textwrap','this','threading','time','timeit','token','tokenize','traceback','turtle','types','typing','uuid','warnings','weakref','webbrowser','zipfile','zipimport','zlib']
 for(var i=0;i < pylist.length;i++){$B.stdlib[pylist[i]]=['py']}
 var js=['_ajax','_ast','_base64','_binascii','_io_classes','_json','_jsre','_locale','_multiprocessing','_posixsubprocess','_profile','_random','_sre','_sre_utils','_string','_svg','_symtable','_tokenize','_webcomponent','_webworker','_zlib_utils','aes','array','builtins','dis','encoding_cp932','hashlib','hmac-md5','hmac-ripemd160','hmac-sha1','hmac-sha224','hmac-sha256','hmac-sha3','hmac-sha384','hmac-sha512','html_parser','marshal','math','md5','modulefinder','pbkdf2','posix','pyexpat','python_re','rabbit','rabbit-legacy','rc4','ripemd160','sha1','sha224','sha256','sha3','sha384','sha512','tripledes','unicodedata','xml_helpers','xml_parser']
 for(var i=0;i < js.length;i++){$B.stdlib[js[i]]=['js']}
@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-17 08:02:12.516255"
-__BRYTHON__.timestamp=1797490932516
+__BRYTHON__.compiled_date="2026-12-17 15:30:42.253232"
+__BRYTHON__.timestamp=1797517842253
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -5341,7 +5341,8 @@ _self.$byte_pos=0
 _self.$line_pos=0}}
 var cache=$B.get_option('cache'),fake_qs=cache ? '' :'?foo='+(new Date().getTime())
 _self.fd.open('GET',encodeURI(name+fake_qs),false)
-_self.fd.send()
+try{
+_self.fd.send()}catch(err){$B.RAISE(_b_.OSError,'cannot open '+name)}
 if(_self.fd.error){throw _self.fd.error}}
 var _FileIO_funcs=$B._FileIO.tp_funcs={}
 _FileIO_funcs.name_get=function(_self){return _self.$name}
@@ -6960,7 +6961,7 @@ $B.$AlphabeticalCompare=alphabeticalCompare})(__BRYTHON__);
 (function($B){var _b_=$B.builtins
 $B.del_exc=function(frame){delete frame.$current_exception}
 $B.set_exc=function(exc,frame){exc.__traceback__=exc.__traceback__===_b_.None ? make_tb():exc.__traceback__
-if(exc[$B.OB_TYPE]===undefined){console.log('no class',exc)}
+if(exc[$B.OB_TYPE]===undefined){}
 exc[$B.OB_TYPE]=exc[$B.OB_TYPE]?? _b_.JavascriptError
 exc.suppress_context=exc.suppress_context ?? false
 exc.args=exc.args ??[exc.message]
@@ -17025,14 +17026,14 @@ return scope}
 var SF=$B.SYMBOL_FLAGS 
 function name_reference(name,scopes,ast_obj){let scope=name_scope(name,scopes)
 return make_ref(name,scopes,scope,ast_obj)}
-function make_ref(name,scopes,scope,ast_obj){let test=false 
+function make_ref(name,scopes,scope,ast_obj){let test=name=='_isnotsuite' 
 if(test){console.log('make ref',name,scopes.slice(),scope)}
 if(scope instanceof Scope){let res=reference(scopes,scope,name)
 if(test){console.log('res',res)}
 return res}else{
 let inum=add_to_positions(scopes,ast_obj)
 if(scope=='all'){let scope_names=make_search_namespaces(scopes)
-return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){return `$B.resolve_in_scopes('${name}', ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
+return `$B.resolve_in_scopes('${name}', frame, ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){return `$B.resolve_in_scopes('${name}', frame, ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
 return `$B.own_class_name('${name}', ${inum})`}}}
 function name_scope(name,scopes){
 var test=false 
@@ -17118,18 +17119,16 @@ try{
 res=_b_.dict.$getitem(builtins,name)}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
 throw $B.name_error(name)}}}}
 return res}
-$B.resolve_enclosing=function(name,inum){let test=false 
-let frame_obj=$B.frame_obj
-if(frame_obj !==null){let frame=frame_obj.frame
+$B.resolve_enclosing=function(name,frame){let test=false 
 if(frame.is_exec_top){let res=search_in_exec_frame(name,frame)
 if(test){console.log('res in exec frame',res)}
 return res}
 while(true){if(test){console.log('search',name,'in frame',frame)}
 if(frame===_b_){return Object.hasOwn(frame,name)? frame[name]:$B.NULL}else if(Object.hasOwn(frame[1],name)){return frame[1][name]}else if(frame.is_exec_top){return search_in_exec_frame(name,frame)}else if(frame.enclosing){frame=frame.enclosing}else{
-break}}}
+break}}
 if(test){console.log(name,'not found',frame_obj)}
 return $B.NULL}
-$B.resolve_in_scopes=function(name,inum){let res=$B.resolve_enclosing(name)
+$B.resolve_in_scopes=function(name,frame,inum){let res=$B.resolve_enclosing(name,frame)
 if(res===$B.NULL){let exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
