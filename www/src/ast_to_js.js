@@ -375,7 +375,7 @@ function name_reference(name, scopes, ast_obj) {
 }
 
 function make_ref(name, scopes, scope, ast_obj) {
-    let test = false // name == 'timezone' // && scopes[scopes.length - 1].name == "g"
+    let test = name == '_isnotsuite' // && scopes[scopes.length - 1].name == "g"
     if (test) {
         console.log('make ref', name, scopes.slice(), scope)
     }
@@ -389,13 +389,13 @@ function make_ref(name, scopes, scope, ast_obj) {
         let inum = add_to_positions(scopes, ast_obj)
         if (scope == 'all') {
             let scope_names = make_search_namespaces(scopes)
-            return `$B.resolve_in_scopes('${name}', ${inum})`
+            return `$B.resolve_in_scopes('${name}', frame, ${inum})`
         } else if (scope == 'local') {
             return `$B.RSL('${name}', ${inum})`
         } else if (scope == 'global') {
             return `$B.resolve_global('${name}', _frame_obj, ${inum})`
         } else if (Array.isArray(scope)) {
-            return `$B.resolve_in_scopes('${name}', ${inum})`
+            return `$B.resolve_in_scopes('${name}', frame, ${inum})`
         } else if (scope == 'own_class_name') {
             if (scopes.eval_annotation) {
                 return `$B.resolve_global('${name}', _frame_obj, ${inum})`
@@ -633,33 +633,29 @@ function search_in_exec_frame(name, frame) {
     return res
 }
 
-$B.resolve_enclosing = function(name, inum) {
-    let test = false // name == "__annotate__"
-    let frame_obj = $B.frame_obj
-    if (frame_obj !== null) {
-        let frame = frame_obj.frame
-        if (frame.is_exec_top) {
-            let res = search_in_exec_frame(name, frame)
-            if (test) {
-                console.log('res in exec frame', res)
-            }
-            return res
+$B.resolve_enclosing = function(name, frame) {
+    let test = false // name == "_isnotsuite"
+    if (frame.is_exec_top) {
+        let res = search_in_exec_frame(name, frame)
+        if (test) {
+            console.log('res in exec frame', res)
         }
-        while (true) {
-            if (test) {
-                console.log('search', name, 'in frame', frame)
-            }
-            if (frame === _b_) {
-                return Object.hasOwn(frame, name) ? frame[name] : $B.NULL
-            } else if (Object.hasOwn(frame[1], name)) {
-                return frame[1][name]
-            } else if (frame.is_exec_top) {
-                return search_in_exec_frame(name, frame)
-            } else if (frame.enclosing) {
-                frame = frame.enclosing
-            } else {
-                break
-            }
+        return res
+    }
+    while (true) {
+        if (test) {
+            console.log('search', name, 'in frame', frame)
+        }
+        if (frame === _b_) {
+            return Object.hasOwn(frame, name) ? frame[name] : $B.NULL
+        } else if (Object.hasOwn(frame[1], name)) {
+            return frame[1][name]
+        } else if (frame.is_exec_top) {
+            return search_in_exec_frame(name, frame)
+        } else if (frame.enclosing) {
+            frame = frame.enclosing
+        } else {
+            break
         }
     }
     if (test) {
@@ -668,8 +664,8 @@ $B.resolve_enclosing = function(name, inum) {
     return $B.NULL
 }
 
-$B.resolve_in_scopes = function(name, inum) {
-    let res = $B.resolve_enclosing(name)
+$B.resolve_in_scopes = function(name, frame, inum) {
+    let res = $B.resolve_enclosing(name, frame)
     if (res === $B.NULL) {
         let exc = $B.name_error(name)
         $B.set_inum(inum)
