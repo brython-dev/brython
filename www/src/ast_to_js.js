@@ -396,19 +396,22 @@ function make_ref(name, scopes, scope, ast_obj) {
             return `$B.resolve_global('${name}', _frame_obj, ${inum})`
         } else if (Array.isArray(scope)) {
             return `$B.resolve_in_scopes('${name}', frame, ${inum})`
-        } else if (scope == 'own_class_name') {
-            if (scopes.eval_annotation) {
-                return `$B.resolve_global('${name}', _frame_obj, ${inum})`
-            }
-            return `$B.own_class_name('${name}', ${inum})`
         }
     }
+}
+
+function class_name_reference(name, scopes, ast_obj) {
+    // Reference to a name bound in the body of the class $B.last(scopes)
+    let scope = $B.last(scopes),
+        inum = add_to_positions(scopes, ast_obj)
+    return `${reference(scopes, scope, name)} ?? ` +
+        `$B.RSC('${mangle(scopes, scope, name)}', ` +
+        `${make_scope_name(scopes, scope)}, _frame_obj, ${inum})`
 }
 
 function name_scope(name, scopes) {
     // return the scope where name is bound, or
     // 'all'
-    // 'own_class_name' for a reference to the class name inside class body
     // 'local' to search in the local scope
     // 'global' to search in the global scope
 
@@ -451,24 +454,24 @@ function name_scope(name, scopes) {
         console.log('block', block, 'is local', is_local, '__scope', __scope)
         console.log('flags', flags, 'scopeoff', SF.SCOPE_OFF, 'scope mask', SF.SCOPE_MASK)
     }
-    if (scope.ast instanceof $B.ast.ClassDef && name == scope.name) {
-        return 'own_class_name'
-    }
     if (test) {
         console.log('is local ???', is_local, 'scope', scope)
+    }
+    if (block.type == SF.TYPE_CLASS) {
+        if (is_local) {
+            // Unbound local variables are looked up in the global namespace
+            // at run time (cf. class_name_reference)
+            return scope
+        } else if (name == scope.name && __scope != SF.FREE) {
+            // The class is not bound yet when its body is executed, but the
+            // name may have been bound before
+            return 'global'
+        }
     }
     if (is_local) {
         // name is local (symtable) but may not have yet been bound in scope
         if (! scope.locals.has(name)) {
-            if (block.type == SF.TYPE_CLASS) {
-                // In class definition, unbound local variables are looked up
-                // in the global namespace (Language Reference 4.2.2)
-                scope.needs_frames = true
-                if (scope.maybe_locals && scope.maybe_locals.has(name)) {
-                    return 'local'
-                }
-                return 'global'
-            } else if (block.type == SF.TYPE_MODULE) {
+            if (block.type == SF.TYPE_MODULE) {
                 scope.needs_frames = true
                 return 'global'
             }
@@ -694,6 +697,16 @@ $B.RSL = function(name, inum) {
     )
     $B.set_inum(exc, inum)
     throw exc
+}
+
+$B.RSC = function(name, locals, frame_obj, inum) {
+    // version used to resolve a Name object bound in a class body. If it is
+    // not in the class namespace, search in globals and builtins
+    // (Language Reference 4.2.2)
+    if (Object.hasOwn(locals, name)) {
+        return locals[name]
+    }
+    return $B.resolve_global(name, frame_obj, inum)
 }
 
 $B.RS = function(name, ns, inum) {
@@ -1683,8 +1696,11 @@ $B.ast.AugAssign.prototype.to_js = function(scopes) {
             js = prefix + `${left_scope}.${this.target.id} = $B.augm_assign(` +
                 make_ref(this.target.id, scopes, scope, this.target) + `, '${iop}', ${value})`
         } else {
-            let ref = `${make_scope_name(scopes, scope)}.${this.target.id}`
-            js = prefix + `${ref} = $B.augm_assign(${ref}, '${iop}', ${value})`
+            let ref = reference(scopes, scope, this.target.id),
+                current = scope.type == 'class' ?
+                    class_name_reference(this.target.id, scopes, this.target) :
+                    ref
+            js = prefix + `${ref} = $B.augm_assign(${current}, '${iop}', ${value})`
         }
     } else if (this.target instanceof $B.ast.Subscript) {
         js = prefix + `$B.$setitem((locals.$tg = ${this.target.value.to_js(scopes)}), ` +
@@ -3950,6 +3966,9 @@ $B.ast.Name.prototype.to_js = function(scopes) {
         }
         let scope = name_scope(this.id, scopes)
         if (scope === $B.last(scopes) && scope.type != 'module') {
+            if (scope.type == 'class') {
+                return class_name_reference(this.id, scopes, this)
+            }
             let ref = mangle(scopes, scope, this.id)
             return `locals.${ref} ?? $B.RSL('${ref}')`
         }
@@ -3966,6 +3985,11 @@ $B.ast.Name.prototype.to_js = function(scopes) {
             // It can also be Javascript null or undefined, in this case name
             // resolution will use Object.hasOwn(namespace, name)
             res = `(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`
+        } else if (scope instanceof Scope && this.id == $B.last(scopes).name &&
+                $B.last(scopes).type == 'class') {
+            // Name of the class in its own body, bound in a function
+            let inum = add_to_positions(scopes, this)
+            res = `(${res} ?? $B.own_class_name('${this.id}', ${inum}))`
         }
         return res
     }

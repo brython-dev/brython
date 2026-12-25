@@ -50,7 +50,12 @@ $B.dict_proxy = function(dict) {
     return new Proxy(dict,
         {
             get(target, prop){
-                return $B.$call(getitem, target, prop)
+                try {
+                    return $B.$call(getitem, target, prop)
+                } catch (err) {
+                    // undefined if the key is missing, as for a dict
+                    $B.RAISE_IF_NOT(err, _b_.KeyError)
+                }
             },
             set(target, prop, value){
                 return $B.$call(setitem, target, prop, value)

@@ -3690,6 +3690,105 @@ exec(compile("result = list(x for x in 'ab')", "O'Brien.py", "exec"),
     namespace_quote)
 assert namespace_quote['result'] == ['a', 'b']
 
+# issue 2662
+# In a class body, a name that the body binds is searched in the class
+# namespace, then in globals and in builtins
+class Base_2662:
+    attr = 1
+
+counter_2662 = 0
+
+class Names_2662:
+    class Base_2662(Base_2662):
+        # the class is not bound yet in its own body
+        copy = Base_2662.attr
+
+    class Meta_2662(type, metaclass=type):
+        pass
+
+    def list(self, factory=list):
+        return factory('ab')
+
+    @property
+    def property(self):
+        return 'property'
+
+    try:
+        1 / 0
+        len = None
+    except ZeroDivisionError:
+        size = len('abc')
+
+    seen = []
+    for i in range(3):
+        seen.append(counter_2662)
+        counter_2662 += 10
+
+    __private = 1
+    __private += 1
+
+    str = 'local'
+    del str
+    text = str(5)
+
+names_2662 = Names_2662()
+assert Names_2662.Base_2662.__mro__[1] is Base_2662
+assert Names_2662.Base_2662.copy == 1
+assert names_2662.list() == ['a', 'b']
+assert names_2662.property == 'property'
+assert names_2662.size == 3
+assert names_2662.seen == [0, 10, 20]
+assert names_2662.counter_2662 == 30
+assert counter_2662 == 0
+assert Names_2662._Names_2662__private == 2
+assert names_2662.text == '5'
+
+# the names of an enclosing function are not searched...
+source_2662 = '''
+name = 'global'
+
+def f():
+    name = 'local'
+    class A:
+        if False:
+            name = 'class'
+        result = name
+    return A.result
+
+result = f()
+'''
+ns_2662 = {}
+exec(source_2662, ns_2662)
+assert ns_2662['result'] == 'global'
+
+# ...except for a class that has the name of one of its bases
+def f_2662():
+    class A:
+        attr = 2
+    class A(A):
+        copy = A.attr
+    return A.copy
+
+assert f_2662() == 2
+
+# same thing if the class namespace is not a dict
+import enum
+
+class Enum_2662(enum.Enum):
+    if False:
+        len = None
+    ONE = len('a')
+
+assert Enum_2662.ONE.value == 1
+
+for source in ['class A:\n    class B(B): pass',
+               'class A:\n    B += 1',
+               'class A:\n    B = 1\n    del B\n    B',
+               'class B:\n    B']:
+    assert_raises(NameError, exec, source, {}, msg="name 'B' is not defined")
+
+assert_raises(NameError, exec, 'def f():\n    class B: B\nf()', {})
+
 # ==========================================
 # Finally, report that all tests have passed
 # ==========================================
