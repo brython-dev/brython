@@ -219,13 +219,7 @@ var jsobj2pyobj = $B.jsobj2pyobj = function(jsobj, _this) {
             return $B.String(jsobj)
     }
 
-    let pyobj
-    try {
-        pyobj = PYOBJ_MAP.get(jsobj)
-    } catch (err) {
-        // ignore and return jsobj. Cf. issue #2692
-        return jsobj
-    }
+    let pyobj = PYOBJ_MAP.get(jsobj)
     if (pyobj !== undefined) {
         return pyobj
     }
@@ -316,8 +310,24 @@ var jsobj2pyobj = $B.jsobj2pyobj = function(jsobj, _this) {
         return res
     }
 
-    if (jsobj.constructor === Generator.constructor) {
+    let constructor
+    try {
+        constructor = jsobj.constructor
+    } catch (err) {
+        if (err.name !== 'SecurityError') {
+            throw err
+        }
+        // window of another origin, or its location
+        return make_window_proxy(jsobj)
+    }
+
+    if (constructor === Generator.constructor) {
         return JSGenerator.$factory(jsobj)
+    }
+
+    if (constructor?.name === 'Window' && jsobj.window === jsobj &&
+            jsobj !== globalThis) {
+        return make_window_proxy(jsobj)
     }
 
     if ($B.$isNode(jsobj)) {
@@ -880,9 +890,8 @@ $B.JSObj.tp_getattro = function(_self, attr) {
         }
         return $B.NULL
     }
-    if(js_attr !== null &&
+    if(typeof js_attr == 'function' &&
             js_attr.toString &&
-            typeof js_attr == 'function' &&
             Function.prototype.toString.call(js_attr).startsWith('class ')){
         // Javascript class
         return jsclass2pyclass(js_attr)
@@ -1073,9 +1082,8 @@ JSObj_funcs.__getattr__ = function(self, attr) {
             }
         }
     }
-    if(js_attr !== null && js_attr !== undefined &&
+    if(typeof js_attr == 'function' &&
             js_attr.toString &&
-            typeof js_attr == 'function' &&
             Function.prototype.toString.call(js_attr).startsWith('class ')){
         // Javascript class
         return jsclass2pyclass(js_attr)
@@ -1189,6 +1197,79 @@ JSObj_funcs.to_dict = function(_self) {
 $B.JSObj.tp_methods = ["__getattr__", "bind", "bindings", "unbind", "to_dict"]
 
 $B.set_func_names($B.JSObj, "builtins")
+
+// Windows other than the current one: parent, popup, iframe...
+//
+// If such a window has another origin, only a few of its attributes can be
+// read: closed, location, postMessage()... Any other access raises a
+// SecurityError, including those that Brython makes on Javascript objects, for
+// instance to get their class. The same applies to the location of the window.
+// A window can change origin when it navigates (a popup is on about:blank until
+// its url is loaded), so all these windows are wrapped in a Python object,
+// whatever their current origin. Cf. issue #2692
+
+$B.WindowProxy = $B.make_builtin_class('WindowProxy', [$B.JSObj])
+
+function make_window_proxy(jsobj) {
+    let res = Object.create(null)
+    res[$B.OB_TYPE] = $B.WindowProxy
+    res[JSOBJ] = jsobj
+    PYOBJ_MAP.set(jsobj, res)
+    return res
+}
+
+function is_accessible(jsobj) {
+    try {
+        return jsobj[$B.OB_TYPE] === undefined
+    } catch (err) {
+        return false
+    }
+}
+
+$B.WindowProxy.tp_getattro = function(self, attr) {
+    let jsobj = self[JSOBJ]
+    if (is_accessible(jsobj)) {
+        return $B.$getattr(jsobj, attr, $B.NULL)
+    }
+    try {
+        return jsobj2pyobj(jsobj[attr], jsobj)
+    } catch (err) {
+        return attr.startsWith('__') ? _b_.object.tp_getattro(self, attr) :
+            $B.NULL
+    }
+}
+
+$B.WindowProxy.mp_subscript = function(self, key) {
+    if (typeof key != 'string') {
+        return $B.JSObj.mp_subscript(self[JSOBJ], key)
+    }
+    let res = $B.WindowProxy.tp_getattro(self, key)
+    if (res === $B.NULL) {
+        $B.RAISE(_b_.KeyError, key)
+    }
+    return res
+}
+
+$B.WindowProxy.nb_bool = function() {
+    return true
+}
+
+$B.WindowProxy.tp_richcompare = function(self, other, op) {
+    return _b_.object.tp_richcompare(self, other, op)
+}
+
+$B.WindowProxy.tp_str = function(self) {
+    return _b_.repr(self)
+}
+
+for (let slot of ['mp_ass_subscript', 'mp_length', 'sq_contains', 'tp_iter',
+        'tp_repr', 'tp_setattro']) {
+    $B.WindowProxy[slot] = function(self, ...args) {
+        return $B.JSObj[slot](self[JSOBJ], ...args)
+    }
+}
+
+$B.set_func_names($B.WindowProxy, "builtins")
 
 $B.SizedJSObj = $B.make_builtin_class('SizedJavascriptObject', [$B.JSObj])
 
