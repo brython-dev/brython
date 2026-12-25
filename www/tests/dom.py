@@ -188,8 +188,52 @@ assert target.closest('.test') is document['test_2495']
 body = document.select_one('body')
 ifr = html.IFRAME(sandbox="")
 body <= ifr
-# print(ifr.contentWindow)
-#del ifr
+win = ifr.contentWindow
+assert win is ifr.contentWindow
+assert win == win
+assert win != window
+assert win
+assert repr(win) == str(win)
+# these attributes are available on a cross-origin window...
+assert win.closed is False
+assert win['closed'] is False
+assert win.window is win
+assert win.parent is window
+assert win.postMessage('boo', '*') is None
+assert callable(win.location.replace)
+assert window.Array.of(win)[0] is win
+# ...the other ones are not
+assert not hasattr(win, 'document')
+assert getattr(win, 'document', 'no access') == 'no access'
+assert_raises(AttributeError, getattr, win.location, 'href')
+
+# a window of the same origin supports the same operations as any Javascript
+# object
+ifr = html.IFRAME()
+body <= ifr
+win = ifr.contentWindow
+assert win is ifr.contentWindow
+assert win.window is win
+assert isinstance(win.document.body, html.BODY)
+win.x_2692 = 'a'
+assert win.x_2692 == win['x_2692'] == win.eval('x_2692') == 'a'
+assert 'x_2692' in win
+assert 'x_2692' in list(win)
+del win.x_2692
+assert not hasattr(win, 'x_2692')
+assert_raises(KeyError, lambda: win['x_2692'])
+
+from browser import bind
+
+events_2692 = []
+
+@bind(win, 'test2692')
+def handler_2692(ev):
+    events_2692.append('browser.bind')
+
+win.bind('test2692', lambda ev: events_2692.append('window.bind'))
+win.dispatchEvent(window.Event.new('test2692'))
+assert events_2692 == ['browser.bind', 'window.bind']
 
 # issue 2748
 body = document.select_one("body")

@@ -39,6 +39,9 @@
             } else {
                 options == false
             }
+            if ($B.get_class($.elt) === $B.WindowProxy) {
+                $.elt = $.elt[$B.JSOBJ]
+            }
             return function(callback) {
                 if ($B.get_class($.elt) === $B.JSObj) {
                     // eg window, Web Worker
