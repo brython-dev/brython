@@ -1,3 +1,5 @@
+from functools import partial
+
 from browser import window, document, html, svg
 from tester import assert_raises
 
@@ -194,5 +196,57 @@ body <= ifr
 # issue 2748
 body = document.select_one("body")
 assert_raises(KeyError, body.closest, 'toto')
+
+# issue 2689
+clicks = []
+
+def on_click(ev):
+    clicks.append(ev.type)
+
+class Clickable:
+    def on_click(self, ev):
+        clicks.append(ev.type)
+
+clickable = Clickable()
+
+for options in [False, True, {'capture': False}, {'capture': True}]:
+    elt = html.DIV()
+    elt.addEventListener('click', on_click, options)
+    elt.addEventListener('click', clickable.on_click, options)
+    elt.removeEventListener('click', on_click, options)
+    elt.removeEventListener('click', clickable.on_click, options)
+    assert elt.events('click') == []
+    elt.click()
+    assert clicks == [], options
+
+# the same function can be bound with and without "capture"
+elt = html.DIV()
+elt.addEventListener('click', on_click, True)
+assert_raises(TypeError, elt.removeEventListener, 'click', on_click, False,
+    msg='missing callback for event click')
+elt.addEventListener('click', on_click, False)
+elt.removeEventListener('click', on_click, False)
+elt.click()
+assert clicks == ['click']
+elt.removeEventListener('click', on_click, True)
+elt.click()
+assert clicks == ['click']
+
+# unbind() also removes the functions bound with "capture"
+clicks.clear()
+for args in [('click', on_click), ('click',), ()]:
+    elt = html.DIV()
+    elt.bind('click', on_click, True)
+    elt.unbind(*args)
+    assert elt.events('click') == []
+    elt.click()
+    assert clicks == [], args
+
+# unbind() called with *args, **kw
+elt = html.DIV()
+elt.bind('click', on_click)
+partial(elt.unbind, 'click', on_click)()
+elt.click()
+assert clicks == []
 
 print('all tests pass...')
