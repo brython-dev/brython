@@ -3690,6 +3690,12 @@ exec(compile("result = list(x for x in 'ab')", "O'Brien.py", "exec"),
     namespace_quote)
 assert namespace_quote['result'] == ['a', 'b']
 
+# issue 2640: `ulp(float_info.max)`
+import math as _math_2640
+import sys as _sys_2640
+assert _math_2640.ulp(_sys_2640.float_info.max) == 1.99584030953472e+292
+assert _math_2640.ulp(-_sys_2640.float_info.max) == 1.99584030953472e+292
+
 # ==========================================
 # Finally, report that all tests have passed
 # ==========================================

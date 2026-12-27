@@ -2684,33 +2684,55 @@ function trunc(x) {
        'object is not a number and does not contain __trunc__')
 }
 
-function ulp() {
-    var $ = $B.args("ulp", 1, {x: null}, arguments)
-    var x = $.x
+function ulp(x) {
+    $B.check_nb_args_no_kw('math.ulp', 1, arguments)
+    var flt
     if ($B.$isinstance(x, _b_.float)) {
-        if (_b_.float.$funcs.isinf(x)) {
-            return _mod.inf
-        } else if (_b_.float.$funcs.isnan(x)) {
-            return _mod.nan
-        }
-    }
-    x = $B.int_value(x)
-    if (typeof x == "number") {
-        return x >= 0 ? $B.fast_float(nextUp(x) - x) :
-                       $B.fast_float(x - (-nextUp(-x)))
-    } else if (typeof x == "bigint") {
+        flt = x
+        x = x.value
+    } else if (typeof x == 'number') {
+        // small int
+    } else if (typeof x == 'boolean') {
+        x = x ? 1 : 0
+    } else if (typeof x == 'bigint') {
         x = Number(x)
-        return x > 0 ? $B.fast_float(nextUp(x) - x) :
-                       $B.fast_float(x - (-nextUp(-x)))
+        if (! isFinite(x)) {
+            $B.RAISE(_b_.OverflowError, 'int too large to convert to float')
+        }
     } else {
-        if ($B.rich_comp('__ge__', x, 0)) {
-            return $B.rich_op('__sub__', $B.fast_float(nextUp(x.value)), x)
+        var num = $B.to_num(x, ['__float__', '__index__'])
+        if (num === null) {
+            $B.RAISE(_b_.TypeError, 'must be real number, not ' +
+                $B.class_name(x))
+        }
+        if (num.method == '__float__') {
+            flt = num.result
+            x = flt.value
         } else {
-            var neg_x = $B.$call($B.$getattr(x, "__neg__"))
-            return $B.rich_op('__sub__', x,
-                $B.$call($B.$getattr($B.fast_float(nextUp(neg_x.value)), '__neg__')))
+            x = Number($B.int_value(num.result))
+            if (! isFinite(x)) {
+                $B.RAISE(_b_.OverflowError, 'int too large to convert to float')
+            }
         }
     }
+    if (isNaN(x)) {
+        var res = $B.fast_float(Number.NaN)
+        if (flt && flt[$B.SIGN] !== undefined) {
+            res[$B.SIGN] = flt[$B.SIGN]
+        }
+        return res
+    }
+    x = Math.abs(x)
+    if (! isFinite(x)) {
+        return INF
+    }
+    var x2 = nextUp(x)
+    if (! isFinite(x2)) {
+        // x is the largest positive finite float (sys.float_info.max)
+        x2 = -nextUp(-x)
+        return $B.fast_float(x - x2)
+    }
+    return $B.fast_float(x2 - x)
 }
 
 var _mod = {

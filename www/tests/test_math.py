@@ -378,8 +378,63 @@ assert_raises(TypeError, math.sqrt, f,
 # PR 2727
 assert_raises(ValueError, math.fsum, [float('inf'), float('-inf')])
 
+# issue 2640: math.ulp
+import sys
+
+assert math.ulp(sys.float_info.max) == 1.99584030953472e+292
+assert math.ulp(-sys.float_info.max) == 1.99584030953472e+292
+assert math.ulp(int(sys.float_info.max)) == 1.99584030953472e+292
+assert math.ulp(-int(sys.float_info.max)) == 1.99584030953472e+292
+assert math.ulp(0.0) == 5e-324
+assert math.ulp(-0.0) == 5e-324
+assert math.ulp(0) == 5e-324
+assert math.ulp(False) == 5e-324
+assert math.ulp(True) == 2.220446049250313e-16
+assert math.ulp(1.0) == 2.220446049250313e-16
+assert math.ulp(-1.0) == 2.220446049250313e-16
+assert math.ulp(1) == 2.220446049250313e-16
+assert math.ulp(-1) == 2.220446049250313e-16
+assert math.ulp(2.0) == 4.440892098500626e-16
+assert math.ulp(-2.0) == 4.440892098500626e-16
+assert math.ulp(0.5) == 1.1102230246251565e-16
+assert math.ulp(5e-324) == 5e-324
+assert math.ulp(-5e-324) == 5e-324
+assert math.ulp(sys.float_info.min) == 5e-324
+assert math.ulp(math.nextafter(sys.float_info.min, 0.0)) == 5e-324
+assert math.ulp(math.nextafter(1.0, 0.0)) == 1.1102230246251565e-16
+assert math.ulp(math.nextafter(sys.float_info.max, 0.0)) == 1.99584030953472e+292
+assert math.ulp(1 << 53) == 2.0
+assert math.ulp(-(1 << 53)) == 2.0
+assert math.ulp(float('inf')) == float('inf')
+assert math.ulp(float('-inf')) == float('inf')
+assert math.isnan(math.ulp(float('nan')))
+assert math.isnan(math.ulp(float('-nan')))
+assert math.copysign(1.0, math.ulp(float('-nan'))) == -1.0
+assert math.ulp(Decimal('1.0')) == 2.220446049250313e-16
+assert math.ulp(Fraction(3, 2)) == 2.220446049250313e-16
+
+class _UlpFloat:
+    def __init__(self, v):
+        self.v = v
+    def __float__(self):
+        return self.v
+
+class _UlpIndex:
+    def __init__(self, v):
+        self.v = v
+    def __index__(self):
+        return self.v
+
+assert math.ulp(_UlpFloat(sys.float_info.max)) == 1.99584030953472e+292
+assert math.ulp(_UlpIndex(1)) == 2.220446049250313e-16
+assert_raises(OverflowError, math.ulp, 1 << 1024)
+assert_raises(OverflowError, math.ulp, -(1 << 1024))
+assert_raises(OverflowError, math.ulp, _UlpIndex(1 << 1024))
+assert_raises(TypeError, math.ulp, '1.0')
+assert_raises(TypeError, math.ulp, 1j)
+
 # a function of math refuses a keyword and a wrong number of arguments
-for func in [math.sin, math.cbrt, math.floor, math.isnan]:
+for func in [math.sin, math.cbrt, math.floor, math.isnan, math.ulp]:
     name = func.__name__
     assert_raises(TypeError, func,
         msg=f'math.{name}() takes exactly one argument (0 given)')
