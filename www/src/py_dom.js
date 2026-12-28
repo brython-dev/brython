@@ -1020,6 +1020,16 @@ DOMNode_funcs.abs_top_get = function(self) {
 
 DOMNode_funcs.abs_top_set = _b_.None
 
+function get_capture(options) {
+    // Return the value of "capture" for the options passed to bind() or
+    // removeEventListener(). The browser only removes an event listener if it
+    // is passed the same value as when the listener was added.
+    if ($B.exact_type(options, _b_.dict)) {
+        return !! _b_.dict.$to_obj(options).capture
+    }
+    return options === true
+}
+
 DOMNode_funcs.bind = function() {
     // bind functions to the event (event = "click", "mouseover" etc.)
     var $ = $B.args("bind", 4,
@@ -1065,7 +1075,7 @@ DOMNode_funcs.bind = function() {
     }
     self.$events = self.$events || {}
     self.$events[event] = self.$events[event] || []
-    self.$events[event].push([func, callback])
+    self.$events[event].push([func, callback, get_capture(options)])
     return self
 }
 
@@ -1433,17 +1443,23 @@ DOMNode_funcs.trigger = function (self, etype) {
     }
 }
 
-DOMNode_funcs.unbind = function(self, event) {
+DOMNode_funcs.unbind = function() {
     // unbind functions from the event (event = "click", "mouseover" etc.)
     // if no function is specified, remove all callback functions
     // If no event is specified, remove all callbacks for all events
+    var $ = $B.args("unbind", 2, {self: null, event: null}, arguments,
+                {event: $B.NULL}, "funcs")
+    var self = $.self,
+        event = $.event,
+        funcs = Array.from($.funcs)
+
     if (! self.$events) {
         return _b_.None
     }
 
-    if (event === undefined) {
+    if (event === $B.NULL) {
         for (let evt in self.$events) {
-            DOMNode.unbind(self, evt)
+            DOMNode.tp_funcs.unbind(self, evt)
         }
         return _b_.None
     }
@@ -1454,23 +1470,32 @@ DOMNode_funcs.unbind = function(self, event) {
     }
 
     var events = self.$events[event]
-    if (arguments.length == 2) {
+    if (funcs.length == 0) {
         // remove all callback functions
         for (let evt of events) {
             var callback = evt[1]
-            self.removeEventListener(event, callback, false)
+            self.removeEventListener(event, callback, evt[2])
         }
         self.$events[event] = []
         return _b_.None
     }
 
-    for (let i = 2; i < arguments.length; i++) {
-        let func = arguments[i],
-            flag = false
+    // The last argument can be the options passed to removeEventListener().
+    // In this case, only remove a callback bound with the same "capture".
+    var last = funcs[funcs.length - 1],
+        capture
+    if (funcs.length > 1 && (typeof last == "boolean" || last === _b_.None ||
+            $B.exact_type(last, _b_.dict))) {
+        capture = get_capture(funcs.pop())
+    }
+
+    for (let func of funcs) {
+        let flag = false
         for (let j = 0, len = events.length; j < len; j++) {
-            if ($B.is_or_equals(func, events[j][0])) {
+            if ($B.is_or_equals(func, events[j][0]) &&
+                    (capture === undefined || capture === events[j][2])) {
                 let _callback = events[j][1]
-                self.removeEventListener(event, _callback, false)
+                self.removeEventListener(event, _callback, events[j][2])
                 events.splice(j, 1)
                 flag = true
                 break

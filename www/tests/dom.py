@@ -1,3 +1,5 @@
+from functools import partial
+
 from browser import window, document, html, svg
 from tester import assert_raises
 
@@ -188,11 +190,107 @@ assert target.closest('.test') is document['test_2495']
 body = document.select_one('body')
 ifr = html.IFRAME(sandbox="")
 body <= ifr
-# print(ifr.contentWindow)
-#del ifr
+win = ifr.contentWindow
+assert win is ifr.contentWindow
+assert win == win
+assert win != window
+assert win
+assert repr(win) == str(win)
+# these attributes are available on a cross-origin window...
+assert win.closed is False
+assert win['closed'] is False
+assert win.window is win
+assert win.parent is window
+assert win.postMessage('boo', '*') is None
+assert callable(win.location.replace)
+assert window.Array.of(win)[0] is win
+# ...the other ones are not
+assert not hasattr(win, 'document')
+assert getattr(win, 'document', 'no access') == 'no access'
+assert_raises(AttributeError, getattr, win.location, 'href')
+
+# a window of the same origin supports the same operations as any Javascript
+# object
+ifr = html.IFRAME()
+body <= ifr
+win = ifr.contentWindow
+assert win is ifr.contentWindow
+assert win.window is win
+assert isinstance(win.document.body, html.BODY)
+win.x_2692 = 'a'
+assert win.x_2692 == win['x_2692'] == win.eval('x_2692') == 'a'
+assert 'x_2692' in win
+assert 'x_2692' in list(win)
+del win.x_2692
+assert not hasattr(win, 'x_2692')
+assert_raises(KeyError, lambda: win['x_2692'])
+
+from browser import bind
+
+events_2692 = []
+
+@bind(win, 'test2692')
+def handler_2692(ev):
+    events_2692.append('browser.bind')
+
+win.bind('test2692', lambda ev: events_2692.append('window.bind'))
+win.dispatchEvent(window.Event.new('test2692'))
+assert events_2692 == ['browser.bind', 'window.bind']
 
 # issue 2748
 body = document.select_one("body")
 assert_raises(KeyError, body.closest, 'toto')
+
+# issue 2689
+clicks = []
+
+def on_click(ev):
+    clicks.append(ev.type)
+
+class Clickable:
+    def on_click(self, ev):
+        clicks.append(ev.type)
+
+clickable = Clickable()
+
+for options in [False, True, {'capture': False}, {'capture': True}]:
+    elt = html.DIV()
+    elt.addEventListener('click', on_click, options)
+    elt.addEventListener('click', clickable.on_click, options)
+    elt.removeEventListener('click', on_click, options)
+    elt.removeEventListener('click', clickable.on_click, options)
+    assert elt.events('click') == []
+    elt.click()
+    assert clicks == [], options
+
+# the same function can be bound with and without "capture"
+elt = html.DIV()
+elt.addEventListener('click', on_click, True)
+assert_raises(TypeError, elt.removeEventListener, 'click', on_click, False,
+    msg='missing callback for event click')
+elt.addEventListener('click', on_click, False)
+elt.removeEventListener('click', on_click, False)
+elt.click()
+assert clicks == ['click']
+elt.removeEventListener('click', on_click, True)
+elt.click()
+assert clicks == ['click']
+
+# unbind() also removes the functions bound with "capture"
+clicks.clear()
+for args in [('click', on_click), ('click',), ()]:
+    elt = html.DIV()
+    elt.bind('click', on_click, True)
+    elt.unbind(*args)
+    assert elt.events('click') == []
+    elt.click()
+    assert clicks == [], args
+
+# unbind() called with *args, **kw
+elt = html.DIV()
+elt.bind('click', on_click)
+partial(elt.unbind, 'click', on_click)()
+elt.click()
+assert clicks == []
 
 print('all tests pass...')

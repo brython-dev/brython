@@ -1202,7 +1202,7 @@ function import_error(mod_name) {
 }
 
 // Default __import__ function
-$B.$__import__ = function(mod_name, globals, locals, fromlist) {
+$B.__import__ = function(mod_name, globals, locals, fromlist) {
     if(typeof mod_name !== 'string' && ! $B.is_str(mod_name)){
         $B.RAISE(_b_.TypeError, 'module name must be a string')
     }
@@ -1412,10 +1412,10 @@ $B.import = function(mod_name, fromlist, aliases, locals, inum) {
     locals: local namespace import bindings will be applied upon
     inum: instruction number
     */
-    var test = mod_name == 'unittests.test' // && fromlist.length == 1 && fromlist[0] == "timer"
+    var test = false // mod_name.includes('json')
     if (test) {
         console.log('import', mod_name, fromlist, aliases)
-        console.log('loals', locals)
+        console.log('locals', $B.clone(locals))
     }
     // special case
     if (mod_name == '_frozen_importlib_external') {
@@ -1512,7 +1512,7 @@ $B.import = function(mod_name, fromlist, aliases, locals, inum) {
                         $B.$getattr(__import__, "__call__")
     if (test) {
         console.log('use importer', importer, 'mod_name', mod_name, 'fromlist', fromlist)
-        console.log('in imported', $B.imported[mod_name])
+        console.log('in imported', $B.clone($B.imported[mod_name]))
     }
     try {
         var modobj = $B.$call(__import__,
@@ -1591,6 +1591,7 @@ $B.import = function(mod_name, fromlist, aliases, locals, inum) {
                 try {
                     // [Import spec] Check if module has an attribute by that name
                     ns[alias] = $B.$getattr(modobj, name)
+                        //console.log('set alias', alias, 'to ns', ns)
                     if (ns[alias] && ns[alias].$js_func) { // issue 2395
                         ns[alias] = ns[alias].$js_func
                     }
