@@ -989,6 +989,29 @@ assert format(inf, "6") == "   inf"
 assert format(nan, "n") == "nan"
 assert format(inf, "E") == "INF"
 
+# the padding goes before the sign, unless the alignment is "="
+assert format(-1.5, "8.2f") == "   -1.50"
+assert format(-1.5, "<8.2f") == "-1.50   "
+assert format(-1.5, "^8.2f") == " -1.50  "
+assert format(-1.5, "*=8.2f") == "-***1.50"
+assert format(-1.5, "08.2f") == "-0001.50"
+assert format(-inf, "8") == "    -inf"
+assert format(1.5, "+8.1f") == "    +1.5"
+assert format(-1.5, "+.1e") == "-1.5e+00"
+assert format(nan, " 6") == "   nan"
+# only the digits of the integer part are grouped
+assert format(-1234.5, "12,.1f") == "    -1,234.5"
+assert format(1234, "*^9,.0f") == "**1,234**"
+assert format(1e300, ",") == "1e+300"
+# the zeros of the padding are grouped too
+assert format(1234.5, "012,.1f") == "00,001,234.5"
+assert format(1234.5, "010,.1f") == "0,001,234.5"
+assert format(-1234, "012,") == "-000,001,234"
+assert format(255, "#012_x") == "0x0_0000_00ff"
+# with an explicit fill character, a leading 0 belongs to the width
+assert format(-7, "*>06") == "****-7"
+assert format(1.5, "*<06") == "1.5***"
+
 # PR 3225
 assert round(1234, -2) == 1200
 assert round(2.675, 2) == 2.67
