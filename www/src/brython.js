@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-28 09:05:27.484795"
-__BRYTHON__.timestamp=1798445127484
+__BRYTHON__.compiled_date="2026-12-28 11:28:02.105448"
+__BRYTHON__.timestamp=1798453682105
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -4443,8 +4443,7 @@ $B.frame_obj=$B.frame_obj.prev
 if(frame.$has_generators){for(var key in frame[1]){if(frame[1][key]&& $B.get_class(frame[1][key])===$B.generator){var gen=frame[1][key]
 if(gen.$frame===undefined){continue}
 var ctx_managers=gen.$frame[1].$context_managers
-if(ctx_managers){for(var cm of ctx_managers){console.log('call exit on context manager',$B.frame_obj)
-$B.$call($B.$getattr(cm,'__exit__'),_b_.None,_b_.None,_b_.None)}}}}}
+if(ctx_managers){for(var cm of ctx_managers){$B.$call($B.$getattr(cm,'__exit__'),_b_.None,_b_.None,_b_.None)}}}}}
 if(frame.$current_exception){delete frame.$current_exception}
 return _b_.None}
 $B.trace_return_and_leave=function(frame,return_value){if(frame.$f_trace !==_b_.None){$B.trace_return(return_value)}
@@ -16994,7 +16993,6 @@ var ns=scopes.namespaces
 if(scope.is_exec_scope && ns &&
 ns.exec_locals !==ns.exec_globals){
 namespaces.push(ns.global_name)}}
-namespaces.push('_b_')
 return namespaces}
 function mangle(scopes,scope,name){if(name.startsWith('__')&& ! name.endsWith('__')){var ix=scopes.indexOf(scope)
 while(ix >=0){if(scopes[ix].ast instanceof $B.ast.ClassDef){var scope_name=scopes[ix].name
@@ -17010,11 +17008,6 @@ name=mangle(scopes,scope,name)
 if(scope.globals && scope.globals.has(name)){scope=scopes[0]}else if(scope.nonlocals.has(name)){for(let i=scopes.indexOf(scope)-1;i >=0;i--){let block=scopes.symtable.table.blocks.get(fast_id(scopes[i].ast))
 if(block && Object.hasOwn(block.symbols,name)){return[name,scopes[i],scope]}}}
 return[name,scope]}
-function get_enclosing_scope(scopes,start){
-let enclosing_scope=start ?? last_scope(scopes)
-let ix=scopes.indexOf(enclosing_scope)
-while(enclosing_scope.type=='class'){enclosing_scope=scopes[--ix]}
-return enclosing_scope}
 function bind(name,scopes){var[name,scope]=get_binding_scope(name,scopes)
 if(scope.globals && scope.globals.has(name)){scope=scopes[0]}else if(scope.nonlocals.has(name)){for(var i=scopes.indexOf(scope)-1;i >=0;i--){if(scopes[i].locals.has(name)||
 (scopes[i].maybe_locals && scopes[i].maybe_locals.has(name))){return scopes[i]}}}
@@ -17121,7 +17114,7 @@ throw $B.name_error(name)}}}}
 return res}
 $B.resolve_in_scopes=$B.RS=function(name,namespaces,inum){var test=false 
 if(test){console.log('resolve in scopes',name,'namespaces',namespaces)}
-for(var ns of namespaces){if(ns===$B.exec_scope){var exec_top,frame_obj=$B.frame_obj,frame
+for(var ns of namespaces.concat(_b_)){if(ns===$B.exec_scope){var exec_top,frame_obj=$B.frame_obj,frame
 while(frame_obj !==null){frame=frame_obj.frame
 if(frame.is_exec_top){exec_top=frame
 break}
@@ -17701,7 +17694,6 @@ args_list.push(kw)}
 return js+`${args_list.join(', ')}`}
 $B.ast.ClassDef.prototype.to_js=function(scopes){
 let binding_scope=bind(this.name,scopes)
-let enclosing_scope=get_enclosing_scope(scopes,binding_scope)
 let class_scope=new Scope(this.name,'class',this)
 let js='',locals_name='locals_'+qualified_scope_name(scopes,class_scope),ref=this.name+scope_id(scopes,'class_id'),glob=scopes[0].name,globals_name=make_globals_name(scopes),decorators=[],decorated=false
 for(let dec of this.decorator_list){decorated=true
@@ -18034,7 +18026,6 @@ return qualname}
 $B.ast.FunctionDef.prototype.to_js=function(scopes){var symtable_block=scopes.symtable.table.blocks.get(fast_id(this))
 var in_class=last_scope(scopes).ast instanceof $B.ast.ClassDef,is_async=this instanceof $B.ast.AsyncFunctionDef,arg_mangle_scope=last_scope(scopes),mangle_arg=x=> mangle(scopes,arg_mangle_scope,x)
 if(in_class){var class_scope=last_scope(scopes)}
-let enclosing_scope=get_enclosing_scope(scopes)
 var func_name_scope=bind(this.name,scopes)
 var gname=scopes[0].name,globals_name=make_globals_name(scopes)
 var decorators=[],decorated=false,decs_declare=this.decorator_list.length > 0 ?

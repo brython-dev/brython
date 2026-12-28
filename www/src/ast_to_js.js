@@ -287,7 +287,6 @@ function make_search_namespaces(scopes) {
             namespaces.push(ns.global_name)
         }
     }
-    namespaces.push('_b_')
     return namespaces
 }
 
@@ -330,17 +329,6 @@ function get_binding_scope(name, scopes) {
         }
     }
     return [name, scope]
-}
-
-function get_enclosing_scope(scopes, start) {
-    // scope for name resolution: first scope above current scope that is not
-    // a class
-    let enclosing_scope = start ?? last_scope(scopes)
-    let ix = scopes.indexOf(enclosing_scope)
-    while (enclosing_scope.type == 'class') {
-        enclosing_scope = scopes[--ix]
-    }
-    return enclosing_scope
 }
 
 function bind(name, scopes) {
@@ -637,7 +625,7 @@ $B.resolve_in_scopes = $B.RS = function(name, namespaces, inum) {
     if (test) {
         console.log('resolve in scopes', name, 'namespaces', namespaces)
     }
-    for (var ns of namespaces) {
+    for (var ns of namespaces.concat(_b_)) {
         if (ns === $B.exec_scope) {
             var exec_top,
                 frame_obj = $B.frame_obj,
@@ -1928,10 +1916,6 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
     // scope where class name is bound
     let binding_scope = bind(this.name, scopes)
 
-    // scope for name resolution: first scope above current scope that is not
-    // a class
-    let enclosing_scope = get_enclosing_scope(scopes, binding_scope)
-
     let class_scope = new Scope(this.name, 'class', this)
 
     let js = '',
@@ -2587,10 +2571,6 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
     if (in_class) {
         var class_scope = last_scope(scopes)
     }
-
-    // scope for name resolution: first scope above current scope that is not
-    // a class
-    let enclosing_scope = get_enclosing_scope(scopes)
 
     // bind function name in function enclosing scope
     var func_name_scope = bind(this.name, scopes)
