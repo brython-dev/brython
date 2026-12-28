@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-28 11:28:02.105448"
-__BRYTHON__.timestamp=1798453682105
+__BRYTHON__.compiled_date="2026-12-28 16:27:47.235396"
+__BRYTHON__.timestamp=1798471667235
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -11836,7 +11836,9 @@ if($B.exact_type(dict,_b_.dict)){
 return dict}
 var getitem=$B.type_getattribute($B.get_class(dict),'__getitem__')
 var setitem=$B.type_getattribute($B.get_class(dict),'__setitem__')
-return new Proxy(dict,{get(target,prop){return $B.$call(getitem,target,prop)},set(target,prop,value){return $B.$call(setitem,target,prop,value)}}
+return new Proxy(dict,{get(target,prop){try{
+return $B.$call(getitem,target,prop)}catch(err){
+$B.RAISE_IF_NOT(err,_b_.KeyError)}},set(target,prop,value){return $B.$call(setitem,target,prop,value)}}
 )}
 $B.assign_dict=function(pyobj,jsobj){
 if(! $B.get_dict(pyobj)){$B.init_dict(pyobj)}
@@ -13186,10 +13188,7 @@ case 'bigint':
 return jsobj
 case 'string':
 return $B.String(jsobj)}
-let pyobj
-try{
-pyobj=PYOBJ_MAP.get(jsobj)}catch(err){
-return jsobj}
+let pyobj=PYOBJ_MAP.get(jsobj)
 if(pyobj !==undefined){return pyobj}
 if(Array.isArray(jsobj)){return jsobj}
 var then
@@ -13222,7 +13221,13 @@ value[$B.func_attrs.qualname]=jsobj.name
 Object.defineProperty(res,'$function_infos',{value,writable:true}
 )
 return res}
-if(jsobj.constructor===Generator.constructor){return JSGenerator.$factory(jsobj)}
+let constructor
+try{
+constructor=jsobj.constructor}catch(err){if(err.name !=='SecurityError'){throw err}
+return make_window_proxy(jsobj)}
+if(constructor===Generator.constructor){return JSGenerator.$factory(jsobj)}
+if(constructor?.name==='Window' && jsobj.window===jsobj &&
+jsobj !==globalThis){return make_window_proxy(jsobj)}
 if($B.$isNode(jsobj)){const res=$B.DOMNode.$factory(jsobj)
 PYOBJ_MAP.set(jsobj,res)
 res[JSOBJ]=jsobj
@@ -13442,9 +13447,8 @@ return jsobj2pyobj(class_attr.apply(null,args))}}else{
 if(test){console.log('return class_attr',class_attr)}
 return class_attr}}
 return $B.NULL}
-if(js_attr !==null &&
+if(typeof js_attr=='function' &&
 js_attr.toString &&
-typeof js_attr=='function' &&
 Function.prototype.toString.call(js_attr).startsWith('class ')){
 return jsclass2pyclass(js_attr)}else if(typeof js_attr==='function'){
 if(! js_attr.$infos && ! js_attr.$function_infos){js_attr.$js_func=js_attr}
@@ -13514,9 +13518,8 @@ if(js_attr===undefined){if(typeof self=='object' && attr in self){
 return _b_.None}
 if(typeof self.getNamedItem=='function'){var res=self.getNamedItem(attr)
 if(res !==undefined){return jsobj2pyobj(res)}}}
-if(js_attr !==null && js_attr !==undefined &&
+if(typeof js_attr=='function' &&
 js_attr.toString &&
-typeof js_attr=='function' &&
 Function.prototype.toString.call(js_attr).startsWith('class ')){
 return jsclass2pyclass(js_attr)}else if(typeof js_attr==='function'){
 if(! js_attr.$infos && ! js_attr.$function_infos){js_attr.$js_func=js_attr}
@@ -13556,6 +13559,28 @@ for(var key in _self){$B.str_dict_set(res,key,convert_to_python(_self[key]))}
 return res}
 $B.JSObj.tp_methods=["__getattr__","bind","bindings","unbind","to_dict"]
 $B.set_func_names($B.JSObj,"builtins")
+$B.WindowProxy=$B.make_builtin_class('WindowProxy',[$B.JSObj])
+function make_window_proxy(jsobj){let res=Object.create(null)
+res[$B.OB_TYPE]=$B.WindowProxy
+res[JSOBJ]=jsobj
+PYOBJ_MAP.set(jsobj,res)
+return res}
+function is_accessible(jsobj){try{
+return jsobj[$B.OB_TYPE]===undefined}catch(err){return false}}
+$B.WindowProxy.tp_getattro=function(self,attr){let jsobj=self[JSOBJ]
+if(is_accessible(jsobj)){return $B.$getattr(jsobj,attr,$B.NULL)}
+try{
+return jsobj2pyobj(jsobj[attr],jsobj)}catch(err){return attr.startsWith('__')? _b_.object.tp_getattro(self,attr):
+$B.NULL}}
+$B.WindowProxy.mp_subscript=function(self,key){if(typeof key !='string'){return $B.JSObj.mp_subscript(self[JSOBJ],key)}
+let res=$B.WindowProxy.tp_getattro(self,key)
+if(res===$B.NULL){$B.RAISE(_b_.KeyError,key)}
+return res}
+$B.WindowProxy.nb_bool=function(){return true}
+$B.WindowProxy.tp_richcompare=function(self,other,op){return _b_.object.tp_richcompare(self,other,op)}
+$B.WindowProxy.tp_str=function(self){return _b_.repr(self)}
+for(let slot of['mp_ass_subscript','mp_length','sq_contains','tp_iter','tp_repr','tp_setattro']){$B.WindowProxy[slot]=function(self,...args){return $B.JSObj[slot](self[JSOBJ],...args)}}
+$B.set_func_names($B.WindowProxy,"builtins")
 $B.SizedJSObj=$B.make_builtin_class('SizedJavascriptObject',[$B.JSObj])
 $B.SizedJSObj.sq_length=function(_self){return _self.length}
 $B.set_func_names($B.SizedJSObj,'builtins')
@@ -14371,6 +14396,9 @@ DOMNode_funcs.abs_left_get=function(self){return $getPosition(self).left}
 DOMNode_funcs.abs_left_set=_b_.None
 DOMNode_funcs.abs_top_get=function(self){return $getPosition(self).top}
 DOMNode_funcs.abs_top_set=_b_.None
+function get_capture(options){
+if($B.exact_type(options,_b_.dict)){return !! _b_.dict.$to_obj(options).capture}
+return options===true}
 DOMNode_funcs.bind=function(){
 var $=$B.args("bind",4,{self:null,event:null,func:null,options:null},arguments,{func:_b_.None,options:_b_.None})
 var self=$.self,event=$.event,func=$.func,options=$.options
@@ -14387,7 +14415,7 @@ callback.$func=func
 if(typeof options=="boolean"){self.addEventListener(event,callback,options)}else if($B.exact_type(options,_b_.dict)){self.addEventListener(event,callback,_b_.dict.$to_obj(options))}else if(options===_b_.None){self.addEventListener(event,callback,false)}
 self.$events=self.$events ||{}
 self.$events[event]=self.$events[event]||[]
-self.$events[event].push([func,callback])
+self.$events[event].push([func,callback,get_capture(options)])
 return self}
 DOMNode_funcs.children=function(self){var res=[]
 if(self.nodeType==Node.DOCUMENT_NODE){self=self.body}
@@ -14533,21 +14561,27 @@ if(self.fireEvent){self.fireEvent("on"+etype)}else{
 var evObj=document.createEvent("Events")
 evObj.initEvent(etype,true,false)
 self.dispatchEvent(evObj)}}
-DOMNode_funcs.unbind=function(self,event){
+DOMNode_funcs.unbind=function(){
+var $=$B.args("unbind",2,{self:null,event:null},arguments,{event:$B.NULL},"funcs")
+var self=$.self,event=$.event,funcs=Array.from($.funcs)
 if(! self.$events){return _b_.None}
-if(event===undefined){for(let evt in self.$events){DOMNode.unbind(self,evt)}
+if(event===$B.NULL){for(let evt in self.$events){DOMNode.tp_funcs.unbind(self,evt)}
 return _b_.None}
 if(self.$events[event]===undefined ||
 self.$events[event].length==0){return _b_.None}
 var events=self.$events[event]
-if(arguments.length==2){
+if(funcs.length==0){
 for(let evt of events){var callback=evt[1]
-self.removeEventListener(event,callback,false)}
+self.removeEventListener(event,callback,evt[2])}
 self.$events[event]=[]
 return _b_.None}
-for(let i=2;i < arguments.length;i++){let func=arguments[i],flag=false
-for(let j=0,len=events.length;j < len;j++){if($B.is_or_equals(func,events[j][0])){let _callback=events[j][1]
-self.removeEventListener(event,_callback,false)
+var last=funcs[funcs.length-1],capture
+if(funcs.length > 1 &&(typeof last=="boolean" ||last===_b_.None ||
+$B.exact_type(last,_b_.dict))){capture=get_capture(funcs.pop())}
+for(let func of funcs){let flag=false
+for(let j=0,len=events.length;j < len;j++){if($B.is_or_equals(func,events[j][0])&&
+(capture===undefined ||capture===events[j][2])){let _callback=events[j][1]
+self.removeEventListener(event,_callback,events[j][2])
 events.splice(j,1)
 flag=true
 break}}
@@ -15613,6 +15647,7 @@ if(typeof options=="boolean"){}else if($B.get_class(options)===_b_.dict){var _op
 for(let[k,v]of $B.dict_key_values(options)){_options[k]=v}
 options=_options}else{
 options==false}
+if($B.get_class($.elt)===$B.WindowProxy){$.elt=$.elt[$B.JSOBJ]}
 return function(callback){if($B.get_class($.elt)===$B.JSObj){
 function f(ev){try{
 return callback($B.jsobj2pyobj(ev))}catch(err){$B.handle_error(err)}}
@@ -17028,6 +17063,11 @@ if(scope=='all'){let scope_names=make_search_namespaces(scopes)
 if(test){console.log('scope names',scope_names)}
 return `$B.resolve_in_scopes('${name}', [${scope_names}], ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
 return `$B.own_class_name('${name}', ${inum})`}}}
+function class_name_reference(name,scopes,ast_obj){
+let scope=$B.last(scopes),inum=add_to_positions(scopes,ast_obj)
+return `${reference(scopes, scope, name)} ?? `+
+`$B.RSC('${mangle(scopes, scope, name)}', `+
+`${make_scope_name(scopes, scope)}, _frame_obj, ${inum})`}
 function name_scope(name,scopes){
 var test=false 
 if(test){console.log('name scope',name,scopes.slice())}
@@ -17049,13 +17089,12 @@ return 'all'}
 let __scope=(flags >> SF.SCOPE_OFF)& SF.SCOPE_MASK,is_local=[SF.LOCAL,SF.CELL].indexOf(__scope)>-1
 if(test){console.log('block',block,'is local',is_local,'__scope',__scope)
 console.log('flags',flags,'scopeoff',SF.SCOPE_OFF,'scope mask',SF.SCOPE_MASK)}
-if(scope.ast instanceof $B.ast.ClassDef && name==scope.name){return 'own_class_name'}
 if(test){console.log('is local ???',is_local,'scope',scope)}
+if(block.type==SF.TYPE_CLASS){if(is_local){
+return scope}else if(name==scope.name && __scope !=SF.FREE){
+return 'global'}}
 if(is_local){
-if(! scope.locals.has(name)){if(block.type==SF.TYPE_CLASS){
-scope.needs_frames=true
-if(scope.maybe_locals && scope.maybe_locals.has(name)){return 'local'}
-return 'global'}else if(block.type==SF.TYPE_MODULE){scope.needs_frames=true
+if(! scope.locals.has(name)){if(block.type==SF.TYPE_MODULE){scope.needs_frames=true
 return 'global'}
 return 'local'}else{
 return scope}}else if(scope.globals.has(name)){var global_scope=scopes[0]
@@ -17140,6 +17179,9 @@ let exc=$B.EXC(_b_.UnboundLocalError,`cannot access local variable '${name}' `+
 )
 $B.set_inum(exc,inum)
 throw exc}
+$B.RSC=function(name,locals,frame_obj,inum){
+if(Object.hasOwn(locals,name)){return locals[name]}
+return $B.resolve_global(name,frame_obj,inum)}
 $B.RS=function(name,ns,inum){
 var test=false 
 if(test){console.log('resolve',name,'in namespace',ns,'or _b_')}
@@ -17594,8 +17636,10 @@ let left_scope=scope=='global' ?
 make_globals_name(scopes):'locals'
 js=prefix+`${left_scope}.${this.target.id} = $B.augm_assign(`+
 make_ref(this.target.id,scopes,scope,this.target)+`, '${iop}', ${value})`}else{
-let ref=`${make_scope_name(scopes, scope)}.${this.target.id}`
-js=prefix+`${ref} = $B.augm_assign(${ref}, '${iop}', ${value})`}}else if(this.target instanceof $B.ast.Subscript){js=prefix+`$B.$setitem((locals.$tg = ${this.target.value.to_js(scopes)}), `+
+let ref=reference(scopes,scope,this.target.id),current=scope.type=='class' ?
+class_name_reference(this.target.id,scopes,this.target):
+ref
+js=prefix+`${ref} = $B.augm_assign(${current}, '${iop}', ${value})`}}else if(this.target instanceof $B.ast.Subscript){js=prefix+`$B.$setitem((locals.$tg = ${this.target.value.to_js(scopes)}), `+
 `(locals.$key = ${this.target.slice.to_js(scopes)}), `+
 `$B.augm_assign($B.$getitem(locals.$tg, locals.$key), '${iop}', ${value}))`}else if(this.target instanceof $B.ast.Attribute){let mangled=mangle(scopes,last_scope(scopes),this.target.attr)
 js=prefix+`$B.$setattr((locals.$tg = ${this.target.value.to_js(scopes)}), `+
@@ -18720,13 +18764,17 @@ let scope_name=make_scope_name(scopes,scope)
 return scope_name+'.'+mangle(scopes,scope,this.id)}else if(this.ctx instanceof $B.ast.Load){
 if(this.id=='__debug__'){return '_b_.__debug__'}
 let scope=name_scope(this.id,scopes)
-if(scope===$B.last(scopes)&& scope.type !='module'){let ref=mangle(scopes,scope,this.id)
+if(scope===$B.last(scopes)&& scope.type !='module'){if(scope.type=='class'){return class_name_reference(this.id,scopes,this)}
+let ref=mangle(scopes,scope,this.id)
 return `locals.${ref} ?? $B.RSL('${ref}')`}
 let res=name_reference(this.id,scopes,this)
 if(this.id=='__debugger__' && res.startsWith('$B.resolve_in_scopes')){
 return 'debugger'}
 if(scope && scope.type=='module'){
-res=`(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`}
+res=`(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
+$B.last(scopes).type=='class'){
+let inum=add_to_positions(scopes,this)
+res=`(${res} ?? $B.own_class_name('${this.id}', ${inum}))`}
 return res}}
 $B.ast.NamedExpr.prototype.to_js=function(scopes){
 let i=scopes.length-1
