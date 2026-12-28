@@ -307,6 +307,23 @@ function round_half(value) {
     return value
 }
 
+function to_ratio(value) {
+    // Return BigInts num and den such that num / den is exactly value, a
+    // positive finite Javascript number
+    let [int, fract = ''] = value.toString(2).split('.')
+    return [BigInt('0b' + int + fract), 2n ** BigInt(fract.length)]
+}
+
+function round_quotient(num, den) {
+    // Return num / den rounded to an integer, half to even
+    let quot = num / den,
+        twice_rest = 2n * (num - quot * den)
+    if (twice_rest > den || (twice_rest == den && quot % 2n == 1n)) {
+        quot += 1n
+    }
+    return quot
+}
+
 function to_decimal(number, precision) {
     /*
     Return the string represention of the number with the specified
@@ -314,61 +331,15 @@ function to_decimal(number, precision) {
     The number is returned with digits, not as exponential.
     Used for format specifier with type 'f'
     */
-    let neg = number < 0
-    if (neg) {
-        number = -number
+    let [num, den] = to_ratio(Math.abs(number)),
+        digits = round_quotient(num * 10n ** BigInt(precision), den) + ''
+    digits = digits.padStart(precision + 1, '0')
+    let int_length = digits.length - precision,
+        res = digits.substr(0, int_length)
+    if (precision > 0) {
+        res += '.' + digits.substr(int_length)
     }
-    let bin = number.toString(2)
-    let [int, fract] = bin.split('.')
-    int = BigInt('0b' + int)
-    if (precision == 0 && fract && fract[0] == 1) {
-        // If the fractional part of the binary representation starts with 1,
-        // it means that the number is just between int and int + 1 if fract
-        // is just 1, or closer to int + 1 if fract has more than 1 bit
-        if (fract.length > 1) {
-            // closer to int + 1 : round to int + 1
-            int += 1n
-        } else {
-            // exactly between int and int + 1 : round to even
-            if (int % 2n == 1) {
-                int += 1n
-            }
-        }
-    }
-    let res = int + ''
-    if (precision > 0 && fract !== undefined) {
-        let pow = 10n ** BigInt(precision)
-        let denom = 2n ** BigInt(fract.length)
-        let fract10 = BigInt('0b' + fract) * pow
-        let quot = fract10 / denom
-        let rest = fract10 - quot * denom
-        if (2n * rest > denom) {
-            quot += 1n
-        } else if (2n * rest == denom) {
-            // round to even
-            if (quot % 2n == 1) {
-                quot += 1n
-            }
-        }
-        if (quot) {
-            let quot_length = (quot + '').length
-            if (quot_length < precision) {
-                quot = '0'.repeat(precision - quot_length) + quot
-                quot_length = quot.length
-            }
-            res += '.' + quot
-        } else {
-            if (precision) {
-                res += '.' + '0'.repeat(precision)
-            }
-        }
-    } else if (precision > 0) {
-        res += '.' + '0'.repeat(precision)
-    }
-    if (neg) {
-        res = '-' + res
-    }
-    return res
+    return number < 0 ? '-' + res : res
 }
 
 function preformat(self, fmt) {

@@ -980,6 +980,16 @@ assert nan is nan
 # PR 3011
 assert format(2.5, '.0f') == '2'
 
+# rounding the fractional part up to 1 is carried over to the integer part
+assert format(0.999, '.2f') == '1.00'
+assert format(1.96, '.1f') == '2.0'
+assert format(9.999, '.2f') == '10.00'
+assert format(-0.95, '.0f') == '-1'
+assert format(-99.96, '.1f') == '-100.0'
+assert format(0.9999, '.2%') == '99.99%'
+assert '%.2f' % 1.999 == '2.00'
+assert '%.3f' % 0.0625 == '0.062'
+
 # an infinity or a NaN in capitals for the capital types only, and with % for %
 inf, nan = float("inf"), float("nan")
 assert format(inf, "%") == "inf%"
