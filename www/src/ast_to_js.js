@@ -248,10 +248,6 @@ function make_scope_name(scopes, scope) {
     return 'locals_' + qualified_scope_name(scopes, scope)
 }
 
-function make_frame_name(scopes, scope) {
-    return 'frame_' + qualified_scope_name(scopes, scope)
-}
-
 function make_globals_name(scopes) {
     // Name of the JS object that holds the global namespace.
     // This is normally the root scope's namespace object (at module level,
@@ -291,7 +287,6 @@ function make_search_namespaces(scopes) {
             namespaces.push(ns.global_name)
         }
     }
-    namespaces.push('_b_')
     return namespaces
 }
 
@@ -336,17 +331,6 @@ function get_binding_scope(name, scopes) {
     return [name, scope]
 }
 
-function get_enclosing_scope(scopes, start) {
-    // scope for name resolution: first scope above current scope that is not
-    // a class
-    let enclosing_scope = start ?? last_scope(scopes)
-    let ix = scopes.indexOf(enclosing_scope)
-    while (enclosing_scope.type == 'class') {
-        enclosing_scope = scopes[--ix]
-    }
-    return enclosing_scope
-}
-
 function bind(name, scopes) {
     var [name, scope] = get_binding_scope(name, scopes)
     if (scope.globals && scope.globals.has(name)) {
@@ -375,7 +359,7 @@ function name_reference(name, scopes, ast_obj) {
 }
 
 function make_ref(name, scopes, scope, ast_obj) {
-    let test = name == '_isnotsuite' // && scopes[scopes.length - 1].name == "g"
+    let test = false // name == 'loads' // && scopes[scopes.length - 1].name == "g"
     if (test) {
         console.log('make ref', name, scopes.slice(), scope)
     }
@@ -389,13 +373,21 @@ function make_ref(name, scopes, scope, ast_obj) {
         let inum = add_to_positions(scopes, ast_obj)
         if (scope == 'all') {
             let scope_names = make_search_namespaces(scopes)
-            return `$B.resolve_in_scopes('${name}', frame, ${inum})`
+            if (test) {
+                console.log('scope names', scope_names)
+            }
+            return `$B.resolve_in_scopes('${name}', [${scope_names}], ${inum})`
         } else if (scope == 'local') {
             return `$B.RSL('${name}', ${inum})`
         } else if (scope == 'global') {
             return `$B.resolve_global('${name}', _frame_obj, ${inum})`
         } else if (Array.isArray(scope)) {
-            return `$B.resolve_in_scopes('${name}', frame, ${inum})`
+            return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`
+        } else if (scope == 'own_class_name') {
+            if (scopes.eval_annotation) {
+                return `$B.resolve_global('${name}', _frame_obj, ${inum})`
+            }
+            return `$B.own_class_name('${name}', ${inum})`
         }
     }
 }
@@ -636,45 +628,48 @@ function search_in_exec_frame(name, frame) {
     return res
 }
 
-$B.resolve_enclosing = function(name, frame) {
-    let test = false // name == "_isnotsuite"
-    if (frame.is_exec_top) {
-        let res = search_in_exec_frame(name, frame)
-        if (test) {
-            console.log('res in exec frame', res)
-        }
-        return res
-    }
-    while (true) {
-        if (test) {
-            console.log('search', name, 'in frame', frame)
-        }
-        if (frame === _b_) {
-            return Object.hasOwn(frame, name) ? frame[name] : $B.NULL
-        } else if (Object.hasOwn(frame[1], name)) {
-            return frame[1][name]
-        } else if (frame.is_exec_top) {
-            return search_in_exec_frame(name, frame)
-        } else if (frame.enclosing) {
-            frame = frame.enclosing
-        } else {
-            break
-        }
-    }
+$B.resolve_in_scopes = $B.RS = function(name, namespaces, inum) {
+    var test = false // name == 'a'
     if (test) {
-        console.log(name, 'not found', frame_obj)
+        console.log('resolve in scopes', name, 'namespaces', namespaces)
     }
-    return $B.NULL
-}
-
-$B.resolve_in_scopes = function(name, frame, inum) {
-    let res = $B.resolve_enclosing(name, frame)
-    if (res === $B.NULL) {
-        let exc = $B.name_error(name)
-        $B.set_inum(inum)
-        throw exc
+    for (var ns of namespaces.concat(_b_)) {
+        if (ns === $B.exec_scope) {
+            var exec_top,
+                frame_obj = $B.frame_obj,
+                frame
+            while (frame_obj !== null) {
+                frame = frame_obj.frame
+                if (frame.is_exec_top) {
+                    exec_top = frame
+                    break
+                }
+                frame_obj = frame_obj.prev
+            }
+            if (exec_top) {
+                for (var ns1 of [exec_top[1], exec_top[3]]) {
+                    let v = resolve_in_namespace(name, ns1)
+                    if (v.found) {
+                        if (test) {
+                            console.log(v.value)
+                        }
+                        return v.value
+                    }
+                }
+            }
+        } else {
+            let v = resolve_in_namespace(name, ns)
+            if (v.found) {
+                if (test) {
+                    console.log('in namespace', ns, v.value)
+                }
+                return v.value
+            }
+        }
     }
-    return res
+    var exc = $B.name_error(name)
+    $B.set_inum(inum)
+    throw exc
 }
 
 $B.RSL = function(name, inum) {
@@ -986,8 +981,7 @@ function make_comp(scopes, consumed) {
         this)
     scopes.push(own_scope)
     js += prefix + `let ${make_scope_name(scopes)} = {},\n` +
-          prefix + tab + tab + `locals = ${make_scope_name(scopes)},\n` +
-          prefix + tab + tab + `${make_frame_name(scopes)} = frame\n`
+          prefix + tab + tab + `locals = ${make_scope_name(scopes)}\n`
 
     // special case for first generator
     let first = this.generators[0]
@@ -1943,10 +1937,6 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
     // scope where class name is bound
     let binding_scope = bind(this.name, scopes)
 
-    // scope for name resolution: first scope above current scope that is not
-    // a class
-    let enclosing_scope = get_enclosing_scope(scopes, binding_scope)
-
     let class_scope = new Scope(this.name, 'class', this)
 
     let js = '',
@@ -2057,8 +2047,6 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
           prefix + `locals.__firstlineno__ = ${this.lineno}\n`
 
     js += prefix + `let frame = [name, locals, ${JSON.stringify(glob)}, ${globals_name}]\n` +
-          prefix + `let ${make_frame_name(scopes, class_scope)} = frame\n` +
-          prefix + `frame.enclosing = ${make_frame_name(scopes, enclosing_scope)}\n` +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
           prefix + `let _frame_obj = $B.frame_obj\n` +
           prefix + 'try {\n'
@@ -2605,10 +2593,6 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         var class_scope = last_scope(scopes)
     }
 
-    // scope for name resolution: first scope above current scope that is not
-    // a class
-    let enclosing_scope = get_enclosing_scope(scopes)
-
     // bind function name in function enclosing scope
     var func_name_scope = bind(this.name, scopes)
 
@@ -2811,12 +2795,8 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         }
     }
 
-    let enclosing_frame_name = make_frame_name(scopes, enclosing_scope)
-
     js += prefix + `let frame = ["${this.$is_lambda ? '<lambda>': this.name}", ` +
           `locals, ${JSON.stringify(gname)}, ${globals_name}, ${name2}]\n` +
-          prefix + `let ${make_frame_name(scopes, func_scope)} = frame\n` +
-          prefix + `frame.enclosing = ${enclosing_frame_name}\n` +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n`
 
     if (func_scope.positions) {
@@ -3222,7 +3202,6 @@ $B.ast.GeneratorExp.prototype.to_js = function(scopes) {
     var comp = {ast:this, id, type: 'genexpr', varnames,
                 module_name: scopes[0].name,
                 locals_name: make_scope_name(scopes),
-                frame_name: make_frame_name(scopes),
                 globals_name: make_globals_name(scopes),
                 as_iterator: ! symtable_block.coroutine &&
                              ! (this.elt instanceof $B.ast.Starred)}
@@ -3880,9 +3859,7 @@ $B.ast.Module.prototype.to_js = function(scopes) {
         js += `    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n` +
               `    locals = ${global_name},\n` +
               `    frame = [${JSON.stringify(module_id)}, locals, ` +
-              `${JSON.stringify(module_id)}, locals]\n` +
-              `    ${make_frame_name(scopes)} = frame,\n` +
-              `    frame.enclosing = _b_\n`
+              `${JSON.stringify(module_id)}, locals]\n`
     } else {
         // If module is run in an exec(), name "frame" is defined
         js += `    locals = ${namespaces.local_name},\n` +

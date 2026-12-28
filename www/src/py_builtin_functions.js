@@ -1123,7 +1123,7 @@ _b_.__import__ = function() {
     if ($.name === '' && $.level === 0) {
         $B.RAISE(_b_.ValueError, "Empty module name")
     }
-    return $B.$__import__($.name, $.globals, $.locals, $.fromlist)
+    return $B.__import__($.name, $.globals, $.locals, $.fromlist)
 }
 
 // The default __import__ function is a builtin
