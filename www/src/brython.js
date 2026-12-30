@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-28 16:27:47.235396"
-__BRYTHON__.timestamp=1798471667235
+__BRYTHON__.compiled_date="2026-12-30 09:06:25.563885"
+__BRYTHON__.timestamp=1798617985563
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -6629,6 +6629,7 @@ js=`let $B = __BRYTHON__\n`+
 `let __file__ = '${filename}'\n`+
 `let locals = ${local_name};\n`+
 `let frame = ${frame_name}\n`+
+`let ENV = [${local_name}, ${global_name}]\n`+
 'return '+js}}else if(src.single_expression){if($B.get_class(src)===$B.code){js+=`var result = locals.${expr_name}\n`+
 `if (result !== _b_.None) {\n`+
 `_b_.print(result)\n`+
@@ -6639,8 +6640,7 @@ js=`var __file__ = '${filename}'\n`+
 `_b_.print(result)\n`+
 `}`}}
 try{
-var exec_func=new Function(local_name,global_name,frame_name,'_frame_obj',js)}catch(err){if(true){
-console.log('eval() error\n',js)}
+var exec_func=new Function(local_name,global_name,frame_name,'_frame_obj',js)}catch(err){if($B.get_option('debug')> 1){console.log('eval() error\n',js)}
 $B.frame_obj=save_frame_obj
 throw err}
 try{
@@ -15741,8 +15741,7 @@ throw err}}
 var init=k.tp_init
 if(init !==null){init(res,...arguments)}
 if(k.tp_name=='IFRAME'){
-return new Proxy(res,{get(target,prop){console.log('get IFRAME attr',prop)
-try{
+return new Proxy(res,{get(target,prop){try{
 switch(prop){case $B.OB_TYPE:
 return k
 case '$target':
@@ -17061,7 +17060,9 @@ return res}else{
 let inum=add_to_positions(scopes,ast_obj)
 if(scope=='all'){let scope_names=make_search_namespaces(scopes)
 if(test){console.log('scope names',scope_names)}
-return `$B.resolve_in_scopes('${name}', [${scope_names}], ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
+return `$B.resolve_in_scopes('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){console.log('scope is array',scope)
+console.log(make_search_namespaces(scopes))
+return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
 return `$B.own_class_name('${name}', ${inum})`}}}
 function class_name_reference(name,scopes,ast_obj){
 let scope=$B.last(scopes),inum=add_to_positions(scopes,ast_obj)
@@ -17121,17 +17122,14 @@ if([SF.LOCAL,SF.CELL].indexOf(__scope)>-1){
 return 'all'}}
 if(scopes[i].has_import_star){return 'all'}}
 if(builtins_scope.locals.has(name)){return builtins_scope}
-let scope_names=make_search_namespaces(scopes)
-return scope_names}
+return 'all'}
 function resolve_in_namespace(name,ns){if(ns.$proxy){
 return ns[name]===undefined
-?{found:false}
-:{found:true,value:ns[name]}}
-if($B.exact_type(ns,$B.module)){let res=$B.module.tp_getattro(ns,name)
-if(res !==$B.NULL){return{found:true,value:res}}else{
-return{found:false}}}
-if(! ns.hasOwnProperty){if(ns[name]!==undefined){return{found:true,value:ns[name]}}}else if(ns.hasOwnProperty(name)){return{found:true,value:ns[name]}}
-return{found:false}}
+? $B.NULL
+:ns[name]}
+if($B.exact_type(ns,$B.module)){return $B.module.tp_getattro(ns,name)}
+if(! ns.hasOwnProperty){if(ns[name]!==undefined){return ns[name]}}else if(ns.hasOwnProperty(name)){return ns[name]}
+return $B.NULL}
 function search_in_exec_frame(name,frame){let test=false 
 if(test){console.log('search in exec frame',frame)}
 let res
@@ -17151,7 +17149,7 @@ try{
 res=_b_.dict.$getitem(builtins,name)}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
 throw $B.name_error(name)}}}}
 return res}
-$B.resolve_in_scopes=$B.RS=function(name,namespaces,inum){var test=false 
+$B.resolve_in_scopes=function(name,namespaces,inum){var test=false 
 if(test){console.log('resolve in scopes',name,'namespaces',namespaces)}
 for(var ns of namespaces.concat(_b_)){if(ns===$B.exec_scope){var exec_top,frame_obj=$B.frame_obj,frame
 while(frame_obj !==null){frame=frame_obj.frame
@@ -17159,11 +17157,11 @@ if(frame.is_exec_top){exec_top=frame
 break}
 frame_obj=frame_obj.prev}
 if(exec_top){for(var ns1 of[exec_top[1],exec_top[3]]){let v=resolve_in_namespace(name,ns1)
-if(v.found){if(test){console.log(v.value)}
-return v.value}}}}else{
+if(v !==$B.NULL){if(test){console.log(v.value)}
+return v}}}}else{
 let v=resolve_in_namespace(name,ns)
-if(v.found){if(test){console.log('in namespace',ns,v.value)}
-return v.value}}}
+if(v !==$B.NULL){if(test){console.log('in namespace',ns,v.value)}
+return v}}}
 var exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
@@ -17191,18 +17189,18 @@ if(frame.is_exec_top){exec_top=frame
 break}
 frame_obj=frame_obj.prev}
 if(exec_top){for(var ns1 of[exec_top[1],exec_top[3]]){let v=resolve_in_namespace(name,ns1)
-if(v.found){if(test){console.log(v.value)}
-return v.value}}}}else{
+if(v !==$B.NULL){if(test){console.log(v.value)}
+return v}}}}else{
 let v=resolve_in_namespace(name,ns)
-if(v.found){if(test){console.log('in namespace',ns,v.value)}
-return v.value}}
+if(v !==$B.NULL){if(test){console.log('in namespace',ns,v.value)}
+return v}}
 if(Object.hasOwn(_b_,name)){return _b_[name]}
 var exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
 $B.resolve_global=function(name,frame_obj,inum){
 while(frame_obj !==null){var frame=frame_obj.frame,v=resolve_in_namespace(name,frame[3])
-if(v.found){return v.value}
+if(v !==$B.NULL){return v}
 if(frame.is_exec_top){break}
 frame_obj=frame_obj.prev}
 if(builtins_scope.locals.has(name)){return _b_[name]}
@@ -17799,6 +17797,7 @@ js+=prefix+`locals.__doc__ = ${docstring}\n`+
 prefix+`locals.__module__ = $B.frame_obj.frame[3].__name__\n`+
 prefix+`locals.__qualname__ = "${qualname}"\n`+
 prefix+`locals.__firstlineno__ = ${this.lineno}\n`
+js+=prefix+`let ENV = [${make_search_namespaces(scopes)}]\n`
 js+=prefix+`let frame = [name, locals, ${JSON.stringify(glob)}, ${globals_name}]\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
 prefix+`let _frame_obj = $B.frame_obj\n`+
@@ -18177,6 +18176,7 @@ js+=prefix+`let frame = ["${this.$is_lambda ? '<lambda>': this.name}", `+
 `locals, ${JSON.stringify(gname)}, ${globals_name}, ${name2}]\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`
 if(func_scope.positions){js+=prefix+`frame.positions = [${func_scope.positions}]\n`}
+js+=prefix+`let ENV = [${make_search_namespaces(scopes)}]\n`
 if(func_scope.needs_stack_length){js+=prefix+`let stack_length = $B.count_frames()\n`}
 if(func_scope.needs_frames ||is_async){js+=prefix+`let _frame_obj = $B.frame_obj\n`}
 if(is_async){js+=prefix+'frame.$async = true\n'}
@@ -18722,7 +18722,9 @@ js+=`    locals = ${namespaces.local_name},\n`+
 `    globals = ${namespaces.global_name}, \n`+
 `    frame = ${namespaces.frame_name}`
 if(name){let local_name='locals_'+$B.scope_name(name)
-if(local_name !==namespaces.local_name){js+=`,\n    ${local_name} = locals`}}}
+if(local_name !==namespaces.local_name){js+=`,\n    ${local_name} = locals`}}
+js+='\n'}
+js+=prefix+`let ENV = [${make_search_namespaces(scopes)}]\n`
 js+=`\nlet __file__ = locals.__file__ = `+
 `${JSON.stringify(scopes.filename ?? "<string>")}\n`+
 (namespaces ? '' :`locals.__name__ = ${JSON.stringify(name)}\n`)+
@@ -19033,6 +19035,7 @@ indent()
 get_value+=prefix+`let frame_${qualified_name} = ['${tp_func}', locals, '${globals_name}', locals]\n`+
 prefix+`let frame = frame_${qualified_name}\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`+
+prefix+`let ENV = [locals].concat([${make_search_namespaces(scopes)}])\n`+
 prefix+`let res = ${value}\n`+
 prefix+`$B.leave_frame()\n`+
 prefix+`return res\n`

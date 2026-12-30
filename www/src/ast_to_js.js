@@ -376,12 +376,14 @@ function make_ref(name, scopes, scope, ast_obj) {
             if (test) {
                 console.log('scope names', scope_names)
             }
-            return `$B.resolve_in_scopes('${name}', [${scope_names}], ${inum})`
+            return `$B.resolve_in_scopes('${name}', ENV, ${inum})`
         } else if (scope == 'local') {
             return `$B.RSL('${name}', ${inum})`
         } else if (scope == 'global') {
             return `$B.resolve_global('${name}', _frame_obj, ${inum})`
         } else if (Array.isArray(scope)) {
+            console.log('scope is array', scope)
+            console.log(make_search_namespaces(scopes))
             return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`
         } else if (scope == 'own_class_name') {
             if (scopes.eval_annotation) {
@@ -554,33 +556,27 @@ function name_scope(name, scopes) {
         return builtins_scope
     }
 
-    let scope_names = make_search_namespaces(scopes)
-    return scope_names
+    return 'all'
 }
 
 function resolve_in_namespace(name, ns) {
     if (ns.$proxy) {
         // namespace is a proxy around the locals argument of exec()
         return ns[name] === undefined
-            ? {found: false}
-            : {found: true, value: ns[name]}
+            ? $B.NULL
+            : ns[name]
     }
     if ($B.exact_type(ns, $B.module)) {
-        let res = $B.module.tp_getattro(ns, name)
-        if (res !== $B.NULL) {
-            return {found: true, value: res}
-        } else {
-            return {found: false}
-        }
+        return $B.module.tp_getattro(ns, name)
     }
     if (! ns.hasOwnProperty) {
         if (ns[name] !== undefined) {
-            return {found: true, value: ns[name]}
+            return ns[name]
         }
     } else if (ns.hasOwnProperty(name)) {
-        return {found: true, value: ns[name]}
+        return ns[name]
     }
-    return {found: false}
+    return $B.NULL
 }
 
 function search_in_exec_frame(name, frame) {
@@ -628,7 +624,7 @@ function search_in_exec_frame(name, frame) {
     return res
 }
 
-$B.resolve_in_scopes = $B.RS = function(name, namespaces, inum) {
+$B.resolve_in_scopes = function(name, namespaces, inum) {
     var test = false // name == 'a'
     if (test) {
         console.log('resolve in scopes', name, 'namespaces', namespaces)
@@ -649,21 +645,21 @@ $B.resolve_in_scopes = $B.RS = function(name, namespaces, inum) {
             if (exec_top) {
                 for (var ns1 of [exec_top[1], exec_top[3]]) {
                     let v = resolve_in_namespace(name, ns1)
-                    if (v.found) {
+                    if (v !== $B.NULL) {
                         if (test) {
                             console.log(v.value)
                         }
-                        return v.value
+                        return v
                     }
                 }
             }
         } else {
             let v = resolve_in_namespace(name, ns)
-            if (v.found) {
+            if (v !== $B.NULL) {
                 if (test) {
                     console.log('in namespace', ns, v.value)
                 }
-                return v.value
+                return v
             }
         }
     }
@@ -726,21 +722,21 @@ $B.RS = function(name, ns, inum) {
         if (exec_top) {
             for (var ns1 of [exec_top[1], exec_top[3]]) {
                 let v = resolve_in_namespace(name, ns1)
-                if (v.found) {
+                if (v !== $B.NULL) {
                     if (test) {
                         console.log(v.value)
                     }
-                    return v.value
+                    return v
                 }
             }
         }
     } else {
         let v = resolve_in_namespace(name, ns)
-        if (v.found) {
+        if (v !== $B.NULL) {
             if (test) {
                 console.log('in namespace', ns, v.value)
             }
-            return v.value
+            return v
         }
     }
     if (Object.hasOwn(_b_, name)) {
@@ -756,8 +752,8 @@ $B.resolve_global = function(name, frame_obj, inum) {
     while (frame_obj !== null) {
         var frame = frame_obj.frame,
             v = resolve_in_namespace(name, frame[3])
-        if (v.found) {
-            return v.value
+        if (v !== $B.NULL) {
+            return v
         }
         if (frame.is_exec_top) {
             break
@@ -2046,6 +2042,8 @@ $B.ast.ClassDef.prototype.to_js = function(scopes) {
           prefix + `locals.__qualname__ = "${qualname}"\n` +
           prefix + `locals.__firstlineno__ = ${this.lineno}\n`
 
+    js += prefix + `let ENV = [${make_search_namespaces(scopes)}]\n`
+
     js += prefix + `let frame = [name, locals, ${JSON.stringify(glob)}, ${globals_name}]\n` +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
           prefix + `let _frame_obj = $B.frame_obj\n` +
@@ -2745,19 +2743,19 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
         args_kwarg = kwarg === _b_.None ? 'null':
                      "'" + mangle_arg(kwarg.arg) + "'"
 
-    if(positional.length == 0 && slots.length == 0 &&
+    if (positional.length == 0 && slots.length == 0 &&
             vararg === _b_.None &&
-            kwarg === _b_.None){
+            kwarg === _b_.None) {
         js += prefix + `let ${locals_name} = locals = $B.empty_dict();\n`
         // generate error message
         js += prefix + `if (arguments.length !== 0) {\n` +
               prefix + tab + `$B.args_parser(${name2}, arguments)\n` +
               prefix + `}\n`
-    }else if(vararg === _b_.None &&
+    } else if(vararg === _b_.None &&
              kwarg === _b_.None &&
              this.args.posonlyargs.length == 0 &&
              defaults === '_b_.None' &&
-             kw_defaults === '_b_.None'){
+             kw_defaults === '_b_.None') {
          js += prefix + `let ${locals_name}\n`+
                prefix + `if(arguments.length == ${positional.length} && ` +
                    `! _${positional[positional.length -1].arg}?.[$B.KW]){\n` +
@@ -2802,6 +2800,8 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
     if (func_scope.positions) {
         js += prefix + `frame.positions = [${func_scope.positions}]\n`
     }
+
+    js += prefix + `let ENV = [${make_search_namespaces(scopes)}]\n`
 
     if (func_scope.needs_stack_length) {
         js += prefix + `let stack_length = $B.count_frames()\n`
@@ -3871,7 +3871,10 @@ $B.ast.Module.prototype.to_js = function(scopes) {
                 js += `,\n    ${local_name} = locals`
             }
         }
+        js += '\n'
     }
+
+    js += prefix + `let ENV = [${make_search_namespaces(scopes)}]\n`
 
     // exec() adds no __name__ to the globals it is given
     js += `\nlet __file__ = locals.__file__ = ` +
@@ -4442,6 +4445,7 @@ $B.ast.TypeAlias.prototype.to_js = function(scopes) {
     get_value += prefix + `let frame_${qualified_name} = ['${tp_func}', locals, '${globals_name}', locals]\n` +
           prefix + `let frame = frame_${qualified_name}\n` +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n` +
+          prefix + `let ENV = [locals].concat([${make_search_namespaces(scopes)}])\n` +
           prefix + `let res = ${value}\n` +
           prefix + `$B.leave_frame()\n` +
           prefix + `return res\n`

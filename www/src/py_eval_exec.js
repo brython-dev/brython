@@ -224,6 +224,7 @@ var $$eval = _b_.eval = function() {
                  `let __file__ = '${filename}'\n` +
                  `let locals = ${local_name};\n` +
                  `let frame = ${frame_name}\n` +
+                 `let ENV = [${local_name}, ${global_name}]\n` +
                  'return ' + js
         }
     } else if (src.single_expression) {
@@ -246,7 +247,7 @@ var $$eval = _b_.eval = function() {
         var exec_func = new Function(local_name, global_name,
                                      frame_name, '_frame_obj', js)
     } catch (err) {
-        if (true) { //$B.get_option('debug') > 1){
+        if ($B.get_option('debug') > 1) {
             console.log('eval() error\n', js)
             //console.log('-- python source\n', src)
         }
