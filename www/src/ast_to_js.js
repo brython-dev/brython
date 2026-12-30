@@ -376,7 +376,7 @@ function make_ref(name, scopes, scope, ast_obj) {
             }
             return `$B.RENV('${name}', ENV, ${inum})`
         } else if (scope == 'local') {
-            return `$B.RLOC('${name}', ${inum})`
+            return `$B.RLOC('${name}', locals, ${inum})`
         } else if (scope == 'global') {
             return `$B.RGLOB('${name}', frame, ${inum})`
         }
@@ -3730,7 +3730,7 @@ $B.ast.Name.prototype.to_js = function(scopes) {
                 return class_name_reference(this.id, scopes, this)
             }
             let ref = mangle(scopes, scope, this.id)
-            return `locals.${ref} ?? $B.RLOC('${ref}')`
+            return `locals.${ref} ?? $B.RLOC('${ref}', locals)`
         }
         //let res = name_reference(this.id, scopes, this)
         let res = name_reference(this.id, scopes, this)

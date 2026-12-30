@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 17:29:09.871099"
-__BRYTHON__.timestamp=1798648149870
+__BRYTHON__.compiled_date="2026-12-30 17:36:32.658309"
+__BRYTHON__.timestamp=1798648592654
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17058,7 +17058,7 @@ return res}else{
 let inum=add_to_positions(scopes,ast_obj)
 if(scope=='all'){let scope_names=make_search_namespaces(scopes)
 if(test){console.log('scope names',scope_names)}
-return `$B.RENV('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RLOC('${name}', ${inum})`}else if(scope=='global'){return `$B.RGLOB('${name}', frame, ${inum})`}}}
+return `$B.RENV('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RLOC('${name}', locals, ${inum})`}else if(scope=='global'){return `$B.RGLOB('${name}', frame, ${inum})`}}}
 function class_name_reference(name,scopes,ast_obj){
 let scope=$B.last(scopes),inum=add_to_positions(scopes,ast_obj)
 return `${reference(scopes, scope, name)} ?? `+
@@ -18679,7 +18679,7 @@ if(this.id=='__debug__'){return '_b_.__debug__'}
 let scope=name_scope(this.id,scopes)
 if(scope===$B.last(scopes)&& scope.type !='module'){if(scope.type=='class'){return class_name_reference(this.id,scopes,this)}
 let ref=mangle(scopes,scope,this.id)
-return `locals.${ref} ?? $B.RLOC('${ref}')`}
+return `locals.${ref} ?? $B.RLOC('${ref}', locals)`}
 let res=name_reference(this.id,scopes,this)
 if(this.id=='__debugger__' && res.startsWith('$B.RENV')){
 return 'debugger'}
@@ -19198,12 +19198,7 @@ return v}}
 var exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
-$B.RLOC=function(name,inum){
-var test=false 
-if(test){console.log('resolve',name)}
-let frame_obj=$B.frame_obj
-if(frame_obj===null){throw Error('frame obj is null')}
-let locals=frame_obj.frame[1]
+$B.RLOC=function(name,locals,inum){
 if(locals.hasOwnProperty(name)){return locals[name]}
 let exc=$B.EXC(_b_.UnboundLocalError,`cannot access local variable '${name}' `+
 `where it is not associated with a value`

@@ -44,17 +44,9 @@ $B.RENV = function(name, namespaces, inum) {
     throw exc
 }
 
-$B.RLOC = function(name, inum) {
+$B.RLOC = function(name, locals, inum) {
     // version used to resolve a Name object at local level.
-    var test = false // name == 'xjq'
-    if (test) {
-        console.log('resolve', name)
-    }
-    let frame_obj = $B.frame_obj
-    if (frame_obj === null) {
-        throw Error('frame obj is null')
-    }
-    let locals = frame_obj.frame[1]
+    //let locals = frame[1]
     if (locals.hasOwnProperty(name)) {
         return locals[name]
     }
