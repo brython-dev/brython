@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 14:53:36.798684"
-__BRYTHON__.timestamp=1798638816798
+__BRYTHON__.compiled_date="2026-12-30 15:55:35.400608"
+__BRYTHON__.timestamp=1798642535400
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17059,12 +17059,11 @@ return res}else{
 let inum=add_to_positions(scopes,ast_obj)
 if(scope=='all'){let scope_names=make_search_namespaces(scopes)
 if(test){console.log('scope names',scope_names)}
-return `$B.resolve_in_scopes('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}}}
+return `$B.RENV('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RLOC('${name}', ${inum})`}else if(scope=='global'){return `$B.RGLOB('${name}', _frame_obj, ${inum})`}}}
 function class_name_reference(name,scopes,ast_obj){
 let scope=$B.last(scopes),inum=add_to_positions(scopes,ast_obj)
 return `${reference(scopes, scope, name)} ?? `+
-`$B.RSC('${mangle(scopes, scope, name)}', `+
-`${make_scope_name(scopes, scope)}, _frame_obj, ${inum})`}
+`$B.RLOC_CLS('${mangle(scopes, scope, name)}', frame, ${inum})`}
 function name_scope(name,scopes){
 var test=false 
 if(test){console.log('name scope',name,scopes.slice())}
@@ -17145,7 +17144,7 @@ try{
 res=_b_.dict.$getitem(builtins,name)}catch(err){$B.RAISE_IF_NOT(err,_b_.KeyError)
 throw $B.name_error(name)}}}}
 return res}
-$B.resolve_in_scopes=function(name,namespaces,inum){var test=false 
+$B.RENV=function(name,namespaces,inum){var test=false 
 if(test){console.log('resolve in scopes',name,'namespaces',namespaces)}
 for(var ns of namespaces.concat(_b_)){if(ns===$B.exec_scope){var exec_top,frame_obj=$B.frame_obj,frame
 while(frame_obj !==null){frame=frame_obj.frame
@@ -17161,7 +17160,7 @@ return v}}}
 var exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
-$B.RSL=function(name,inum){
+$B.RLOC=function(name,inum){
 var test=false 
 if(test){console.log('resolve',name)}
 let frame_obj=$B.frame_obj
@@ -17173,9 +17172,8 @@ let exc=$B.EXC(_b_.UnboundLocalError,`cannot access local variable '${name}' `+
 )
 $B.set_inum(exc,inum)
 throw exc}
-$B.RSC=function(name,locals,frame_obj,inum){
-if(Object.hasOwn(locals,name)){return locals[name]}
-return $B.resolve_global(name,frame_obj,inum)}
+$B.RLOC_CLS=function(name,frame,inum){
+return $B.RENV(name,[frame[1],frame[3]],inum)}
 $B.RS=function(name,ns,inum){
 var test=false 
 if(test){console.log('resolve',name,'in namespace',ns,'or _b_')}
@@ -17194,7 +17192,7 @@ if(Object.hasOwn(_b_,name)){return _b_[name]}
 var exc=$B.name_error(name)
 $B.set_inum(inum)
 throw exc}
-$B.resolve_global=function(name,frame_obj,inum){
+$B.RGLOB=function(name,frame_obj,inum){
 while(frame_obj !==null){var frame=frame_obj.frame,v=resolve_in_namespace(name,frame[3])
 if(v !==$B.NULL){return v}
 if(frame.is_exec_top){break}
@@ -18764,9 +18762,9 @@ if(this.id=='__debug__'){return '_b_.__debug__'}
 let scope=name_scope(this.id,scopes)
 if(scope===$B.last(scopes)&& scope.type !='module'){if(scope.type=='class'){return class_name_reference(this.id,scopes,this)}
 let ref=mangle(scopes,scope,this.id)
-return `locals.${ref} ?? $B.RSL('${ref}')`}
+return `locals.${ref} ?? $B.RLOC('${ref}')`}
 let res=name_reference(this.id,scopes,this)
-if(this.id=='__debugger__' && res.startsWith('$B.resolve_in_scopes')){
+if(this.id=='__debugger__' && res.startsWith('$B.RENV')){
 return 'debugger'}
 if(scope && scope.type=='module'){
 res=`(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&

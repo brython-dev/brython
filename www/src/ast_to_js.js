@@ -376,22 +376,21 @@ function make_ref(name, scopes, scope, ast_obj) {
             if (test) {
                 console.log('scope names', scope_names)
             }
-            return `$B.resolve_in_scopes('${name}', ENV, ${inum})`
+            return `$B.RENV('${name}', ENV, ${inum})`
         } else if (scope == 'local') {
-            return `$B.RSL('${name}', ${inum})`
+            return `$B.RLOC('${name}', ${inum})`
         } else if (scope == 'global') {
-            return `$B.resolve_global('${name}', _frame_obj, ${inum})`
+            return `$B.RGLOB('${name}', _frame_obj, ${inum})`
         }
     }
 }
 
 function class_name_reference(name, scopes, ast_obj) {
-    // Reference to a name bound in the body of the class $B.last(scopes)
+    // Reference to a name bound in the body of the class
     let scope = $B.last(scopes),
         inum = add_to_positions(scopes, ast_obj)
     return `${reference(scopes, scope, name)} ?? ` +
-        `$B.RSC('${mangle(scopes, scope, name)}', ` +
-        `${make_scope_name(scopes, scope)}, _frame_obj, ${inum})`
+        `$B.RLOC_CLS('${mangle(scopes, scope, name)}', frame, ${inum})`
 }
 
 function name_scope(name, scopes) {
@@ -615,7 +614,7 @@ function search_in_exec_frame(name, frame) {
     return res
 }
 
-$B.resolve_in_scopes = function(name, namespaces, inum) {
+$B.RENV = function(name, namespaces, inum) {
     var test = false // name == 'a'
     if (test) {
         console.log('resolve in scopes', name, 'namespaces', namespaces)
@@ -659,7 +658,7 @@ $B.resolve_in_scopes = function(name, namespaces, inum) {
     throw exc
 }
 
-$B.RSL = function(name, inum) {
+$B.RLOC = function(name, inum) {
     // version used to resolve a Name object at local level.
     var test = false // name == 'xjq'
     if (test) {
@@ -681,14 +680,11 @@ $B.RSL = function(name, inum) {
     throw exc
 }
 
-$B.RSC = function(name, locals, frame_obj, inum) {
-    // version used to resolve a Name object bound in a class body. If it is
-    // not in the class namespace, search in globals and builtins
+$B.RLOC_CLS = function(name, frame, inum) {
+    // Version used to resolve a local name in a class body. If it is
+    // not yet bound, search in locals, globals and builtins
     // (Language Reference 4.2.2)
-    if (Object.hasOwn(locals, name)) {
-        return locals[name]
-    }
-    return $B.resolve_global(name, frame_obj, inum)
+    return $B.RENV(name, [frame[1], frame[3]], inum)
 }
 
 $B.RS = function(name, ns, inum) {
@@ -738,7 +734,7 @@ $B.RS = function(name, ns, inum) {
     throw exc
 }
 
-$B.resolve_global = function(name, frame_obj, inum) {
+$B.RGLOB = function(name, frame_obj, inum) {
     // Resolve in globals or builtins
     while (frame_obj !== null) {
         var frame = frame_obj.frame,
@@ -3941,12 +3937,12 @@ $B.ast.Name.prototype.to_js = function(scopes) {
                 return class_name_reference(this.id, scopes, this)
             }
             let ref = mangle(scopes, scope, this.id)
-            return `locals.${ref} ?? $B.RSL('${ref}')`
+            return `locals.${ref} ?? $B.RLOC('${ref}')`
         }
         //let res = name_reference(this.id, scopes, this)
         let res = name_reference(this.id, scopes, this)
 
-        if (this.id == '__debugger__' && res.startsWith('$B.resolve_in_scopes')) {
+        if (this.id == '__debugger__' && res.startsWith('$B.RENV')) {
             // Special case : name __debugger__ is translated to Javascript
             // "debugger" if not bound in Brython code
             return 'debugger'
