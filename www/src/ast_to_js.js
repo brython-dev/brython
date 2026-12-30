@@ -3930,19 +3930,21 @@ $B.ast.Try.prototype.to_js = function(scopes) {
              prefix + `try {\n`
     indent()
 
-    // Save stack length. Used if there is an 'else' clause and no 'finally':
-    // if the 'try' body ran without an exception and ended with a 'return',
-    // don't execute the 'else' clause
+    // Save stack length. Used if there is a 'finally' clause, to know if the
+    // 'try' statement was left by a 'return'
     js += prefix + `var stack_length_${id} = $B.count_frames()\n`
 
     // Save execution stack in case there are return statements and a finally
     // block
     js += prefix + `var save_frame_obj_${id} = $B.frame_obj\n`
     if (has_else) {
-        js += prefix + `var failed${id} = false\n`
+        js += prefix + `var completed${id} = false\n`
     }
 
     js += add_body(this.body, scopes) + '\n'
+    if (has_else) {
+        js += prefix + `completed${id} = true\n`
+    }
     dedent()
     if (has_except_handlers) {
         let err = 'err' + id
@@ -3950,9 +3952,6 @@ $B.ast.Try.prototype.to_js = function(scopes) {
         js += `catch(${err}){\n`
         indent()
         js += prefix + `$B.set_exc_and_trace(frame, ${err})\n`
-        if (has_else) {
-            js += prefix + `failed${id} = true\n`
-        }
         let first = true,
             has_untyped_except = false
         for (var handler of this.handlers) {
@@ -4014,11 +4013,9 @@ $B.ast.Try.prototype.to_js = function(scopes) {
                          prefix + tab + `$B.leave_frame()\n` +
                          prefix + `}`
         }
-        // The 'else' clause is executed if no exception was raised, and if
-        // there was no 'return' in the 'try' block (in which case the stack
-        // was popped from)
-        let elsebody = prefix + `if($B.count_frames() == stack_length_${id} ` +
-                       `&& ! failed${id}){\n`
+        // The 'else' clause is executed if the end of the 'try' block was
+        // reached: no exception, 'return', 'break' or 'continue'
+        let elsebody = prefix + `if (completed${id}) {\n`
         indent()
         elsebody += add_body(this.orelse, scopes)
         dedent()
