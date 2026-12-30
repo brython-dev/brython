@@ -382,7 +382,7 @@ function make_ref(name, scopes, scope, ast_obj) {
         } else if (scope == 'local') {
             return `$B.RLOC('${name}', locals, ${inum})`
         } else if (scope == 'global') {
-            return `$B.RGLOB('${name}', frame, ${inum})`
+            return `$B.RGLOB('${name}', globals, ${inum})`
         }
     }
 }
@@ -3749,7 +3749,7 @@ $B.ast.Name.prototype.to_js = function(scopes) {
             // It can also be Javascript null or undefined, in this case name
             // resolution will use Object.hasOwn(namespace, name)
             let inum = add_to_positions(scopes, this)
-            res = `(${res} ?? $B.RGLOB('${this.id}', frame, ${inum}))`
+            res = `(${res} ?? $B.RGLOB('${this.id}', globals, ${inum}))`
         } else if (scope instanceof Scope && this.id == $B.last(scopes).name &&
                 $B.last(scopes).type == 'class') {
             // Name of the class in its own body, bound in a function

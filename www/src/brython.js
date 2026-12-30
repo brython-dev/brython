@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 18:45:49.096504"
-__BRYTHON__.timestamp=1798652749096
+__BRYTHON__.compiled_date="2026-12-30 18:54:18.864168"
+__BRYTHON__.timestamp=1798653258863
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -17062,7 +17062,7 @@ return res}else{
 let inum=add_to_positions(scopes,ast_obj)
 if(scope=='all'){let scope_names=make_search_namespaces(scopes)
 if(test){console.log('scope names',scope_names)}
-return `$B.RENV('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RLOC('${name}', locals, ${inum})`}else if(scope=='global'){return `$B.RGLOB('${name}', frame, ${inum})`}}}
+return `$B.RENV('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RLOC('${name}', locals, ${inum})`}else if(scope=='global'){return `$B.RGLOB('${name}', globals, ${inum})`}}}
 function class_name_reference(name,scopes,ast_obj){
 let scope=$B.last(scopes),inum=add_to_positions(scopes,ast_obj)
 return `${reference(scopes, scope, name)} ?? `+
@@ -18690,7 +18690,7 @@ if(this.id=='__debugger__' && res.startsWith('$B.RENV')){
 return 'debugger'}
 if(scope && scope.type=='module'){
 let inum=add_to_positions(scopes,this)
-res=`(${res} ?? $B.RGLOB('${this.id}', frame, ${inum}))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
+res=`(${res} ?? $B.RGLOB('${this.id}', globals, ${inum}))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
 $B.last(scopes).type=='class'){
 let inum=add_to_positions(scopes,this)
 res=`(${res} ?? $B.own_class_name('${this.id}', ${inum}))`}
@@ -19214,8 +19214,8 @@ $B.set_inum(exc,inum)
 throw exc}
 $B.RLOC_CLS=function(name,frame,inum){
 return $B.RENV(name,[frame[1],frame[3]],inum)}
-$B.RGLOB=function(name,frame,inum){
-let v=resolve_in_namespace(name,frame[3])
+$B.RGLOB=function(name,globals,inum){
+let v=resolve_in_namespace(name,globals)
 if(v !==$B.NULL){return v}
 if(Object.hasOwn(_b_,name)){return _b_[name]}
 $B.set_inum(inum)

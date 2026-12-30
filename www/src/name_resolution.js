@@ -64,9 +64,9 @@ $B.RLOC_CLS = function(name, frame, inum) {
     return $B.RENV(name, [frame[1], frame[3]], inum)
 }
 
-$B.RGLOB = function(name, frame, inum) {
+$B.RGLOB = function(name, globals, inum) {
     // Resolve in globals or builtins
-    let v = resolve_in_namespace(name, frame[3])
+    let v = resolve_in_namespace(name, globals)
     if (v !== $B.NULL) {
         return v
     }
