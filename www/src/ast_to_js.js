@@ -560,6 +560,9 @@ and an id on the stack; pop when leaving to_js().
 The stack is used in Break and Continue, to check that they are inside a loop
 and to set the correct variable nobreak_<id>
 
+The body of an "except*" handler is also pushed on the stack: it can't be left
+by break, continue or return
+
 */
 function push_loop(scopes, ast_obj, id) {
     // increment loop counter
@@ -576,6 +579,18 @@ function pop_loop(scopes) {
         throw Error('no loop')
     }
     scope.$loops.pop()
+}
+
+function check_not_in_except_star(ast_obj, scopes) {
+    // A loop inside the handler can be left by break and continue, but not by
+    // return
+    let loops = last_scope(scopes).$loops ?? []
+    if (ast_obj instanceof $B.ast.Return
+            ? loops.some(x => x[0] instanceof $B.ast.TryStar)
+            : loops.length > 0 && $B.last(loops)[0] instanceof $B.ast.TryStar) {
+        compiler_error(ast_obj, "'break', 'continue' and 'return' cannot " +
+            "appear in an except* block")
+    }
 }
 
 function in_loop(scopes) {
@@ -1578,6 +1593,7 @@ $B.ast.BoolOp.prototype.to_js = function(scopes) {
 }
 
 $B.ast.Break.prototype.to_js = function(scopes) {
+    check_not_in_except_star(this, scopes)
     let loops = get_loops(scopes)
     if (loops === $B.NULL) {
         compiler_error(this, "'break' outside loop")
@@ -2054,6 +2070,7 @@ $B.ast.Constant.prototype.to_js = function(scopes) {
 }
 
 $B.ast.Continue.prototype.to_js = function(scopes) {
+    check_not_in_except_star(this, scopes)
     if (! in_loop(scopes)) {
         compiler_error(this, "'continue' not properly in loop")
     }
@@ -3807,6 +3824,7 @@ $B.ast.Return.prototype.to_js = function(scopes) {
     if (last_scope(scopes).type != 'def') {
         compiler_error(this, "'return' outside function")
     }
+    check_not_in_except_star(this, scopes)
 
     compiler_check(this)
     let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
@@ -4052,12 +4070,13 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         has_else = this.orelse.length > 0,
         has_finally = this.finalbody.length > 0
 
+    // The exception being handled, if any, is restored after the handlers
     let js = prefix + `$B.set_lineno(frame, ${this.lineno})\n` +
+             prefix + `var save_exc_${id} = frame.$current_exception\n` +
              prefix + `try {\n`
     indent()
-    // Save stack length. Used if there is an 'else' clause and no 'finally':
-    // if the 'try' body ran without an exception and ended with a 'return',
-    // don't execute the 'else' clause
+    // Save stack length. Used if there is a 'finally' clause, to know if the
+    // 'try' statement was left by a 'return'
     js += prefix + `var stack_length_${id} = $B.count_frames()\n`
 
     // Save execution stack in case there are return statements and a finally
@@ -4066,61 +4085,55 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
         js += prefix + `var save_frame_obj_${id} = $B.frame_obj\n`
     }
     if (has_else) {
-        js += prefix + `var failed${id} = false\n`
+        js += prefix + `var completed${id} = false\n`
     }
 
     js += add_body(this.body, scopes) + '\n'
+    if (has_else) {
+        js += prefix + `completed${id} = true\n`
+    }
     if (has_except_handlers) {
-        let err = 'err' + id
+        // The handlers run one after the other, each with the group of the
+        // exceptions it matches among those left by the previous ones. What
+        // they raise is collected, and raised with the exceptions that no
+        // handler matched after the last one.
+        let err = 'err' + id,
+            exc = 'exc' + id,
+            match = 'match' + id,
+            rest = 'rest' + id,
+            raised = 'raised' + id
         dedent()
         js += prefix + '}' // close try
         js += `catch(${err}){\n`
         indent()
         js += prefix + `$B.set_exc_and_trace(frame, ${err})\n` +
-              prefix + `if (! $B.$isinstance(${err}, _b_.BaseExceptionGroup)) {\n` +
-              prefix + tab + `${err} = _b_.BaseExceptionGroup.$factory(_b_.None, [${err}])\n` +
-              prefix + '}\n' +
-              prefix + `function fake_split(exc, condition) {\n` +
-              prefix + tab + `return condition(exc) ? ` +
-                  `$B.fast_tuple([exc, _b_.None]) : $B.fast_tuple([_b_.None, exc])\n` +
-              prefix + '}\n'
-        if (has_else) {
-            js += prefix + `failed${id} = true\n`
-        }
-        let hid = 0
+              prefix + `let ${match}, ${rest} = ${err}, ${raised} = []\n`
         for (let handler of this.handlers) {
-            hid++
-            js += prefix + `$B.set_lineno(frame, ${handler.lineno})\n`
-            if (! $B.is_none(handler.type)) {
-                js += prefix + `let condition_${hid} = function(exc) {\n` +
-                      prefix + tab + "return $B.$isinstance(exc, " +
-                      `${$B.js_from_ast(handler.type, scopes)})\n` +
-                      prefix + "}\n" +
-                      prefix + `let klass${hid} = $B.get_class(${err}),\n`
-                indent()
-                js += prefix + `split_method${hid} = $B.$getattr(klass${hid}, 'split'),\n` +
-                      prefix + `split${hid} = $B.$call(split_method${hid}, ${err}, condition_${hid})\n`
-                dedent()
-                js += prefix + `let [matching${hid}, rest${hid}] = split${hid}\n` +
-                      prefix + `if (matching${hid} !== _b_.None) {\n`
-                indent()
-                js += prefix + `for (let err of matching${hid}.excs) {\n`
-                indent()
-                js += handler_to_js(handler, scopes, err)
-                if (! ($B.last(handler.body) instanceof $B.ast.Return)) {
-                    // delete current exception
-                    js += prefix + '$B.del_exc(frame)\n'
-                }
-                dedent()
-                js += prefix + '}\n'
-                dedent()
-                js += prefix + '}\n'
-                js += prefix + `${err} = rest${hid}\n`
-            }
+            js += prefix + `$B.set_lineno(frame, ${handler.lineno})\n` +
+                  prefix + `;[${match}, ${rest}] = $B.match_except_star(` +
+                      `${rest}, ${$B.js_from_ast(handler.type, scopes)})\n` +
+                  prefix + `if (${match} !== _b_.None) {\n`
+            indent()
+            js += prefix + `$B.set_exc(${match}, frame)\n` +
+                  prefix + 'try {\n'
+            indent()
+            push_loop(scopes, this, id)
+            js += handler_to_js(handler, scopes, match)
+            pop_loop(scopes)
+            dedent()
+            js += prefix + `} catch (${exc}) {\n` +
+                  prefix + tab + `$B.set_exc_and_trace(frame, ${exc})\n` +
+                  prefix + tab + `${raised}.push(${exc})\n` +
+                  prefix + '}\n'
+            dedent()
+            js += prefix + '}\n'
         }
-        js += prefix + `if (${err} !== _b_.None) {\n` +
-              prefix + tab + `throw ${err}\n` +
-              prefix + '}\n'
+        js += prefix + `${rest} = $B.reraise_star(${err}, ${raised}, ${rest})\n` +
+              prefix + `if (${rest} !== _b_.None) {\n` +
+              prefix + tab + `$B.set_exc(${rest}, frame)\n` +
+              prefix + tab + `throw ${rest}\n` +
+              prefix + '}\n' +
+              prefix + `frame.$current_exception = save_exc_${id}\n`
         dedent()
     }
     if (has_else || has_finally) {
@@ -4142,11 +4155,9 @@ $B.ast.TryStar.prototype.to_js = function(scopes) {
                          prefix + tab + `$B.leave_frame(locals)\n` +
                          prefix + `}`
         }
-        // The 'else' clause is executed if no exception was raised, and if
-        // there was no 'return' in the 'try' block (in which case the stack
-        // was popped from)
-        let elsebody = prefix + `if($B.count_frames() == stack_length_${id} ` +
-                       `&& ! failed${id}){\n`
+        // The 'else' clause is executed if the end of the 'try' block was
+        // reached: no exception, 'return', 'break' or 'continue'
+        let elsebody = prefix + `if (completed${id}) {\n`
         indent()
         elsebody += add_body(this.orelse, scopes)
         dedent()
