@@ -425,13 +425,10 @@ function encoder_listencode_dict(s, writer, dct, indent_level, indent_cache) {
 
     let markers = $B.$getattr(s, 'markers')
     if (markers !== _b_.None) {
-        let has_key
-        let ident = _b_.id(dct)
-        has_key = _b_.dict.sq_contains(markers, ident)
+        ident = _b_.id(dct)
+        let has_key = _b_.dict.sq_contains(markers, ident)
         if (has_key) {
-            if (has_key != -1) {
-                $B.RAISE(_b_.ValueError, "Circular reference detected")
-            }
+            $B.RAISE(_b_.ValueError, "Circular reference detected")
         }
         _b_.dict.$setitem(markers, ident, dct)
     }
@@ -493,12 +490,10 @@ function encoder_listencode_list(s, writer, seq, indent_level, indent_cache) {
     }
     let markers = $B.$getattr(s, 'markers')
     if (markers !== _b_.None) {
-        let ident = _b_.id(seq)
+        ident = _b_.id(seq)
         let has_key = _b_.dict.sq_contains(markers, ident)
         if (has_key) {
-            if (has_key != -1) {
-                $B.RAISE(_b_.ValueError, "Circular reference detected")
-            }
+            $B.RAISE(_b_.ValueError, "Circular reference detected")
         }
         _b_.dict.$setitem(markers, ident, seq)
     }
@@ -512,7 +507,7 @@ function encoder_listencode_list(s, writer, seq, indent_level, indent_cache) {
         write_newline_indent(writer, indent_level, indent_cache)
     }
 
-    for (let i = 0, len = s_fast.length; i < len; i++) {
+    for (let i = 0; i < s_fast.length; i++) {
         let obj = s_fast[i]
         if (i) {
             writer.write(separator)
@@ -585,13 +580,10 @@ function encoder_listencode_obj(s, writer, obj, indent_level, indent_cache) {
         let ident
         let markers = $B.$getattr(s, 'markers')
         if (markers !== _b_.None) {
-            let ident = _b_.id(obj)
+            ident = _b_.id(obj)
             let has_key = _b_.dict.sq_contains(markers, ident)
             if (has_key) {
-                if (has_key != -1) {
-                    $B.RAISE(_b_.ValueError, "Circular reference detected")
-                }
-                return -1
+                $B.RAISE(_b_.ValueError, "Circular reference detected")
             }
             _b_.dict.$setitem(markers, ident, obj)
         }
