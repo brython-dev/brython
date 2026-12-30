@@ -381,15 +381,6 @@ function make_ref(name, scopes, scope, ast_obj) {
             return `$B.RSL('${name}', ${inum})`
         } else if (scope == 'global') {
             return `$B.resolve_global('${name}', _frame_obj, ${inum})`
-        } else if (Array.isArray(scope)) {
-            console.log('scope is array', scope)
-            console.log(make_search_namespaces(scopes))
-            return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`
-        } else if (scope == 'own_class_name') {
-            if (scopes.eval_annotation) {
-                return `$B.resolve_global('${name}', _frame_obj, ${inum})`
-            }
-            return `$B.own_class_name('${name}', ${inum})`
         }
     }
 }

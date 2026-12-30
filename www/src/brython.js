@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 09:06:25.563885"
-__BRYTHON__.timestamp=1798617985563
+__BRYTHON__.compiled_date="2026-12-30 14:53:36.798684"
+__BRYTHON__.timestamp=1798638816798
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -14380,8 +14380,7 @@ var DOMNode_funcs=DOMNode.tp_funcs={}
 DOMNode_funcs.attach=function(self,other){
 if(self.nodeType==Node.DOCUMENT_NODE){self=self.body}
 if($B.$isinstance(other,TagSum)){for(var i=0;i < other.children.length;i++){self.appendChild(other.children[i])}}else if(typeof other=="string" ||typeof other=="number"){var txt=document.createTextNode(other.toString())
-self.appendChild(txt)}else if(other[$B.OB_TYPE]===$B.module_getattr($B.imported['browser.html'],'IFRAME')){console.log('attach FRAME')
-self.appendChild(other.$target)}else if(other instanceof Node){self.appendChild(other)}else{
+self.appendChild(txt)}else if(other[$B.OB_TYPE]===$B.module_getattr($B.imported['browser.html'],'IFRAME')){self.appendChild(other.$target)}else if(other instanceof Node){self.appendChild(other)}else{
 try{
 var items=_b_.list.$factory(other)
 for(let item of items){DOMNode.tp_funcs.attach(self,item)}}catch(err){$B.RAISE(_b_.TypeError,"can't add '"+
@@ -17060,10 +17059,7 @@ return res}else{
 let inum=add_to_positions(scopes,ast_obj)
 if(scope=='all'){let scope_names=make_search_namespaces(scopes)
 if(test){console.log('scope names',scope_names)}
-return `$B.resolve_in_scopes('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}else if(Array.isArray(scope)){console.log('scope is array',scope)
-console.log(make_search_namespaces(scopes))
-return `$B.resolve_in_scopes('${name}', [${scope}], ${inum})`}else if(scope=='own_class_name'){if(scopes.eval_annotation){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}
-return `$B.own_class_name('${name}', ${inum})`}}}
+return `$B.resolve_in_scopes('${name}', ENV, ${inum})`}else if(scope=='local'){return `$B.RSL('${name}', ${inum})`}else if(scope=='global'){return `$B.resolve_global('${name}', _frame_obj, ${inum})`}}}
 function class_name_reference(name,scopes,ast_obj){
 let scope=$B.last(scopes),inum=add_to_positions(scopes,ast_obj)
 return `${reference(scopes, scope, name)} ?? `+

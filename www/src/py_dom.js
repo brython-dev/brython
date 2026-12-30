@@ -974,7 +974,6 @@ DOMNode_funcs.attach = function(self, other) {
         var txt = document.createTextNode(other.toString())
         self.appendChild(txt)
     } else if (other[$B.OB_TYPE] === $B.module_getattr($B.imported['browser.html'], 'IFRAME')) {
-        console.log('attach FRAME')
         self.appendChild(other.$target)
     } else if (other instanceof Node) {
         self.appendChild(other)
