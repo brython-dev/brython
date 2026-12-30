@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 18:54:18.864168"
-__BRYTHON__.timestamp=1798653258863
+__BRYTHON__.compiled_date="2026-12-30 22:14:48.586240"
+__BRYTHON__.timestamp=1798665288585
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -11208,7 +11208,8 @@ if(isNaN(res)){$B.RAISE(_b_.ValueError,`could not convert string to float: `+
 )}
 return fast_float(res)}else{
 var num=Number(value)
-if(num===Infinity ||num===-Infinity){return fast_float(num)}
+if(num===Infinity){if(sign=='-'){num=-num}
+return fast_float(num)}
 $B.RAISE(_b_.ValueError,"could not convert string to float: "+
 _b_.repr(original_value))}}}
 let number=$B.to_num(value,['__float__','__index__'])
@@ -19197,21 +19198,16 @@ return ns[name]===undefined
 if($B.exact_type(ns,$B.module)){return $B.module.tp_getattro(ns,name)}
 if(Object.hasOwn(ns,name)){return ns[name]}
 return $B.NULL}
-$B.RENV=function(name,namespaces,inum){var test=false 
-if(test){console.log('resolve in scopes',name,'namespaces',namespaces)}
-for(var ns of namespaces.concat(_b_)){let v=resolve_in_namespace(name,ns)
-if(v !==$B.NULL){if(test){console.log('in namespace',ns,v.value)}
-return v}}
-var exc=$B.name_error(name)
+$B.RENV=function(name,namespaces,inum){for(var ns of namespaces.concat(_b_)){let v=resolve_in_namespace(name,ns)
+if(v !==$B.NULL){return v}}
 $B.set_inum(inum)
-throw exc}
+throw $B.name_error(name)}
 $B.RLOC=function(name,locals,inum){
 if(locals.hasOwnProperty(name)){return locals[name]}
-let exc=$B.EXC(_b_.UnboundLocalError,`cannot access local variable '${name}' `+
+$B.set_inum(inum)
+$B.RAISE(_b_.UnboundLocalError,`cannot access local variable '${name}' `+
 `where it is not associated with a value`
-)
-$B.set_inum(exc,inum)
-throw exc}
+)}
 $B.RLOC_CLS=function(name,frame,inum){
 return $B.RENV(name,[frame[1],frame[3]],inum)}
 $B.RGLOB=function(name,globals,inum){

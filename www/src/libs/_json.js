@@ -331,22 +331,18 @@ function _encoded_const(obj) {
 
 function encoder_encode_float(s, obj) {
     /* Return the JSON representation of a PyFloat. */
+    console.log('encode flaot', obj)
     let v = obj.value
+    let repr = _b_.float.tp_repr(obj)
     if (! Number.isFinite(v)) {
         if (! s.allow_nan) {
             $B.RAISE(_b_.ValueError,
-                `Out of range float values are not JSON compliant: ${v}`
+                `Out of range float values are not JSON compliant: ${repr}`
             )
         }
-        if (v > 0) {
-            return "Infinity"
-        } else if (v < 0) {
-            return "-Infinity"
-        } else {
-            return "NaN"
-        }
+        return v + ''
     }
-    return _b_.float.tp_repr(obj)
+    return repr
 }
 
 function encoder_encode_string(s, obj) {
@@ -404,9 +400,14 @@ function encoder_encode_key_value(s, writer, first, dct, key, value,
     writer.write(encoded)
 
     writer.write($B.$getattr(s, 'key_separator'))
-    if (encoder_listencode_obj(s, writer, value, indent_level, indent_cache) < 0) {
-        _PyErr_FormatNote("when serializing %T item %R", dct, key);
-        return -1
+
+    let res = -1
+    try {
+        return encoder_listencode_obj(s, writer, value, indent_level, indent_cache)
+    } catch(err) {
+        _b_.BaseException.tp_funcs.add_note(err,
+            `when serializing ${$B.class_name(dct)} item '${key}'`)
+        throw err
     }
     return 0
 }
