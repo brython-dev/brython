@@ -44,6 +44,7 @@ core_scripts = [
     'py_ast',
     'finalize_builtin_types',
     'ast_to_js',
+    'name_resolution',
     'symtable',
     'action_helpers',
     'string_parser',
