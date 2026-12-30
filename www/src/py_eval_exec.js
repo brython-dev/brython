@@ -54,8 +54,6 @@ var $$eval = _b_.eval = function() {
 
     var frame = $B.frame_obj.frame
 
-    $B.exec_scope = $B.exec_scope || {}
-
     if (typeof src == 'string' && src.endsWith('\\\n')) {
         var exc = $B.EXC(_b_.SyntaxError, 'unexpected EOF while parsing')
         var lines = src.split('\n'),

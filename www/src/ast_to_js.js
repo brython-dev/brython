@@ -275,8 +275,6 @@ function make_search_namespaces(scopes) {
                 namespaces.push(make_scope_name(scopes, scope))
             }
             continue
-        } else if (scope.is_exec_scope) {
-            namespaces.push('$B.exec_scope')
         }
         namespaces.push(make_scope_name(scopes, scope))
         var ns = scopes.namespaces
@@ -380,7 +378,7 @@ function make_ref(name, scopes, scope, ast_obj) {
         } else if (scope == 'local') {
             return `$B.RLOC('${name}', ${inum})`
         } else if (scope == 'global') {
-            return `$B.RGLOB('${name}', _frame_obj, ${inum})`
+            return `$B.RGLOB('${name}', frame, ${inum})`
         }
     }
 }
