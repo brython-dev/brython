@@ -222,7 +222,7 @@ var $$eval = _b_.eval = function() {
                  `let __file__ = '${filename}'\n` +
                  `let locals = ${local_name};\n` +
                  `let frame = ${frame_name}\n` +
-                 `let ENV = [${local_name}, ${global_name}]\n` +
+                 `let ENV = [locals, globals]\n` +
                  'return ' + js
         }
     } else if (src.single_expression) {
@@ -242,7 +242,7 @@ var $$eval = _b_.eval = function() {
     }
 
     try {
-        var exec_func = new Function(local_name, global_name,
+        var exec_func = new Function(local_name, 'glob_name', 'globals',
                                      frame_name, '_frame_obj', js)
     } catch (err) {
         if ($B.get_option('debug') > 1) {
@@ -254,14 +254,16 @@ var $$eval = _b_.eval = function() {
     }
 
     try {
-        var res = exec_func(exec_locals, exec_globals, frame, _frame_obj)
+        var res = exec_func(exec_locals, __name__, exec_globals, frame, _frame_obj)
     } catch (err) {
         if (err[$B.OB_TYPE] === undefined || err[$B.OB_TYPE] == _b_.JavascriptError) {
             console.log('JS error')
             console.log(err)
             console.log('frame obj', $B.frame_obj)
             console.log('filename', filename)
-            console.log(exec_func)
+            console.log('exec_locals', exec_locals, '__name__', __name__)
+            console.log('exec_globals', exec_globals)
+            console.log(exec_func + '')
         }
         if ($B.get_option('debug') > 2) {
             console.log(

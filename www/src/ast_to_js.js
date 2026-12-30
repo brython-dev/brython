@@ -267,6 +267,10 @@ function make_search_namespaces(scopes) {
     var namespaces = []
     var current = last_scope(scopes)
     for (var scope of scopes.slice().reverse()) {
+        if (scope.type == 'module') {
+            namespaces.push('globals')
+            continue
+        }
         if (scope.type == 'class') {
             if (scope === current) {
                 // a name read in the class body is searched in the class
@@ -2574,7 +2578,7 @@ $B.ast.FunctionDef.prototype.to_js = function(scopes) {
     }
 
     js += prefix + `let frame = ["${this.$is_lambda ? '<lambda>': this.name}", ` +
-          `locals, ${JSON.stringify(gname)}, ${globals_name}, ${name2}]\n` +
+          `locals, glob_name, globals, ${name2}]\n` +
           prefix + `$B.enter_frame(frame, __file__, ${this.lineno})\n`
 
     if (func_scope.positions) {
@@ -3638,12 +3642,13 @@ $B.ast.Module.prototype.to_js = function(scopes) {
     if (! namespaces) {
         js += `    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n` +
               `    locals = ${global_name},\n` +
-              `    frame = [${JSON.stringify(module_id)}, locals, ` +
-              `${JSON.stringify(module_id)}, locals]\n`
+              `    globals = locals,\n` +
+              `    glob_name = ${JSON.stringify(module_id)},\n` +
+              `    frame = [glob_name, locals, glob_name, globals]\n`
+        js += prefix + `let ENV = [${make_search_namespaces(scopes)}]\n`
     } else {
         // If module is run in an exec(), name "frame" is defined
         js += `    locals = ${namespaces.local_name},\n` +
-              `    globals = ${namespaces.global_name}, \n` +
               `    frame = ${namespaces.frame_name}`
         if (name) {
             let local_name = 'locals_' + $B.scope_name(name)
@@ -3652,9 +3657,8 @@ $B.ast.Module.prototype.to_js = function(scopes) {
             }
         }
         js += '\n'
+        js += prefix + `let ENV = [locals, globals]\n`
     }
-
-    js += prefix + `let ENV = [${make_search_namespaces(scopes)}]\n`
 
     // exec() adds no __name__ to the globals it is given
     js += `\nlet __file__ = locals.__file__ = ` +

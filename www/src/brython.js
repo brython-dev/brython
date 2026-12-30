@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 17:56:35.220921"
-__BRYTHON__.timestamp=1798649795220
+__BRYTHON__.compiled_date="2026-12-30 18:45:49.096504"
+__BRYTHON__.timestamp=1798652749096
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -6628,7 +6628,7 @@ js=`let $B = __BRYTHON__\n`+
 `let __file__ = '${filename}'\n`+
 `let locals = ${local_name};\n`+
 `let frame = ${frame_name}\n`+
-`let ENV = [${local_name}, ${global_name}]\n`+
+`let ENV = [locals, globals]\n`+
 'return '+js}}else if(src.single_expression){if($B.get_class(src)===$B.code){js+=`var result = locals.${expr_name}\n`+
 `if (result !== _b_.None) {\n`+
 `_b_.print(result)\n`+
@@ -6639,15 +6639,17 @@ js=`var __file__ = '${filename}'\n`+
 `_b_.print(result)\n`+
 `}`}}
 try{
-var exec_func=new Function(local_name,global_name,frame_name,'_frame_obj',js)}catch(err){if($B.get_option('debug')> 1){console.log('eval() error\n',js)}
+var exec_func=new Function(local_name,'glob_name','globals',frame_name,'_frame_obj',js)}catch(err){if($B.get_option('debug')> 1){console.log('eval() error\n',js)}
 $B.frame_obj=save_frame_obj
 throw err}
 try{
-var res=exec_func(exec_locals,exec_globals,frame,_frame_obj)}catch(err){if(err[$B.OB_TYPE]===undefined ||err[$B.OB_TYPE]==_b_.JavascriptError){console.log('JS error')
+var res=exec_func(exec_locals,__name__,exec_globals,frame,_frame_obj)}catch(err){if(err[$B.OB_TYPE]===undefined ||err[$B.OB_TYPE]==_b_.JavascriptError){console.log('JS error')
 console.log(err)
 console.log('frame obj',$B.frame_obj)
 console.log('filename',filename)
-console.log(exec_func)}
+console.log('exec_locals',exec_locals,'__name__',__name__)
+console.log('exec_globals',exec_globals)
+console.log(exec_func+'')}
 if($B.get_option('debug')> 2){console.log(
 'Python code\n',src,'\nexec func',$B.format_indent(exec_func+'',0),'\n    filename',filename,'\n    name from filename',$B.url2name[filename],'\n    local_name',local_name,'\n    exec_locals',exec_locals,'\n    global_name',global_name,'\n    exec_globals',exec_globals,'\n    frame',frame,'\n    _ast',_ast,'\n    js',js,'\n    err',$B.get_class(err),err.args,err.$frame_obj)}
 $B.set_exc(err,frame)
@@ -17017,7 +17019,9 @@ if(ns && ns.exec_locals !==ns.exec_globals){return ns.global_name}
 return make_scope_name(scopes,scopes[0])}
 function make_search_namespaces(scopes){var namespaces=[]
 var current=last_scope(scopes)
-for(var scope of scopes.slice().reverse()){if(scope.type=='class'){if(scope===current){
+for(var scope of scopes.slice().reverse()){if(scope.type=='module'){namespaces.push('globals')
+continue}
+if(scope.type=='class'){if(scope===current){
 namespaces.push(make_scope_name(scopes,scope))}
 continue}
 namespaces.push(make_scope_name(scopes,scope))
@@ -18084,7 +18088,7 @@ js+=prefix+`Object.defineProperty(locals, '${free_ident}', `+
 `set: function(){}, `+
 `enumerable: true, configurable: true})\n`}}
 js+=prefix+`let frame = ["${this.$is_lambda ? '<lambda>': this.name}", `+
-`locals, ${JSON.stringify(gname)}, ${globals_name}, ${name2}]\n`+
+`locals, glob_name, globals, ${name2}]\n`+
 prefix+`$B.enter_frame(frame, __file__, ${this.lineno})\n`
 if(func_scope.positions){js+=prefix+`frame.positions = [${func_scope.positions}]\n`}
 js+=prefix+`let ENV = [${make_search_namespaces(scopes)}]\n`
@@ -18627,15 +18631,16 @@ let module_id=name,global_name=make_scope_name(scopes),mod_name=module_name(scop
 let js=`let $B = __BRYTHON__,\n    _b_ = $B.builtins,\n`
 if(! namespaces){js+=`    ${global_name} = $B.namespace(${JSON.stringify(module_id)}),\n`+
 `    locals = ${global_name},\n`+
-`    frame = [${JSON.stringify(module_id)}, locals, `+
-`${JSON.stringify(module_id)}, locals]\n`}else{
+`    globals = locals,\n`+
+`    glob_name = ${JSON.stringify(module_id)},\n`+
+`    frame = [glob_name, locals, glob_name, globals]\n`
+js+=prefix+`let ENV = [${make_search_namespaces(scopes)}]\n`}else{
 js+=`    locals = ${namespaces.local_name},\n`+
-`    globals = ${namespaces.global_name}, \n`+
 `    frame = ${namespaces.frame_name}`
 if(name){let local_name='locals_'+$B.scope_name(name)
 if(local_name !==namespaces.local_name){js+=`,\n    ${local_name} = locals`}}
-js+='\n'}
-js+=prefix+`let ENV = [${make_search_namespaces(scopes)}]\n`
+js+='\n'
+js+=prefix+`let ENV = [locals, globals]\n`}
 js+=`\nlet __file__ = locals.__file__ = `+
 `${JSON.stringify(scopes.filename ?? "<string>")}\n`+
 (namespaces ? '' :`locals.__name__ = ${JSON.stringify(name)}\n`)+
