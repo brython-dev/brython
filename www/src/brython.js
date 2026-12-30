@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 17:36:32.658309"
-__BRYTHON__.timestamp=1798648592654
+__BRYTHON__.compiled_date="2026-12-30 17:53:49.091609"
+__BRYTHON__.timestamp=1798649629091
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -18684,7 +18684,7 @@ let res=name_reference(this.id,scopes,this)
 if(this.id=='__debugger__' && res.startsWith('$B.RENV')){
 return 'debugger'}
 if(scope && scope.type=='module'){
-res=`(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
+res=`(${res} ?? $B.RGLOB('${this.id}', frame))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
 $B.last(scopes).type=='class'){
 let inum=add_to_positions(scopes,this)
 res=`(${res} ?? $B.own_class_name('${this.id}', ${inum}))`}
@@ -19182,13 +19182,14 @@ console.log("unhandled",ast.constructor.$name,ast,typeof ast)
 return '// unhandled class ast.'+ast.constructor.$name}})(__BRYTHON__);
 ;
 "use strict";
-(function($B){let _b_=$B.builtins
+(function($B){
+let _b_=$B.builtins
 function resolve_in_namespace(name,ns){if(ns.$proxy){
 return ns[name]===undefined
 ? $B.NULL
 :ns[name]}
 if($B.exact_type(ns,$B.module)){return $B.module.tp_getattro(ns,name)}
-if(! ns.hasOwnProperty){if(ns[name]!==undefined){return ns[name]}}else if(ns.hasOwnProperty(name)){return ns[name]}
+if(Object.hasOwn(ns,name)){return ns[name]}
 return $B.NULL}
 $B.RENV=function(name,namespaces,inum){var test=false 
 if(test){console.log('resolve in scopes',name,'namespaces',namespaces)}
@@ -19207,15 +19208,7 @@ $B.set_inum(exc,inum)
 throw exc}
 $B.RLOC_CLS=function(name,frame,inum){
 return $B.RENV(name,[frame[1],frame[3]],inum)}
-$B.RS=function(name,ns,inum){
-let v=resolve_in_namespace(name,ns)
-if(v !==$B.NULL){return v}
-if(Object.hasOwn(_b_,name)){return _b_[name]}
-var exc=$B.name_error(name)
-$B.set_inum(inum)
-throw exc}
 $B.RGLOB=function(name,frame,inum){
-let globals=frame[3]
 let v=resolve_in_namespace(name,frame[3])
 if(v !==$B.NULL){return v}
 if(Object.hasOwn(_b_,name)){return _b_[name]}

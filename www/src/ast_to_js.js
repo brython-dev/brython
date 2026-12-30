@@ -3732,7 +3732,7 @@ $B.ast.Name.prototype.to_js = function(scopes) {
             let ref = mangle(scopes, scope, this.id)
             return `locals.${ref} ?? $B.RLOC('${ref}', locals)`
         }
-        //let res = name_reference(this.id, scopes, this)
+
         let res = name_reference(this.id, scopes, this)
 
         if (this.id == '__debugger__' && res.startsWith('$B.RENV')) {
@@ -3744,7 +3744,8 @@ $B.ast.Name.prototype.to_js = function(scopes) {
             // A module global may have been deleted at run time, from globals()
             // It can also be Javascript null or undefined, in this case name
             // resolution will use Object.hasOwn(namespace, name)
-            res = `(${res} ?? $B.RS('${this.id}', ${res.split('.')[0]}))`
+            res = `(${res} ?? $B.RGLOB('${this.id}', frame))`
+            //console.log('name', this.id, 'in module', res)
         } else if (scope instanceof Scope && this.id == $B.last(scopes).name &&
                 $B.last(scopes).type == 'class') {
             // Name of the class in its own body, bound in a function

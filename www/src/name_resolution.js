@@ -1,6 +1,10 @@
 "use strict";
 (function($B) {
 
+/*
+Code for runtime name resolution
+*/
+
 let _b_ = $B.builtins
 
 
@@ -14,11 +18,7 @@ function resolve_in_namespace(name, ns) {
     if ($B.exact_type(ns, $B.module)) {
         return $B.module.tp_getattro(ns, name)
     }
-    if (! ns.hasOwnProperty) {
-        if (ns[name] !== undefined) {
-            return ns[name]
-        }
-    } else if (ns.hasOwnProperty(name)) {
+    if (Object.hasOwn(ns, name)) {
         return ns[name]
     }
     return $B.NULL
@@ -46,7 +46,6 @@ $B.RENV = function(name, namespaces, inum) {
 
 $B.RLOC = function(name, locals, inum) {
     // version used to resolve a Name object at local level.
-    //let locals = frame[1]
     if (locals.hasOwnProperty(name)) {
         return locals[name]
     }
@@ -65,24 +64,8 @@ $B.RLOC_CLS = function(name, frame, inum) {
     return $B.RENV(name, [frame[1], frame[3]], inum)
 }
 
-$B.RS = function(name, ns, inum) {
-    // version used to resolve a Name object at module level. Search in
-    // namespace and in _b_
-    let v = resolve_in_namespace(name, ns)
-    if (v !== $B.NULL) {
-        return v
-    }
-    if (Object.hasOwn(_b_, name)) {
-        return _b_[name]
-    }
-    var exc = $B.name_error(name)
-    $B.set_inum(inum)
-    throw exc
-}
-
 $B.RGLOB = function(name, frame, inum) {
     // Resolve in globals or builtins
-    let globals = frame[3]
     let v = resolve_in_namespace(name, frame[3])
     if (v !== $B.NULL) {
         return v
