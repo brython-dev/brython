@@ -26,22 +26,14 @@ function resolve_in_namespace(name, ns) {
 
 // Resolve a name in a list of namespaces
 $B.RENV = function(name, namespaces, inum) {
-    var test = false // name == 'a'
-    if (test) {
-        console.log('resolve in scopes', name, 'namespaces', namespaces)
-    }
     for (var ns of namespaces.concat(_b_)) {
         let v = resolve_in_namespace(name, ns)
         if (v !== $B.NULL) {
-            if (test) {
-                console.log('in namespace', ns, v.value)
-            }
             return v
         }
     }
-    var exc = $B.name_error(name)
     $B.set_inum(inum)
-    throw exc
+    throw $B.name_error(name)
 }
 
 $B.RLOC = function(name, locals, inum) {
@@ -49,12 +41,11 @@ $B.RLOC = function(name, locals, inum) {
     if (locals.hasOwnProperty(name)) {
         return locals[name]
     }
-    let exc = $B.EXC(_b_.UnboundLocalError,
+    $B.set_inum(inum)
+    $B.RAISE(_b_.UnboundLocalError,
         `cannot access local variable '${name}' ` +
         `where it is not associated with a value`
     )
-    $B.set_inum(exc, inum)
-    throw exc
 }
 
 $B.RLOC_CLS = function(name, frame, inum) {
