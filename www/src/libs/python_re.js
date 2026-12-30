@@ -2992,12 +2992,12 @@ function StringObj(obj) {
         }
     } else if (obj instanceof String) {
         // string with surrogate pairs
-        this.string = obj.string
+        this.string = obj + ''
         this.codepoints = obj.codepoints
         this.index_map = obj.index_map
         this.length = $B.str_len(obj)
     } else if ($B.is_str(obj)) { // str subclass
-        var so = new StringObj(_b_.str.$factory(obj))
+        var so = new StringObj(_b_.str.$to_string(obj))
         this.string = so.string
         this.codepoints = so.codepoints
         this.length = $B.str_len(obj)
@@ -3018,6 +3018,8 @@ function StringObj(obj) {
         // list of codepoints
         this.codepoints = obj
     } else {
+        console.log('obj', obj)
+        console.log(Error().stack)
         $B.RAISE(_b_.TypeError,
             `expected string or bytes-like object, got '${$B.class_name(obj)}'`)
     }
