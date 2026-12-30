@@ -318,7 +318,6 @@
                             return new Proxy(res,
                                 {
                                     get(target, prop){
-                                        console.log('get IFRAME attr', prop)
                                         try {
                                             switch (prop) {
                                                 case $B.OB_TYPE:
