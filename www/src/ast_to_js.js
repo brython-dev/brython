@@ -3744,8 +3744,8 @@ $B.ast.Name.prototype.to_js = function(scopes) {
             // A module global may have been deleted at run time, from globals()
             // It can also be Javascript null or undefined, in this case name
             // resolution will use Object.hasOwn(namespace, name)
-            res = `(${res} ?? $B.RGLOB('${this.id}', frame))`
-            //console.log('name', this.id, 'in module', res)
+            let inum = add_to_positions(scopes, this)
+            res = `(${res} ?? $B.RGLOB('${this.id}', frame, ${inum}))`
         } else if (scope instanceof Scope && this.id == $B.last(scopes).name &&
                 $B.last(scopes).type == 'class') {
             // Name of the class in its own body, bound in a function

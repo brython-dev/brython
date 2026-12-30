@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 17:53:49.091609"
-__BRYTHON__.timestamp=1798649629091
+__BRYTHON__.compiled_date="2026-12-30 17:56:35.220921"
+__BRYTHON__.timestamp=1798649795220
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -18684,7 +18684,8 @@ let res=name_reference(this.id,scopes,this)
 if(this.id=='__debugger__' && res.startsWith('$B.RENV')){
 return 'debugger'}
 if(scope && scope.type=='module'){
-res=`(${res} ?? $B.RGLOB('${this.id}', frame))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
+let inum=add_to_positions(scopes,this)
+res=`(${res} ?? $B.RGLOB('${this.id}', frame, ${inum}))`}else if(scope instanceof Scope && this.id==$B.last(scopes).name &&
 $B.last(scopes).type=='class'){
 let inum=add_to_positions(scopes,this)
 res=`(${res} ?? $B.own_class_name('${this.id}', ${inum}))`}
