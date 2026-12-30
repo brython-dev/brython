@@ -511,7 +511,10 @@ float.$factory = function(value) {
                    // range). CPython returns inf for the latter — float('1e999')
                    // is inf, not a ValueError — so only NaN is an error here.
                    var num = Number(value)
-                   if (num === Infinity || num === -Infinity) {
+                   if (num === Infinity) {
+                       if (sign == '-') {
+                           num = -num
+                       }
                        return fast_float(num)
                    }
                    $B.RAISE(_b_.ValueError,
