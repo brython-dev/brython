@@ -969,6 +969,21 @@ assert float('nan') is not float('nan')
 # PR 3050
 assert (-1+1j) ** 0.5 == (0.4550898605622274+1.0986841134678098j)
 
+# float() of an object with __index__
+class Index:
+
+    def __init__(self, value):
+        self.value = value
+
+    def __index__(self):
+        return self.value
+
+assert float(Index(7)) == 7.0
+assert type(float(Index(7))) is float
+assert float(Index(-2 ** 70)) == -2.0 ** 70
+assert_raises(OverflowError, float, Index(10 ** 400),
+    msg="int too large to convert to float")
+
 # PR 3052
 assert str(2 * complex(float('inf'), 1)) == '(inf+2j)'
 

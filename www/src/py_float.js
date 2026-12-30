@@ -557,7 +557,7 @@ float.$factory = function(value) {
                     'future version of Python.'
                 $B.warn(_b_.DeprecationWarning, msg)
             }
-            return fast_float(index)
+            return float.$factory(res)
     }
 
 }
