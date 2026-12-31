@@ -76,7 +76,6 @@ FormatSpec.prototype.parse_fill_align = function() {
         this.align = align
         this.pos += 2
     } else if (aligns.includes(this.str[this.pos])) {
-        this.fill = ' '
         this.align = this.str[this.pos]
         this.pos++
     }
@@ -108,7 +107,8 @@ FormatSpec.prototype.parse_alternate = function() {
 
 FormatSpec.prototype.parse_zero = function() {
     let char = this.str[this.pos]
-    if (char == '0') {
+    // with an explicit fill character, the 0 is only a digit of the width
+    if (char == '0' && this.fill === undefined) {
         this.fill = '0'
         this.align = this.align ?? '='
         this.pos++
@@ -221,9 +221,43 @@ $B.parse_format_spec = function(spec, obj) {
     return format_spec
 }
 
+// Insert a separator between groups of digits, starting from the right
+function group_digits(digits, separator, size) {
+    let first = digits.length % size || size,
+        groups = [digits.substr(0, first)]
+    for (let i = first; i < digits.length; i += size) {
+        groups.push(digits.substr(i, size))
+    }
+    return groups.join(separator)
+}
+
+// Assemble a number made of
+// - lead: its sign and the prefix of its base
+// - digits: the digits of its integer part, empty for an infinity or a NaN
+// - rest: what follows them (fractional part, exponent, %)
+// and apply the options for grouping, width, fill and align
+function format_number(lead, digits, rest, fmt, size) {
+    let zero_padded = fmt.fill == '0' && fmt.align == '='
+    if (fmt.grouping && digits) {
+        if (zero_padded && fmt.width !== undefined) {
+            // the zeros used for padding are grouped with the digits
+            let room = fmt.width - lead.length - rest.length
+            digits = digits.padStart(
+                room - Math.floor((room - 1) / (size + 1)), '0')
+        }
+        digits = group_digits(digits, fmt.grouping, size)
+    }
+    let body = digits + rest
+    if (fmt.align == '=') {
+        // the padding goes after the sign and the prefix of the base
+        let missing = (fmt.width ?? 0) - lead.length - body.length
+        return lead + (fmt.fill || ' ').repeat(Math.max(missing, 0)) + body
+    }
+    return format_width(lead + body, fmt).string
+}
+
 // Apply width, fill and align options
-// Returns an objet with attributes 'string' (the formatted result) and
-// 'fill_left', the number of fills added left, used for float formatting
+// Returns an objet with attribute 'string' (the formatted result)
 function format_width(s, fmt) {
     if (fmt.width === undefined) {
         return {string: s}
@@ -243,13 +277,6 @@ function format_width(s, fmt) {
         case ">":
             fill_left = missing
             break
-        case "=":
-            // the padding goes after the sign and the prefix of the base
-            var lead = s.match(fmt.alternate ? /^[+\- ]?(0[xXoObB])?/ :
-                /^[+\- ]?/)[0]
-            return {
-                string: lead + fill.repeat(missing) + s.substr(lead.length)
-            }
         case "^":
             var left = parseInt(missing / 2)
             fill_left = left
@@ -258,8 +285,7 @@ function format_width(s, fmt) {
     }
     let string = fill.repeat(fill_left) + s + fill.repeat(fill_right)
     return {
-        string,
-        fill_left
+        string
     }
 }
 
@@ -397,7 +423,6 @@ function preformat(self, fmt) {
             res = [i, f].join('e')
         }
         res = fmt.type == "E" ? res.toUpperCase() : res
-        res = fmt.sign == '+' && value !== 0 ? '+' + res : res
         return res
     }
 
@@ -408,9 +433,6 @@ function preformat(self, fmt) {
         let res = to_decimal(value, fmt.precision)
         if (fmt.alternate && ! res.includes('.')) {
             res += '.'
-        }
-        if (fmt.sign && fmt.sign != '-' && ! res[0].startsWith('-')) {
-            res = fmt.sign + res
         }
         return res
     }
@@ -1595,22 +1617,10 @@ $B.format_int = function(self, format_spec) {
             res = fmt.sign + res
         }
     }
-    if (fmt.grouping) {
-        // digits are grouped by 4 in bases 2, 8 and 16, after the sign and
-        // the prefix
-        var size = 'boxX'.includes(fmt.type) ? 4 : 3,
-            lead = res.match(/^[-+ ]?(0[bBoOxX])?/)[0],
-            rest = res.substr(lead.length),
-            len = rest.length,
-            nb = Math.ceil(rest.length / size),
-            chunks = []
-        for (var i = 0; i < nb; i++) {
-            chunks.push(rest.substring(len - size * i - size, len - size * i))
-        }
-        chunks.reverse()
-        res = lead + chunks.join(fmt.grouping)
-    }
-    return format_width(res, fmt).string
+    // digits are grouped by 4 in bases 2, 8 and 16
+    let size = 'boxX'.includes(fmt.type) ? 4 : 3,
+        lead = fmt.type == 'c' ? '' : res.match(/^[-+ ]?(0[bBoOxX])?/)[0]
+    return format_number(lead, res.substr(lead.length), '', fmt, size)
 }
 
 
@@ -1660,105 +1670,23 @@ $B.format_float = function(self, format_spec) {
         pf = preformat($B.fast_float(value), fmt)
     }
 
-    if (Object.is(self.value, -0) && ! pf.startsWith('-')) {
-        // Javascript toFixed and toExponential drop the sign of -0
-        pf = '-' + pf
-    }
+    // Javascript toFixed and toExponential drop the sign of -0
+    let is_neg = pf.startsWith('-') || Object.is(self.value, -0)
 
-    if (fmt.z && Object.is(parseFloat(pf), -0)) {
+    if (fmt.z && parseFloat(pf) == 0) {
         // if 'z' option is set, remove minus sign for negative zero
-        pf = pf.substr(1)
+        is_neg = false
     }
 
-    let sign = ''
-    if ('+-'.includes(pf[0])) {
-        sign = pf[0]
-        pf = pf.substr(1)
-    }
+    let sign = is_neg ? '-' : ' +'.includes(fmt.sign) ? fmt.sign : '',
+        [, digits, rest] = pf.match(/^[-+ ]?(\d*)(.*)$/)
 
-    let raw = pf.split('.'),
-        _int = raw[0],
-        fract = raw[1],
-        nb_seps = 0,
-        exp_pos,
-        fract_end,
-        fract_width
-
-    let int_digits = _int
-
-    if (fract && fmt.decimal_grouping) {
-        // position of exponential mark 'e' or 'E'
-        exp_pos = Math.max(fract.indexOf('e'), fract.indexOf('E'))
-        if (exp_pos > -1) {
-            // position of last char in fractional before e or E
-            fract_end = exp_pos - 1
-        } else {
-            fract_end = fract.length - 1
-        }
-        // number of thousands separators in fractional part
-        nb_seps += Math.floor(fract_end / 3)
-        // length of fractional part including separators
-        fract_width = fract.length + nb_seps
-    }
-
-    if (fmt.width && fmt.fill == '0' && fmt.align == '=' && fmt.grouping) {
-        // the zeros for padding are taken into acount in grouping
-        let N = fmt.width - fract_width - sign.length - 1 // target width
-        while (Math.floor((_int.length - 1) / 3) + _int.length < N) {
-            _int = '0' + _int
-        }
-        raw[0] = _int
-        int_digits = _int
-        pf = raw.join('.')
-    }
-
-    // add number of thousands separators in integer part
-    if (fmt.grouping) {
-        nb_seps += Math.floor((int_digits.length - 1) / 3)
-    }
-
-    let padded
-    if (fmt.width) {
-        let save_width = fmt.width
-        // exclude separators and sign from width count
-        fmt.width -= nb_seps + sign.length
-        let padded = format_width(pf, fmt)
-        pf = padded.string
-        fmt.width = save_width
-    }
-
-    raw = pf.split('.')
-    _int = raw[0]
-    fract = raw[1]
-
-    if (fmt.grouping) {
-        // ignore leading padding chars for thousands separators
-        let padding_left = padded
-            ? padded.fill_left
-            : _int.length - int_digits.length
-        let len = int_digits.length,
-            nb = Math.ceil(int_digits.length / 3),
-            chunks = []
-        for (var i = 0; i < nb; i++) {
-            chunks.push(int_digits.substring(len - 3 * i - 3, len - 3 * i))
-        }
-        chunks.reverse()
-        _int = _int.substr(0, padding_left) + chunks.join(fmt.grouping)
-    }
-    if (fract && fmt.decimal_grouping) {
+    if (fmt.decimal_grouping) {
         // add thousands separators to fractional part
-        let chunks = []
-        let grouped = fract.substr(0, fract_end + 1)
-        for (let i = 0, len = fract_end; i <= len; i += 3) {
-            chunks.push(grouped.substring(i, i + 3))
-        }
-        fract = chunks.join(fmt.decimal_grouping) + fract.substr(fract_end + 1)
+        rest = rest.replace(/^\.\d+/, fract =>
+            fract.replace(/\d{3}(?=\d)/g, '$&' + fmt.decimal_grouping))
     }
-    _int = sign + _int
-    if (fract !== undefined) {
-        return [_int, fract].join(".")
-    }
-    return _int
+    return format_number(sign, digits, rest, fmt, 3)
 }
 
 // complex
