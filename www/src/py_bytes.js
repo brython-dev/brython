@@ -754,7 +754,7 @@ function nb_remainder() {
         args = $.args
     var s = decode(self, "latin-1", "strict"),
         res = $B.printf_format(s, 'bytes', args)
-    return _b_.str.tp_funcs.encode(res, "ascii")
+    return _b_.str.tp_funcs.encode(res, "latin-1")
 }
 
 function partition() {

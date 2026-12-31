@@ -416,4 +416,12 @@ it = iter(b'abcd')
 next(it)
 assert list(it) == [98, 99, 100] and list(it) == []
 
+# printf-style formatting
+assert b"%c%s" % (255, b"\xfe") == b"\xff\xfe"
+assert b"%.2s|%5s|" % (b"abc", b"d") == b"ab|    d|"
+assert b"%(a)s" % {b"a": b"x"} == b"x"
+assert b"%g" % 1e100 == b"1e+100"
+assert_raises(TypeError, b"a".__mod__, b"b",
+    msg="not all arguments converted during bytes formatting")
+
 print('passed all tests...')

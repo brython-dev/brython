@@ -301,4 +301,41 @@ assert "{:06}".format("é") == "é00000"
 assert format("ab", "0>5") == "000ab"
 assert format("ab", "0^6") == "00ab00"
 
+# printf-style: large and small numbers
+assert "%d" % 1e22 == "10000000000000000000000"
+assert "%d" % 5e-324 == "0"
+assert "%+d" % 2 ** 64 == "+18446744073709551616"
+assert "%e" % 2 ** 64 == "1.844674e+19"
+assert "%.0f" % 2 ** 64 == "18446744073709551616"
+assert "%e" % 1e100 == "1.000000e+100"
+assert "%g" % 1e100 == "1e+100"
+assert "%g" % 1e-7 == "1e-07"
+assert "%G" % 5e-324 == "4.94066E-324"
+assert "%.25f" % 0.1 == "0.1000000000000000055511151"
+assert "%.0e" % 2.5 == "2e+00" # round half to even
+assert "%.1e" % 9.96 == "1.0e+01"
+assert "%.3g" % 999.9 == "1e+03"
+assert "%f" % True == "1.000000"
+
+# printf-style: flags, width and precision
+assert "%+g" % 1.5 == "+1.5"
+assert "% g" % 1.5 == " 1.5"
+assert "%08.2f" % -1.5 == "-0001.50"
+assert "%#.3g" % 1 == "1.00"
+assert "%+o" % 10 == "+12"
+assert "%#08x" % -255 == "-0x000ff"
+assert "%5c|%-5c|" % ("x", "y") == "    x|y    |"
+assert "%.3s|%.2r|%.0a|" % ("abcdef", "abc", 1) == "abc|'a||"
+assert "%*d|%*d|%.*f" % (5, 1, -5, 2, 1, 3.14) == "    1|2    |3.1"
+
+assert_raises(TypeError, "%o".__mod__, 1.5,
+    msg="%o format: an integer is required, not float")
+assert_raises(TypeError, "%(a)s".__mod__, (1,),
+    msg="format requires a mapping")
+assert_raises(TypeError, "%*d".__mod__, ("a", 1), msg="* wants int")
+assert_raises(OverflowError, "%c".__mod__, -1,
+    msg="%c arg not in range(0x110000)")
+assert_raises(OverflowError, "%d".__mod__, float("inf"),
+    msg="cannot convert float infinity to integer")
+
 print("passed all tests...")
