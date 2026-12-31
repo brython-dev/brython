@@ -553,4 +553,69 @@ def rebound():
 
 assert rebound() == "again"
 
+# the "else" block is run only if the end of the "try" block is reached, not
+# if it is left by continue or break
+def loop():
+    trace = []
+    for i in range(4):
+        try:
+            if i == 1:
+                continue
+            if i == 3:
+                break
+        except ValueError:
+            pass
+        else:
+            trace.append(i)
+    return trace
+
+assert loop() == [0, 2], loop()
+
+def loop_finally():
+    trace = []
+    for i in range(4):
+        try:
+            if i == 1:
+                continue
+            if i == 3:
+                break
+        except ValueError:
+            pass
+        else:
+            trace.append(i)
+        finally:
+            trace.append('end')
+    return trace
+
+assert loop_finally() == [0, 'end', 'end', 2, 'end', 'end'], loop_finally()
+
+def loop_return():
+    trace = []
+    def f():
+        for i in range(2):
+            try:
+                if i == 1:
+                    return trace
+            except ValueError:
+                pass
+            else:
+                trace.append(i)
+    return f()
+
+assert loop_return() == [0], loop_return()
+
+def loop_generator():
+    for i in range(3):
+        try:
+            if (yield i):
+                continue
+        except ValueError:
+            yield 'except'
+        else:
+            yield 'else'
+
+gen = loop_generator()
+assert [next(gen), gen.send(True), gen.send(False), next(gen),
+    gen.throw(ValueError)] == [0, 1, 'else', 2, 'except']
+
 print('all tests passed...')
