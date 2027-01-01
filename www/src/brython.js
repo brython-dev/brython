@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2027-01-01 14:18:38.515383"
-__BRYTHON__.timestamp=1798809518515
+__BRYTHON__.compiled_date="2027-01-01 14:30:54.899197"
+__BRYTHON__.timestamp=1798810254898
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -3848,11 +3848,18 @@ res=res.substr(0,res.length-1)}}}
 if(fmt.sign !==undefined){if((fmt.sign==" " ||fmt.sign=="+" )&& value > 0){res=fmt.sign+res}}
 if(fmt.type=="%"){res+="%"}
 return res}
+function is_bytes_like(obj){return $B.$isinstance(obj,[_b_.bytes,_b_.bytearray])}
 $B.printf_format=function(s,type,args){
 var argpos=null,getitem
 if($B.is_tuple(args)){argpos=0}else{
 getitem=$B.$getattr(args,"__getitem__",_b_.None)}
-var ret='',
+var single_used=false 
+function next_arg(){if(argpos===null ? single_used :argpos >=args.length){$B.RAISE(_b_.TypeError,"not enough arguments for format string")}
+single_used=true
+return argpos===null ? args :args[argpos++]}
+function star_value(value){if(! $B.is_int(value)){$B.RAISE(_b_.TypeError,"* wants int")}
+return Number($B.int_value(value))}
+var kind=type=='bytes' ? 'bytes' :'string',ret='',
 nbph=0,
 pos=0,
 len=s.length
@@ -3869,162 +3876,120 @@ if((! $B.is_tuple(args))&&
 ! is_mapping(args)){$B.RAISE(_b_.TypeError,"not enough arguments for format string")}}
 var fmt=parse_mod_format(s,type,pos)
 pos=fmt.end+1
-if(fmt.padding=='*'){
-if(args[argpos]===undefined){$B.RAISE(_b_.ValueError,'no value for field width *')}
-fmt.padding=args[argpos]
-argpos++}
-if(fmt.precision=='*'){
-if(args[argpos]===undefined){$B.RAISE(_b_.ValueError,'no value for precision *')}
-fmt.precision=args[argpos]
-argpos++}
+if(fmt.padding=='*'){fmt.padding=star_value(next_arg())
+if(fmt.padding < 0){
+fmt.left=true
+fmt.pad_char=' '
+fmt.padding=-fmt.padding}}
+if(fmt.precision=='*'){fmt.precision=Math.max(0,star_value(next_arg()))}
 var func=char_mapping[fmt.conversion_type],value
-if(fmt.mapping_key !==undefined){value=$B.$call(getitem,fmt.mapping_key)}else{
-if(argpos===null){value=args}else{
-value=args[argpos]
-if(value===undefined){$B.RAISE(_b_.TypeError,"not enough arguments for format string")}
-argpos++}}
+if(fmt.mapping_key !==undefined){if(! getitem ||getitem===_b_.None ||$B.is_str(args)||
+(type=='bytes' && is_bytes_like(args))){$B.RAISE(_b_.TypeError,"format requires a mapping")}
+value=$B.$call(getitem,type=='bytes' ?
+_b_.str.tp_funcs.encode(fmt.mapping_key,'latin-1'):
+fmt.mapping_key)}else{
+value=next_arg()}
 ret+=func(value,fmt,type)}}
-if(argpos !==null){if(args.length > argpos){$B.RAISE(_b_.TypeError,"not all arguments converted during string formatting")}else if(args.length < argpos){$B.RAISE(_b_.TypeError,"not enough arguments for format string")}}else if(nbph==0 &&($B.is_str(args)||
+if(argpos !==null){if(args.length > argpos){$B.RAISE(_b_.TypeError,`not all arguments converted during ${kind} formatting`)}else if(args.length < argpos){$B.RAISE(_b_.TypeError,"not enough arguments for format string")}}else if(nbph==0 &&($B.is_str(args)||
+(type=='bytes' && is_bytes_like(args))||
 $B.$getattr(args,'__getitem__',$B.NULL)===$B.NULL)){
-$B.RAISE(_b_.TypeError,"not all arguments converted during string formatting")}
+$B.RAISE(_b_.TypeError,`not all arguments converted during ${kind} formatting`)}
 return ret}
-var signed_hex_format=function(val,upper,flags){var ret
-if(! $B.is_int(val)){$B.RAISE(_b_.TypeError,`%X format: an integer is required, not ${$B.class_name(val)}`)}else if($B.$isinstance(val,_b_.bool)){val=val ? 1 :0}
-ret=$B.int_value(val).toString(16)
-ret=format_int_precision(ret,flags)
-if(upper){ret=ret.toUpperCase()}
-if(flags.pad_char==="0"){if(val < 0){ret=ret.substring(1)
-ret="-"+format_padding(ret,flags,true)}
-var sign=format_sign(val,flags)
-if(sign !==""){ret=sign+format_padding(ret,flags,true)}}
-if(flags.alternate){if(ret.charAt(0)==="-"){if(upper){ret="-0X"+ret.slice(1)}else{ret="-0x"+ret.slice(1)}}else{
-if(upper){ret="0X"+ret}else{ret="0x"+ret}}}
-return format_padding(format_sign(val,flags)+ret,flags)}
-var octal_format=function(val,flags){number_check(val,flags)
-var ret
-ret=$B.int_value(val).toString(8)
-ret=format_int_precision(ret,flags)
-if(flags.pad_char==="0"){if(val < 0){ret=ret.substring(1)
-ret="-"+format_padding(ret,flags,true)}
-var sign=format_sign(val,flags)
-if(sign !==""){ret=sign+format_padding(ret,flags,true)}}
-if(flags.alternate){if(ret.charAt(0)==="-"){ret="-0o"+ret.slice(1)}else{ret="0o"+ret}}
-return format_padding(ret,flags)}
+function format_padding(s,flags,prefix=''){var missing=parseInt(flags.padding ?? 0,10)-prefix.length-
+[...s].length
+if(missing <=0){return prefix+s}
+if(flags.left){return prefix+s+' '.repeat(missing)}
+return flags.pad_char==='0'
+? prefix+'0'.repeat(missing)+s
+:' '.repeat(missing)+prefix+s}
+function printf_sign(is_neg,flags){return is_neg ? '-' :flags.sign ? '+' :flags.space ? ' ' :''}
 function series_of_bytes(val,flags){if($B.get_class(val).$buffer_protocol){var it=_b_.iter(val),ints=[]
 while(true){try{
 ints.push(_b_.next(it))}catch(err){if($B.is_exc(err,_b_.StopIteration)){var b=_b_.bytes.$factory(ints)
-return format_padding($B.bytes_decode(b,"ascii"),flags)}
+return text_format($B.bytes_decode(b,"latin-1"),flags)}
 throw err}}}else{
 try{
 var bytes_obj=$B.$getattr(val,"__bytes__")()
-return format_padding($B.bytes_decode(bytes_obj),flags)}catch(err){if($B.is_exc(err,_b_.AttributeError)){$B.RAISE(_b_.TypeError,"%b does not accept '"+
+return text_format($B.bytes_decode(bytes_obj,"latin-1"),flags)}catch(err){if($B.is_exc(err,_b_.AttributeError)){$B.RAISE(_b_.TypeError,"%b does not accept '"+
 $B.class_name(val)+"'")}
 throw err}}}
-var single_char_format=function(val,flags,type){if(type=='bytes'){if($B.is_int(val)){if($B.is_big_int(val)||val < 0 ||val > 255){$B.RAISE(_b_.OverflowError,"%c arg not in range(256)")}}else if($B.$isinstance(val,[_b_.bytes,_b_.bytearray])){if(val.source.length > 1){$B.RAISE(_b_.TypeError,"%c requires an integer in range(256) or a single byte")}
+var single_char_format=function(val,flags,type){flags.pad_char=' ' 
+if(type=='bytes'){if($B.is_int(val)){if($B.is_big_int(val)||val < 0 ||val > 255){$B.RAISE(_b_.OverflowError,"%c arg not in range(256)")}}else if($B.$isinstance(val,[_b_.bytes,_b_.bytearray])){if(val.source.length > 1){$B.RAISE(_b_.TypeError,"%c requires an integer in range(256) or a single byte")}
 val=val.source[0]}}else{
-if($B.is_str(val)){if(_b_.str.mp_length(val)==1){return val}
+if($B.is_str(val)){if(_b_.str.mp_length(val)==1){return format_padding(val+'',flags)}
 $B.RAISE(_b_.TypeError,"%c requires int or char")}else if(! $B.is_int(val)){$B.RAISE(_b_.TypeError,"%c requires int or char")}
-if($B.is_big_int(val)){val=$B.int_value(val)
-if((val < 0 ||val >=0x110000)||
-(val < 0 ||val >=0x110000)){$B.RAISE(_b_.OverflowError,'%c arg not in range(0x110000)')}}}
+var code=$B.int_value(val)
+if(code < 0 ||code >=0x110000){$B.RAISE(_b_.OverflowError,'%c arg not in range(0x110000)')}}
 return format_padding(_b_.chr(val),flags)}
-var num_flag=function(c,flags){if(c==="0" && ! flags.padding && ! flags.decimal_point && ! flags.left){flags.pad_char="0"
-return}
-if(!flags.decimal_point){flags.padding=(flags.padding ||"")+c}else{
-flags.precision=(flags.precision ||"")+c}}
-var UnsupportedChar=function(){this.name="UnsupportedChar"}
-var decimal_point_flag=function(val,flags){if(flags.decimal_point){
-throw new UnsupportedChar()}
-flags.decimal_point=true}
-var neg_flag=function(val,flags){flags.pad_char=" " 
-flags.left=true}
-var space_flag=function(val,flags){flags.space=true}
-var sign_flag=function(val,flags){flags.sign=true}
-var alternate_flag=function(val,flags){flags.alternate=true}
-var number_check=function(s,flags){if(! $B.$isinstance(s,[_b_.int,_b_.float])){var type=flags.conversion_type
-$B.RAISE(_b_.TypeError,`%${type} format: a real number `+
-`is required, not ${$B.class_name(s)}`)}}
-var get_char_array=function(size,char){if(size <=0){return ""}
-return new Array(size+1).join(char)}
-var format_padding=function(s,flags,minus_one){var padding=flags.padding
-if(! padding){
-return s}
-s=s.toString()
-padding=parseInt(padding,10)
-if(minus_one){
-padding-=1}
-if(! flags.left){return get_char_array(padding-s.length,flags.pad_char)+s}else{
-return s+get_char_array(padding-s.length,flags.pad_char)}}
 const max_precision=2**31-4,max_repeat=2**30-1
-var format_int_precision=function(val,flags){var precision=flags.precision
-if(! precision){return _b_.str.$factory(val)}
-precision=parseInt(precision,10)
-if(precision > max_precision){$B.RAISE(_b_.OverflowError,'precision too large')}
-var s
-if($B.is_big_int(val)){s=$B.int_value(val).toString()}else{
-s=val.toString()}
-if(precision-s.length > max_repeat){$B.RAISE(_b_.OverflowError,'precision too large')}
-if(s[0]==="-"){return "-"+"0".repeat(Math.max(0,precision-s.length+1))+
-s.slice(1)}
-return "0".repeat(Math.max(0,precision-s.length))+s}
-var format_float_precision=function(val,upper,flags,modifier){var precision=flags.precision
-if(isFinite(val)){return modifier(val,precision,flags,upper)}
-if(val===Infinity){val="inf"}else if(val===-Infinity){val="-inf"}else{
-val="nan"}
-if(upper){return val.toUpperCase()}
-return val}
-var format_sign=function(val,flags){if(flags.sign){if(val >=0 ||isNaN(val)||val===Number.POSITIVE_INFINITY){return "+"}}else if(flags.space){if(val >=0 ||isNaN(val)){return " "}}
-return ''}
-var str_format=function(val,flags){
-flags.pad_char=" " 
-return format_padding(_b_.str.$factory(val),flags)}
-var num_format=function(val,flags){number_check(val,flags)
-if($B.$isinstance(val,_b_.float)){val=parseInt(val.value)}else if(! $B.is_int(val)){val=parseInt(val)}else if($B.$isinstance(val,_b_.bool)){val=val ? 1 :0}
-var s=format_int_precision(val,flags)
-if(flags.pad_char==="0"){if(val < 0){s=s.substring(1)
-return "-"+format_padding(s,flags,true)}
-var sign=format_sign(val,flags)
-if(sign !==""){return sign+format_padding(s,flags,true)}}
-return format_padding(format_sign(val,flags)+s,flags)}
-var repr_format=function(val,flags){flags.pad_char=" " 
-return format_padding(_b_.repr(val),flags)}
-var ascii_format=function(val,flags,type){flags.pad_char=" " 
-var ascii
-if(type=='bytes'){var repr=_b_.repr(val)
-ascii=_b_.str.tp_funcs.encode(repr,'ascii','backslashreplace')
-ascii=$B.bytes_decode(ascii,'ascii')}else{
-ascii=_b_.ascii(val)}
-return format_padding(ascii,flags)}
-var _float_helper=function(val,flags){number_check(val,flags)
-if(flags.precision===undefined){if(! flags.decimal_point){flags.precision=6}else{
-flags.precision=0}}else{
-flags.precision=parseInt(flags.precision,10)
-validate_precision(flags.precision)}
-return $B.is_int(val)? val :val.value}
-var validate_precision=function(precision){
-if(precision > 20){precision=20}}
-function handle_special_values(value,upper){var special
-if(isNaN(value)){special=upper ? "NAN" :"nan"}else if(value==Number.POSITIVE_INFINITY){special=upper ? "INF" :"inf"}else if(value==Number.NEGATIVE_INFINITY){special=upper ? "-INF" :"-inf"}
-return special}
-var floating_point_format=function(value,upper,flags){var val=_float_helper(value,flags)
-var special=handle_special_values(val,upper)
-if(special){return format_padding(format_sign(val,flags)+special,flags)}
-var p=flags.precision
-if(p==0){p=1}
-var exp_format=val.toExponential(p-1),e_index=exp_format.indexOf('e'),exp=parseInt(exp_format.substr(e_index+1)),res
-function remove_zeros(v){if(flags.alternate){return v}
-if(v.indexOf('.')>-1){while(v.endsWith('0')){v=v.substr(0,v.length-1)}
-if(v.endsWith('.')){v=v.substr(0,v.length-1)}}
-return v}
-if(-4 <=exp && exp < p){
-flags.precision=Math.max(0,p-1-exp)
-res=floating_point_decimal_format(value,upper,flags)
-res=remove_zeros(res)}else{
-flags.precision=Math.max(0,p-1)
-var delim=upper ? 'E' :'e',exp_fmt=floating_point_exponential_format(value,upper,flags),parts=exp_fmt.split(delim)
-parts[0]=remove_zeros(parts[0])
-res=parts.join(delim)}
-return format_padding(format_sign(val,flags)+res,flags)}
+function printf_integer(val,flags){var type=flags.conversion_type
+if(! $B.is_int(val)){var has=attr=> $B.$getattr(val,attr,$B.NULL)!==$B.NULL
+if('xXo'.includes(type)){if(! has('__index__')){$B.RAISE(_b_.TypeError,`%${type} format: an integer `+
+`is required, not ${$B.class_name(val)}`)}
+val=$B.PyNumber_Index(val)}else{
+if(! has('__int__')&& ! has('__index__')){$B.RAISE(_b_.TypeError,`%${type} format: a real number `+
+`is required, not ${$B.class_name(val)}`)}
+val=_b_.int.$factory(val)}}
+return $B.to_bigint(val)}
+var num_format=function(val,flags){val=printf_integer(val,flags)
+var type=flags.conversion_type,base={o:8,x:16,X:16}[type]?? 10,s=(val < 0n ?-val :val).toString(base),prefix=printf_sign(val < 0n,flags)
+if(flags.precision !==undefined){var precision=parseInt(flags.precision,10)
+if(precision > max_precision ||precision-s.length > max_repeat){$B.RAISE(_b_.OverflowError,'precision too large')}
+s=s.padStart(precision,'0')}
+if(type=='X'){s=s.toUpperCase()}
+if(flags.alternate && base !=10){prefix+='0'+type}
+return format_padding(s,flags,prefix)}
+function text_format(s,flags){flags.pad_char=' '
+if(flags.precision !==undefined){s=[...s].slice(0,parseInt(flags.precision,10)).join('')}
+return format_padding(s,flags)}
+var str_format=function(val,flags){return text_format(_b_.str.$factory(val)+'',flags)}
+var repr_format=function(val,flags){return text_format(_b_.repr(val)+'',flags)}
+var ascii_format=function(val,flags){return text_format(_b_.ascii(val)+'',flags)}
+function printf_float(val,arg_type){if(! $B.$isinstance(val,_b_.float)){if(! $B.is_int(val)&&
+$B.$getattr(val,'__float__',$B.NULL)===$B.NULL &&
+$B.$getattr(val,'__index__',$B.NULL)===$B.NULL){$B.RAISE(_b_.TypeError,(arg_type=='bytes' ?
+'float argument required' :'must be real number')+
+`, not ${$B.class_name(val)}`)}
+val=_b_.float.$factory(val)}
+return val.value}
+function drop_digits(n,nb){if(nb <=0){return n*10n**BigInt(-nb)}
+var pow=10n**BigInt(nb),quot=n/pow,twice_rest=2n*(n % pow)
+if(twice_rest > pow ||(twice_rest==pow && quot % 2n==1n)){quot+=1n}
+return quot}
+var float_format=function(val,flags,arg_type){val=printf_float(val,arg_type)
+var type=flags.conversion_type.toLowerCase(),upper=type !=flags.conversion_type,prefix=printf_sign(val < 0 ||Object.is(val,-0),flags),precision=parseInt(flags.precision ?? 6,10),strip_zeros=false,res
+if(precision > max_precision){$B.RAISE(_b_.ValueError,'precision too big')}
+if(! isFinite(val)){res=isNaN(val)? 'nan' :'inf'
+return format_padding(upper ? res.toUpperCase():res,flags,prefix)}
+var[int,fract]=Math.abs(val).toString(2).split('.')
+fract=fract ?? ''
+var nb_dec=fract.length,digits=BigInt('0b'+int+fract)*5n**BigInt(nb_dec)
+function scientific(precision){if(digits==0n){return['0'.repeat(precision+1),0]}
+var length=digits.toString().length,mant=drop_digits(digits,length-1-precision).toString(),exp=length-1-nb_dec
+if(mant.length > precision+1){
+mant=mant.substr(0,precision+1)
+exp++}
+return[mant,exp]}
+if(type=='g'){precision=Math.max(precision,1)
+let exp=scientific(precision-1)[1]
+if(-4 <=exp && exp < precision){type='f'
+precision-=1+exp}else{
+type='e'
+precision-=1}
+strip_zeros=! flags.alternate}
+var int_part,exp_part=''
+if(type=='f'){res=drop_digits(digits,nb_dec-precision).toString()
+res=res.padStart(precision+1,'0')
+int_part=res.substr(0,res.length-precision)}else{
+let[mant,exp]=scientific(precision)
+res=mant
+int_part=mant[0]
+exp_part=(upper ? 'E' :'e')+(exp < 0 ? '-' :'+')+
+Math.abs(exp).toString().padStart(2,'0')}
+var fract_part=res.substr(int_part.length)
+if(strip_zeros){fract_part=fract_part.replace(/0+$/,'')}
+if(fract_part ||flags.alternate){int_part+='.'}
+return format_padding(int_part+fract_part+exp_part,flags,prefix)}
 var roundDownToFixed=$B.roundDownToFixed=function(v,d){if(d==0 && v.toString().indexOf('e')>-1){
 return BigInt(v).toString()}
 const mul=Math.pow(10,d)
@@ -4036,42 +4001,6 @@ var last=res_floor[res_floor.length-1]
 res=last.match(/[02468]/)? res_floor :res_ceil}else{
 res=v-res_floor < res_ceil-v ? res_floor :res_ceil}
 return is_neg ? '-'+res :res}
-var floating_point_decimal_format=function(val,upper,flags){val=_float_helper(val,flags)
-var unpadded=format_float_precision(val,upper,flags,function(val,precision,flags){let res=to_decimal(val,precision)
-if(precision===0 && flags.alternate){res+='.'}
-if(Object.is(val,-0)){res='-'+res}
-return res})
-return format_padding(format_sign(val,flags)+unpadded,flags)}
-var _floating_exp_helper=function(val,precision,flags,upper){var is_neg=false,val_pos=val.toString()
-if(val < 0){is_neg=true
-val_pos=val_pos.substr(1)}else if(Object.is(val,-0)){is_neg=true}
-var parts=val_pos.split('.'),exp=0,exp_sign='+',mant
-if(parts[0]=='0'){if(parts[1]){exp_sign='-'
-exp++
-var i=0
-while(parts[1][i]=='0'){i++}
-exp+=i
-mant=parts[1][i]
-if(parts[1][i+1]){mant+='.'+parts[1].substr(i+1)}}else{
-mant='0'}}else{
-exp=parts[0].length-1
-mant=parts[0][0]
-if(parts[0].length > 1){mant+='.'+parts[0].substr(1)+(parts[1]||'')}else if(parts[1]){mant+='.'+parts[1]}}
-mant=parseFloat(mant)
-mant=roundDownToFixed(parseFloat(mant),precision)
-if(parseFloat(mant)==10){
-parts=mant.split('.')
-parts[0]='1'
-mant=parts.join('.')
-exp=parseInt(exp)+(exp_sign=='+' ? 1 :-1)
-if(exp==0){exp_sign='+'}}
-if(flags.alternate && mant.indexOf('.')==-1){mant+='.'}
-if(exp.toString().length==1){
-exp='0'+exp}
-return `${is_neg ? '-' : ''}${mant}${upper ? 'E' : 'e'}${exp_sign}${exp}`}
-var floating_point_exponential_format=function(value,upper,flags){var val=_float_helper(value,flags)
-return format_padding(format_sign(val,flags)+
-format_float_precision(val,upper,flags,_floating_exp_helper),flags)}
 function is_mapping(obj){return _b_.hasattr(obj,'keys')&& _b_.hasattr(obj,'__getitem__')}
 const conversion_flags='#0- +',length_modifiers='hlL',conversion_types='diouxXeEfFgGcrsa'
 function parse_mod_format(s,type,pos){var flags={pad_char:' '},len=s.length,start_pos=pos,mo
@@ -4100,7 +4029,7 @@ flags.pad_char=' '}
 return flags}else{
 $B.RAISE(_b_.ValueError,`invalid character in format: ${char}`)}}
 $B.RAISE(_b_.ValueError,'invalid format')}
-var char_mapping={"b":series_of_bytes,"s":str_format,"d":num_format,"i":num_format,"u":num_format,"o":octal_format,"r":repr_format,"a":ascii_format,"g":function(val,flags){return floating_point_format(val,false,flags)},"G":function(val,flags){return floating_point_format(val,true,flags)},"f":function(val,flags){return floating_point_decimal_format(val,false,flags)},"F":function(val,flags){return floating_point_decimal_format(val,true,flags)},"e":function(val,flags){return floating_point_exponential_format(val,false,flags)},"E":function(val,flags){return floating_point_exponential_format(val,true,flags)},"x":function(val,flags){return signed_hex_format(val,false,flags)},"X":function(val,flags){return signed_hex_format(val,true,flags)},"c":single_char_format,"0":function(val,flags){return num_flag("0",flags)},"1":function(val,flags){return num_flag("1",flags)},"2":function(val,flags){return num_flag("2",flags)},"3":function(val,flags){return num_flag("3",flags)},"4":function(val,flags){return num_flag("4",flags)},"5":function(val,flags){return num_flag("5",flags)},"6":function(val,flags){return num_flag("6",flags)},"7":function(val,flags){return num_flag("7",flags)},"8":function(val,flags){return num_flag("8",flags)},"9":function(val,flags){return num_flag("9",flags)},"-":neg_flag," ":space_flag,"+":sign_flag,".":decimal_point_flag,"#":alternate_flag}
+var char_mapping={"b":series_of_bytes,"s":str_format,"d":num_format,"i":num_format,"u":num_format,"o":num_format,"x":num_format,"X":num_format,"r":repr_format,"a":ascii_format,"e":float_format,"E":float_format,"f":float_format,"F":float_format,"g":float_format,"G":float_format,"c":single_char_format}
 $B.format_type=char_mapping
 $B.parse_format=function(fmt_string){
 var elts=fmt_string.split(":"),name,conv,spec,name_ext=[]
@@ -7304,9 +7233,73 @@ if($B.stdlib){dir=dir.concat(Object.keys($B.stdlib))}
 var suggestions=calculate_suggestions(dir,name)
 return suggestions ||_b_.None}
 _b_.BaseExceptionGroup.$factory=function(msg,excs){var res=_b_.BaseExceptionGroup.tp_new(
-_b_.BaseExceptionGroup,[msg,$B.fast_tuple(excs)],$B.empty_dict()
+_b_.BaseExceptionGroup,[msg,excs],$B.empty_dict()
 )
 return res}
+function is_exc_class(obj){return $B.is_type(obj)&& $B.get_mro(obj).includes(_b_.BaseException)}
+function has_type(exc,type){
+var mro=$B.get_mro($B.get_class(exc))
+return($B.is_tuple(type)? type :[type]).some(x=> mro.includes(x))}
+function get_matcher(condition){
+if(is_exc_class(condition)||
+($B.is_tuple(condition)&& condition.every(is_exc_class))){return exc=> has_type(exc,condition)}
+if(_b_.callable(condition)&& ! $B.is_type(condition)){return exc=> $B.$bool($B.$call(condition,exc))}
+$B.RAISE(_b_.TypeError,"expected an exception type, a tuple of "+
+"exception types, or a callable (other than a class)")}
+function derive_group(group,excs){
+if(excs.length==0){return _b_.None}
+var res=$B.$call($B.$getattr(group,'derive'),$B.$list(excs))
+if(! $B.$isinstance(res,_b_.BaseExceptionGroup)){$B.RAISE(_b_.TypeError,"derive must return an instance of BaseExceptionGroup")}
+res.__traceback__=group.__traceback__
+res.__context__=group.__context__
+res.__cause__=group.__cause__
+res.suppress_context=true
+var notes=$B.$getattr(group,'__notes__',_b_.None)
+if($B.is_sequence(notes)){
+$B.$setattr(res,'__notes__',_b_.list.$factory(notes))}
+return res}
+function split_group(exc,matches,with_rest){
+if(matches(exc)){return[exc,_b_.None]}
+if(! $B.$isinstance(exc,_b_.BaseExceptionGroup)){return[_b_.None,with_rest ? exc :_b_.None]}
+var parts=[[],[]]
+for(var item of exc.excs){split_group(item,matches,with_rest).forEach((part,i)=>{
+if(part !==_b_.None){parts[i].push(part)}})}
+return parts.map(excs=> derive_group(exc,excs))}
+$B.match_except_star=function(exc,type){
+var types=$B.is_tuple(type)? type :[type]
+if(! types.every(is_exc_class)){$B.RAISE(_b_.TypeError,"catching classes that do not inherit from "+
+"BaseException is not allowed")}
+if(types.some(x=> $B.get_mro(x).includes(_b_.BaseExceptionGroup))){$B.RAISE(_b_.TypeError,"catching ExceptionGroup with except* is "+
+"not allowed. Use except instead.")}
+if(exc===_b_.None){return[_b_.None,_b_.None]}
+var is_group=$B.$isinstance(exc,_b_.BaseExceptionGroup)
+if(has_type(exc,type)){return[
+is_group ? exc :
+_b_.BaseExceptionGroup.$factory('',$B.fast_tuple([exc])),_b_.None
+]}
+if(! is_group){return[_b_.None,exc]}
+var res=$B.$call($B.$getattr(exc,'split'),type)
+if(! $B.is_tuple(res)){$B.RAISE(_b_.TypeError,`${$B.class_name(exc)}.split must return a `+
+`tuple, not ${$B.class_name(res)}`)}
+if(res.length < 2){$B.RAISE(_b_.TypeError,`${$B.class_name(exc)}.split must return a `+
+`2-tuple, got tuple of size ${res.length}`)}
+return res}
+$B.reraise_star=function(orig,raised,rest){
+if(! $B.$isinstance(orig,_b_.BaseExceptionGroup)){
+return raised[0]?? rest}
+var same_metadata=exc=>['__traceback__','__context__','__cause__'].
+every(attr=>(exc[attr]?? _b_.None)===(orig[attr]?? _b_.None))
+var leaves=new Set()
+var add_leaves=function(exc){if($B.$isinstance(exc,_b_.BaseExceptionGroup)){exc.excs.forEach(add_leaves)}else{
+leaves.add(exc)}}
+if(rest !==_b_.None){raised.push(rest)}
+raised.filter(same_metadata).forEach(add_leaves)
+var reraised=split_group(orig,exc=> leaves.has(exc),false)[0],excs=raised.filter(exc=> ! same_metadata(exc))
+if(excs.length==0){return reraised}
+if(reraised !==_b_.None){excs.push(reraised)}
+return excs.length==1
+? excs[0]
+:_b_.BaseExceptionGroup.$factory('',$B.$list(excs))}
 _b_.BaseExceptionGroup.tp_str=function(self){return `${self.msg} (${self.excs.length} sub-exception`+
 `${self.excs.length > 1 ? 's' : ''})`}
 _b_.BaseExceptionGroup.tp_init=function(self,...args){$B.check_no_kw('__init__',arguments)
@@ -7336,24 +7329,8 @@ var BaseExceptionGroup_funcs=_b_.BaseExceptionGroup.tp_funcs={}
 BaseExceptionGroup_funcs.__class_getitem__=function(){return $B.$class_getitem.apply(null,arguments)}
 BaseExceptionGroup_funcs.derive=function(self,excs){var init_args=$B.fast_tuple([self.msg,excs])
 return $B.$call(_b_.BaseExceptionGroup,...init_args)}
-BaseExceptionGroup_funcs.split=function(self,condition){
-var matching_excs=[],non_matching_excs=[]
-for(var exc of self.excs){if($B.$isinstance(exc,_b_.BaseExceptionGroup)){var subsplit=BaseExceptionGroup_funcs.split(exc,condition),matching=subsplit[0],non_matching=subsplit[1]
-if(matching===_b_.None){non_matching_excs.push(exc)}else if(matching.excs.length==exc.excs.length){matching_excs.push(exc)}else{
-if(matching.excs.length > 0){matching_excs=matching_excs.concat(matching)}
-if(non_matching.excs.length > 0){non_matching_excs=non_matching_excs.concat(non_matching)}}}else if(condition(exc)){matching_excs.push(exc)}else{
-non_matching_excs.push(exc)}}
-if(matching_excs.length==0){matching_excs=_b_.None}
-if(non_matching_excs.length==0){non_matching_excs=_b_.None}
-var res=[]
-for(var item of[matching_excs,non_matching_excs]){if(item===_b_.None){res.push(item)}else{
-var eg=_b_.BaseExceptionGroup.tp_new(_b_.BaseExceptionGroup,[self.msg,$B.$list(item)])
-eg.__cause__=self.__cause__
-eg.__context__=self.__context__
-eg.__traceback__=self.__traceback__
-res.push(eg)}}
-return $B.fast_tuple(res)}
-BaseExceptionGroup_funcs.subgroup=function(self,condition){return BaseExceptionGroup_funcs.split(self,condition)[0]}
+BaseExceptionGroup_funcs.split=function(self,condition){return $B.fast_tuple(split_group(self,get_matcher(condition),true))}
+BaseExceptionGroup_funcs.subgroup=function(self,condition){return split_group(self,get_matcher(condition),false)[0]}
 _b_.BaseExceptionGroup.classmethods=["__class_getitem__"]
 _b_.BaseExceptionGroup.tp_methods=["derive","split","subgroup"]
 _b_.BaseExceptionGroup.tp_members=[["message",$B.TYPES.OBJECT,"msg",1],["exceptions",$B.TYPES.OBJECT,"excs",1]
@@ -8209,7 +8186,7 @@ function nb_remainder(){
 var $=$B.args('__mod__',2,{self:null,args:null},arguments)
 var self=$.self,args=$.args
 var s=decode(self,"latin-1","strict"),res=$B.printf_format(s,'bytes',args)
-return _b_.str.tp_funcs.encode(res,"ascii")}
+return _b_.str.tp_funcs.encode(res,"latin-1")}
 function partition(){var $=$B.args('partition',2,{self:null,sep:null},arguments)
 var self=$.self,sep=$.sep
 check_buffer(sep)
@@ -10706,17 +10683,21 @@ _b_.int.nb_power=function(self,other,z){var[x,y]=[self,other].map(toBigInt)
 if(x===$B.NULL ||y===$B.NULL){return _b_.NotImplemented}
 if(typeof other=="number" ||$B.$isinstance(other,int)){if(z !==undefined && z !==_b_.None){
 z=toBigInt(z)
+if(z===$B.NULL){return _b_.NotImplemented}
+if(z==0n){$B.RAISE(_b_.ValueError,"pow() 3rd argument cannot be 0")}
+var neg_modulo=z < 0n
+if(neg_modulo){z=-z}
 if(z==1n){return 0}
 var result=1n,exponent=y,base=x % z
 if(base < 0n){base+=z}
-if(exponent < 0n){var gcd,inv,_
-[gcd,inv,_]=extended_euclidean(x,z)
-if(gcd !=1n){$B.RAISE(_b_.ValueError,"not relative primes: "+
-self+' and '+z)}
-return int.nb_power(int_or_long(inv),int_or_long(-exponent),int_or_long(z))}
+if(exponent < 0n){var[gcd,inv]=extended_euclidean(base,z)
+if(gcd !=1n){$B.RAISE(_b_.ValueError,"base is not invertible for the given modulus")}
+base=inv < 0n ? inv+z :inv
+exponent=-exponent}
 while(exponent > 0n){if(exponent % 2n==1n){result=(result*base)% z}
 exponent=exponent >> 1n
 base=(base*base)% z}
+if(neg_modulo && result !=0n){result-=z}
 return int_or_long(result)}else{
 if(y < 0n){if(x==0n){$B.RAISE(_b_.ZeroDivisionError,"zero to a negative power")}
 return $B.fast_float(Number(x)**Number(y))}
@@ -11183,7 +11164,7 @@ if(! $B.exact_type(res,_b_.int)){let msg=`${$B.class_name(value)}.__index__() mu
 ' of int is deprecated, and may be removed in a '+
 'future version of Python.'
 $B.warn(_b_.DeprecationWarning,msg)}
-return fast_float(index)}}
+return float.$factory(res)}}
 _b_.float.tp_richcompare=function(self,other,op){var other_type=$B.get_class(other)
 var other_nb_float=$B.search_slot(other_type,'nb_float',$B.NULL)
 if(other_nb_float===$B.NULL){return _b_.NotImplemented}
@@ -17080,6 +17061,12 @@ let scope=last_scope(scopes)
 if(! scope.$loops){console.log(Error().stack)
 throw Error('no loop')}
 scope.$loops.pop()}
+function check_not_in_except_star(ast_obj,scopes){
+let loops=last_scope(scopes).$loops ??[]
+if(ast_obj instanceof $B.ast.Return
+? loops.some(x=> x[0]instanceof $B.ast.TryStar)
+:loops.length > 0 && $B.last(loops)[0]instanceof $B.ast.TryStar){compiler_error(ast_obj,"'break', 'continue' and 'return' cannot "+
+"appear in an except* block")}}
 function in_loop(scopes){let loops=last_scope(scopes).$loops
 return loops && loops.length > 0}
 function get_loops(scopes){let loops=last_scope(scopes).$loops
@@ -17549,7 +17536,8 @@ if(i < len-1){tests.push(`${op}$B.$bool(locals.$test = `+
 `${$B.js_from_ast(value, scopes)}) ? locals.$test : `)}else{
 tests.push(`${$B.js_from_ast(value, scopes)}`)}}}
 return '('+tests.join('')+')'}
-$B.ast.Break.prototype.to_js=function(scopes){let loops=get_loops(scopes)
+$B.ast.Break.prototype.to_js=function(scopes){check_not_in_except_star(this,scopes)
+let loops=get_loops(scopes)
 if(loops===$B.NULL){compiler_error(this,"'break' outside loop")}
 var js=''
 for(let[ast_obj,id]of loops.slice().reverse()){if(ast_obj instanceof $B.ast.For ||
@@ -17773,7 +17761,8 @@ console.log('invalid value',this,this.value)
 console.log(Error('trace').stack)
 $B.RAISE(_b_.TypeError,`got an invalid type in Constant: ${$B.class_name(this.value)}`
 )}}
-$B.ast.Continue.prototype.to_js=function(scopes){if(! in_loop(scopes)){compiler_error(this,"'continue' not properly in loop")}
+$B.ast.Continue.prototype.to_js=function(scopes){check_not_in_except_star(this,scopes)
+if(! in_loop(scopes)){compiler_error(this,"'continue' not properly in loop")}
 return prefix+'continue'}
 $B.ast.Delete.prototype.to_js=function(scopes){var js=''
 for(var target of this.targets){var inum=add_to_positions(scopes,target)
@@ -18666,6 +18655,7 @@ if(! $B.is_none(this.cause)){js+=', '+$B.js_from_ast(this.cause,scopes)}
 return js+')'}
 $B.ast.Return.prototype.to_js=function(scopes){
 if(last_scope(scopes).type !='def'){compiler_error(this,"'return' outside function")}
+check_not_in_except_star(this,scopes)
 compiler_check(this)
 let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
 prefix+`return $B.trace_return_and_leave(frame, `+
@@ -18724,15 +18714,15 @@ prefix+`try {\n`
 indent()
 js+=prefix+`var stack_length_${id} = $B.count_frames()\n`
 js+=prefix+`var save_frame_obj_${id} = $B.frame_obj\n`
-if(has_else){js+=prefix+`var failed${id} = false\n`}
+if(has_else){js+=prefix+`var completed${id} = false\n`}
 js+=add_body(this.body,scopes)+'\n'
+if(has_else){js+=prefix+`completed${id} = true\n`}
 dedent()
 if(has_except_handlers){let err='err'+id
 js+=prefix+'}' 
 js+=`catch(${err}){\n`
 indent()
 js+=prefix+`$B.set_exc_and_trace(frame, ${err})\n`
-if(has_else){js+=prefix+`failed${id} = true\n`}
 let first=true,has_untyped_except=false
 for(var handler of this.handlers){if(first){js+=prefix+'if'
 first=false}else{
@@ -18770,8 +18760,7 @@ if(this.finalbody.length > 0 &&
 !($B.last(this.finalbody)instanceof $B.ast.Return)){finalbody+='\n'+prefix+`if (exit) {\n`+
 prefix+tab+`$B.leave_frame()\n`+
 prefix+`}`}
-let elsebody=prefix+`if($B.count_frames() == stack_length_${id} `+
-`&& ! failed${id}){\n`
+let elsebody=prefix+`if (completed${id}) {\n`
 indent()
 elsebody+=add_body(this.orelse,scopes)
 dedent()
@@ -18790,54 +18779,46 @@ return js}
 $B.ast.TryStar.prototype.to_js=function(scopes){
 let id=scope_id(scopes,'try_id'),has_except_handlers=this.handlers.length > 0,has_else=this.orelse.length > 0,has_finally=this.finalbody.length > 0
 let js=prefix+`$B.set_lineno(frame, ${this.lineno})\n`+
+prefix+`var save_exc_${id} = frame.$current_exception\n`+
 prefix+`try {\n`
 indent()
 js+=prefix+`var stack_length_${id} = $B.count_frames()\n`
 if(has_finally){js+=prefix+`var save_frame_obj_${id} = $B.frame_obj\n`}
-if(has_else){js+=prefix+`var failed${id} = false\n`}
+if(has_else){js+=prefix+`var completed${id} = false\n`}
 js+=add_body(this.body,scopes)+'\n'
-if(has_except_handlers){let err='err'+id
+if(has_else){js+=prefix+`completed${id} = true\n`}
+if(has_except_handlers){
+let err='err'+id,exc='exc'+id,match='match'+id,rest='rest'+id,raised='raised'+id
 dedent()
 js+=prefix+'}' 
 js+=`catch(${err}){\n`
 indent()
 js+=prefix+`$B.set_exc_and_trace(frame, ${err})\n`+
-prefix+`if (! $B.$isinstance(${err}, _b_.BaseExceptionGroup)) {\n`+
-prefix+tab+`${err} = _b_.BaseExceptionGroup.$factory(_b_.None, [${err}])\n`+
+prefix+`let ${match}, ${rest} = ${err}, ${raised} = []\n`
+for(let handler of this.handlers){js+=prefix+`$B.set_lineno(frame, ${handler.lineno})\n`+
+prefix+`;[${match}, ${rest}] = $B.match_except_star(`+
+`${rest}, ${$B.js_from_ast(handler.type, scopes)})\n`+
+prefix+`if (${match} !== _b_.None) {\n`
+indent()
+js+=prefix+`$B.set_exc(${match}, frame)\n`+
+prefix+'try {\n'
+indent()
+push_loop(scopes,this,id)
+js+=handler_to_js(handler,scopes,match)
+pop_loop(scopes)
+dedent()
+js+=prefix+`} catch (${exc}) {\n`+
+prefix+tab+`$B.set_exc_and_trace(frame, ${exc})\n`+
+prefix+tab+`${raised}.push(${exc})\n`+
+prefix+'}\n'
+dedent()
+js+=prefix+'}\n'}
+js+=prefix+`${rest} = $B.reraise_star(${err}, ${raised}, ${rest})\n`+
+prefix+`if (${rest} !== _b_.None) {\n`+
+prefix+tab+`$B.set_exc(${rest}, frame)\n`+
+prefix+tab+`throw ${rest}\n`+
 prefix+'}\n'+
-prefix+`function fake_split(exc, condition) {\n`+
-prefix+tab+`return condition(exc) ? `+
-`$B.fast_tuple([exc, _b_.None]) : $B.fast_tuple([_b_.None, exc])\n`+
-prefix+'}\n'
-if(has_else){js+=prefix+`failed${id} = true\n`}
-let hid=0
-for(let handler of this.handlers){hid++
-js+=prefix+`$B.set_lineno(frame, ${handler.lineno})\n`
-if(! $B.is_none(handler.type)){js+=prefix+`let condition_${hid} = function(exc) {\n`+
-prefix+tab+"return $B.$isinstance(exc, "+
-`${$B.js_from_ast(handler.type, scopes)})\n`+
-prefix+"}\n"+
-prefix+`let klass${hid} = $B.get_class(${err}),\n`
-indent()
-js+=prefix+`split_method${hid} = $B.$getattr(klass${hid}, 'split'),\n`+
-prefix+`split${hid} = $B.$call(split_method${hid}, ${err}, condition_${hid})\n`
-dedent()
-js+=prefix+`let [matching${hid}, rest${hid}] = split${hid}\n`+
-prefix+`if (matching${hid} !== _b_.None) {\n`
-indent()
-js+=prefix+`for (let err of matching${hid}.excs) {\n`
-indent()
-js+=handler_to_js(handler,scopes,err)
-if(!($B.last(handler.body)instanceof $B.ast.Return)){
-js+=prefix+'$B.del_exc(frame)\n'}
-dedent()
-js+=prefix+'}\n'
-dedent()
-js+=prefix+'}\n'
-js+=prefix+`${err} = rest${hid}\n`}}
-js+=prefix+`if (${err} !== _b_.None) {\n`+
-prefix+tab+`throw ${err}\n`+
-prefix+'}\n'
+prefix+`frame.$current_exception = save_exc_${id}\n`
 dedent()}
 if(has_else ||has_finally){js+=prefix+'}' 
 js+='finally{\n'
@@ -18853,8 +18834,7 @@ if(this.finalbody.length > 0 &&
 !($B.last(this.finalbody)instanceof $B.ast.Return)){finalbody+='\n'+prefix+`if (exit) {\n`+
 prefix+tab+`$B.leave_frame(locals)\n`+
 prefix+`}`}
-let elsebody=prefix+`if($B.count_frames() == stack_length_${id} `+
-`&& ! failed${id}){\n`
+let elsebody=prefix+`if (completed${id}) {\n`
 indent()
 elsebody+=add_body(this.orelse,scopes)
 dedent()
