@@ -1459,6 +1459,15 @@ Node.prototype.fixed_length = function() {
     return len
 }
 
+Node.prototype.accepts_empty = function() {
+    // does the node accepts an empty string ?
+    console.log('accepts empty ?', this)
+    var flag = true
+    for (let item of this.items) {
+    }
+    return flag
+}
+
 function get_top(node) {
     var top = node.parent
     while (top.parent) {
@@ -3657,7 +3666,7 @@ function prefixmatch(pattern, string, pos, endpos, no_zero_width, groups) {
     }
     if (endpos !== undefined) {
         if (endpos < pos) {
-            return false
+            pos = string.length
         }
     } else {
         endpos = string.length
