@@ -1000,10 +1000,154 @@ $B.offer_suggestions_for_modulenotfound = function(name) {
 _b_.BaseExceptionGroup.$factory = function(msg, excs) {
     var res = _b_.BaseExceptionGroup.tp_new(
         _b_.BaseExceptionGroup,
-        [msg, $B.fast_tuple(excs)],
+        [msg, excs],
         $B.empty_dict()
     )
     return res
+}
+
+function is_exc_class(obj) {
+    return $B.is_type(obj) && $B.get_mro(obj).includes(_b_.BaseException)
+}
+
+function has_type(exc, type) {
+    // type is an exception class or a tuple of classes. As for "except", the
+    // method __instancecheck__ of their metaclass is not used
+    var mro = $B.get_mro($B.get_class(exc))
+    return ($B.is_tuple(type) ? type : [type]).some(x => mro.includes(x))
+}
+
+function get_matcher(condition) {
+    // Return the Javascript function that tests if an exception matches the
+    // argument of split() or subgroup()
+    if (is_exc_class(condition) ||
+            ($B.is_tuple(condition) && condition.every(is_exc_class))) {
+        return exc => has_type(exc, condition)
+    }
+    if (_b_.callable(condition) && ! $B.is_type(condition)) {
+        return exc => $B.$bool($B.$call(condition, exc))
+    }
+    $B.RAISE(_b_.TypeError, "expected an exception type, a tuple of " +
+        "exception types, or a callable (other than a class)")
+}
+
+function derive_group(group, excs) {
+    // Group of the exceptions excs, with the metadata of group
+    if (excs.length == 0) {
+        return _b_.None
+    }
+    var res = $B.$call($B.$getattr(group, 'derive'), $B.$list(excs))
+    if (! $B.$isinstance(res, _b_.BaseExceptionGroup)) {
+        $B.RAISE(_b_.TypeError,
+            "derive must return an instance of BaseExceptionGroup")
+    }
+    res.__traceback__ = group.__traceback__
+    res.__context__ = group.__context__
+    res.__cause__ = group.__cause__
+    // set with __cause__, as in CPython
+    res.suppress_context = true
+    var notes = $B.$getattr(group, '__notes__', _b_.None)
+    if ($B.is_sequence(notes)) {
+        // the parts don't share the list of notes
+        $B.$setattr(res, '__notes__', _b_.list.$factory(notes))
+    }
+    return res
+}
+
+function split_group(exc, matches, with_rest) {
+    // Return [match, rest] : the parts of exc, None if empty, with the
+    // exceptions that match and the others. The nested groups are kept.
+    // rest is always None if with_rest is false
+    if (matches(exc)) {
+        return [exc, _b_.None]
+    }
+    if (! $B.$isinstance(exc, _b_.BaseExceptionGroup)) {
+        return [_b_.None, with_rest ? exc : _b_.None]
+    }
+    var parts = [[], []]
+    for (var item of exc.excs) {
+        split_group(item, matches, with_rest).forEach((part, i) => {
+            if (part !== _b_.None) {
+                parts[i].push(part)
+            }
+        })
+    }
+    return parts.map(excs => derive_group(exc, excs))
+}
+
+$B.match_except_star = function(exc, type) {
+    // Used for "except* type". exc is what the previous handlers left of the
+    // exception. Return [match, rest], where match is a group or None
+    var types = $B.is_tuple(type) ? type : [type]
+    if (! types.every(is_exc_class)) {
+        $B.RAISE(_b_.TypeError, "catching classes that do not inherit from " +
+            "BaseException is not allowed")
+    }
+    if (types.some(x => $B.get_mro(x).includes(_b_.BaseExceptionGroup))) {
+        $B.RAISE(_b_.TypeError, "catching ExceptionGroup with except* is " +
+            "not allowed. Use except instead.")
+    }
+    if (exc === _b_.None) {
+        return [_b_.None, _b_.None]
+    }
+    var is_group = $B.$isinstance(exc, _b_.BaseExceptionGroup)
+    if (has_type(exc, type)) {
+        return [
+            is_group ? exc :
+                _b_.BaseExceptionGroup.$factory('', $B.fast_tuple([exc])),
+            _b_.None
+        ]
+    }
+    if (! is_group) {
+        return [_b_.None, exc]
+    }
+    var res = $B.$call($B.$getattr(exc, 'split'), type)
+    if (! $B.is_tuple(res)) {
+        $B.RAISE(_b_.TypeError, `${$B.class_name(exc)}.split must return a ` +
+            `tuple, not ${$B.class_name(res)}`)
+    }
+    if (res.length < 2) {
+        $B.RAISE(_b_.TypeError, `${$B.class_name(exc)}.split must return a ` +
+            `2-tuple, got tuple of size ${res.length}`)
+    }
+    return res
+}
+
+$B.reraise_star = function(orig, raised, rest) {
+    // Return the exception to raise after the "except*" handlers, or None.
+    // orig is the exception raised in the "try" block, raised the list of
+    // those raised by the handlers, rest the part of orig that none matched
+    if (! $B.$isinstance(orig, _b_.BaseExceptionGroup)) {
+        // only one handler can match
+        return raised[0] ?? rest
+    }
+    // The parts of orig raised again by "raise" are merged with rest in a
+    // group with the same structure as orig. They have the metadata of orig
+    var same_metadata = exc => ['__traceback__', '__context__', '__cause__'].
+        every(attr => (exc[attr] ?? _b_.None) === (orig[attr] ?? _b_.None))
+    var leaves = new Set()
+    var add_leaves = function(exc) {
+        if ($B.$isinstance(exc, _b_.BaseExceptionGroup)) {
+            exc.excs.forEach(add_leaves)
+        } else {
+            leaves.add(exc)
+        }
+    }
+    if (rest !== _b_.None) {
+        raised.push(rest)
+    }
+    raised.filter(same_metadata).forEach(add_leaves)
+    var reraised = split_group(orig, exc => leaves.has(exc), false)[0],
+        excs = raised.filter(exc => ! same_metadata(exc))
+    if (excs.length == 0) {
+        return reraised
+    }
+    if (reraised !== _b_.None) {
+        excs.push(reraised)
+    }
+    return excs.length == 1
+        ? excs[0]
+        : _b_.BaseExceptionGroup.$factory('', $B.$list(excs))
 }
 
 /* BaseExceptionGroup start */
@@ -1089,57 +1233,11 @@ BaseExceptionGroup_funcs.derive = function(self, excs) {
 }
 
 BaseExceptionGroup_funcs.split = function(self, condition) {
-    // condition is a function applied to exceptions
-    // returns (matching_be, non_matching_be)
-    var matching_excs = [],
-        non_matching_excs = []
-    for (var exc of self.excs) {
-        if ($B.$isinstance(exc, _b_.BaseExceptionGroup)) {
-            var subsplit = BaseExceptionGroup_funcs.split(exc, condition),
-                matching = subsplit[0],
-                non_matching = subsplit[1]
-            if (matching === _b_.None) {
-                non_matching_excs.push(exc)
-            } else if (matching.excs.length == exc.excs.length) {
-                matching_excs.push(exc)
-            } else {
-                if (matching.excs.length > 0) {
-                    matching_excs = matching_excs.concat(matching)
-                }
-                if (non_matching.excs.length > 0) {
-                    non_matching_excs = non_matching_excs.concat(non_matching)
-                }
-            }
-        } else if (condition(exc)) {
-            matching_excs.push(exc)
-        } else {
-            non_matching_excs.push(exc)
-        }
-    }
-    if (matching_excs.length == 0) {
-        matching_excs = _b_.None
-    }
-    if (non_matching_excs.length == 0) {
-        non_matching_excs = _b_.None
-    }
-    var res = []
-    for (var item of [matching_excs, non_matching_excs]) {
-        if (item === _b_.None) {
-            res.push(item)
-        } else {
-            var eg = _b_.BaseExceptionGroup.tp_new(_b_.BaseExceptionGroup,
-                [self.msg, $B.$list(item)])
-            eg.__cause__ = self.__cause__
-            eg.__context__ = self.__context__
-            eg.__traceback__ = self.__traceback__
-            res.push(eg)
-        }
-    }
-    return $B.fast_tuple(res)
+    return $B.fast_tuple(split_group(self, get_matcher(condition), true))
 }
 
 BaseExceptionGroup_funcs.subgroup = function(self, condition) {
-    return BaseExceptionGroup_funcs.split(self, condition)[0]
+    return split_group(self, get_matcher(condition), false)[0]
 }
 
 _b_.BaseExceptionGroup.classmethods = ["__class_getitem__"]

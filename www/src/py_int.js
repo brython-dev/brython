@@ -463,6 +463,17 @@ _b_.int.nb_power = function(self, other, z) {
             // If z is provided, the algorithm is faster than computing
             // self ** other then applying the modulo z
             z = toBigInt(z)
+            if (z === $B.NULL) {
+                return _b_.NotImplemented
+            }
+            if (z == 0n) {
+                $B.RAISE(_b_.ValueError, "pow() 3rd argument cannot be 0")
+            }
+            // compute with a positive modulo, the result has the sign of z
+            var neg_modulo = z < 0n
+            if (neg_modulo) {
+                z = -z
+            }
             if (z == 1n) {
                 return 0
             }
@@ -473,15 +484,13 @@ _b_.int.nb_power = function(self, other, z) {
                 base += z
             }
             if (exponent < 0n) {
-                var gcd, inv, _
-                [gcd, inv, _] = extended_euclidean(x, z)
+                var [gcd, inv] = extended_euclidean(base, z)
                 if (gcd != 1n) {
-                    $B.RAISE(_b_.ValueError, "not relative primes: " +
-                        self + ' and ' + z)
+                    $B.RAISE(_b_.ValueError,
+                        "base is not invertible for the given modulus")
                 }
-                return int.nb_power(int_or_long(inv),
-                                   int_or_long(-exponent),
-                                   int_or_long(z))
+                base = inv < 0n ? inv + z : inv
+                exponent = -exponent
             }
             while (exponent > 0n) {
                 if (exponent % 2n == 1n) {
@@ -489,6 +498,9 @@ _b_.int.nb_power = function(self, other, z) {
                 }
                 exponent = exponent >> 1n
                 base = (base * base) % z
+            }
+            if (neg_modulo && result != 0n) {
+                result -= z
             }
             return int_or_long(result)
         } else {

@@ -243,6 +243,212 @@ def f(src):
 assert f("1 / 0") == ['zero', 'end']
 assert f("x = 0") == ['no exception', 'end']
 
+def make_group():
+    return ExceptionGroup("g", [ValueError(1), TypeError(2),
+        ExceptionGroup("h", [KeyError(3), ValueError(4)])])
+
+# a handler runs once, with the group of the exceptions it matches
+trace = []
+try:
+    raise make_group()
+except* ValueError as e:
+    trace.append(repr(e))
+except* OSError as e:
+    trace.append(repr(e))
+except* (TypeError, KeyError) as e:
+    trace.append(repr(sys.exception()))
+assert trace == [
+    "ExceptionGroup('g', [ValueError(1), ExceptionGroup('h', [ValueError(4)])])",
+    "ExceptionGroup('g', [TypeError(2), ExceptionGroup('h', [KeyError(3)])])"
+    ], trace
+
+# an exception that is not a group is wrapped only if a handler matches it
+try:
+    raise ValueError(1)
+except* ValueError as e:
+    assert repr(e) == "ExceptionGroup('', (ValueError(1),))", repr(e)
+
+def raised(src):
+    try:
+        exec(src)
+    except BaseException as exc:
+        return repr(exc)
+
+assert raised("""try:
+    raise ValueError(1)
+except* TypeError:
+    pass""") == "ValueError(1)"
+
+# what no handler matches is raised after the last one
+assert raised("""try:
+    raise make_group()
+except* ValueError:
+    pass""") == \
+    "ExceptionGroup('g', [TypeError(2), ExceptionGroup('h', [KeyError(3)])])"
+
+# "raise" in a handler: same structure as the original group
+assert raised("""try:
+    raise make_group()
+except* ValueError:
+    raise
+except* TypeError:
+    pass""") == ("ExceptionGroup('g', [ValueError(1), " +
+        "ExceptionGroup('h', [KeyError(3), ValueError(4)])])")
+
+# an exception raised by a handler doesn't prevent the next ones from running
+trace = []
+assert raised("""try:
+    raise make_group()
+except* ValueError:
+    raise OSError(5)
+except* TypeError:
+    trace.append('type')""") == ("ExceptionGroup('', [OSError(5), " +
+        "ExceptionGroup('g', [ExceptionGroup('h', [KeyError(3)])])])")
+assert trace == ['type']
+assert raised("""try:
+    raise make_group()
+except* Exception:
+    raise OSError(5)""") == "OSError(5)"
+
+# a context hidden by "from None" is still hidden
+try:
+    try:
+        1 / 0
+    except ZeroDivisionError:
+        try:
+            raise make_group() from None
+        except* ValueError:
+            raise
+except ExceptionGroup as exc:
+    assert exc.__suppress_context__
+
+# invalid types
+assert raised("""try:
+    raise make_group()
+except* 5:
+    pass""") == ("TypeError('catching classes that do not inherit from " +
+        "BaseException is not allowed')")
+assert raised("""try:
+    raise make_group()
+except* ExceptionGroup:
+    pass""") == ("TypeError('catching ExceptionGroup with except* is not " +
+        "allowed. Use except instead.')")
+
+# in the "finally" block, the current exception is the one that propagates
+trace = []
+raised("""try:
+    raise make_group()
+except* (ValueError, KeyError):
+    pass
+finally:
+    trace.append(repr(sys.exception()))""")
+assert trace == ["ExceptionGroup('g', [TypeError(2)])"], trace
+
+# the exception being handled is restored
+try:
+    raise ValueError(1)
+except ValueError as exc:
+    try:
+        raise make_group()
+    except* Exception:
+        pass
+    assert sys.exception() is exc
+    try:
+        try:
+            raise make_group()
+        except* ValueError:
+            pass
+    except* Exception:
+        pass
+    assert sys.exception() is exc
+
+# a handler can't be left by break, continue or return
+msg = "'break', 'continue' and 'return' cannot appear in an except* block"
+for body in ["break", "continue", "return", "for y in z: return"]:
+    try:
+        compile(f"""def f():
+    for x in y:
+        try:
+            pass
+        except* ValueError:
+            {body}""", "", "exec")
+        raise AssertionError(f"should have raised SyntaxError: {body}")
+    except SyntaxError as exc:
+        assert exc.msg == msg, exc.msg
+
+def f():
+    res = []
+    try:
+        raise make_group()
+    except* Exception:
+        for i in range(5):
+            if i == 1:
+                continue
+            if i == 3:
+                break
+            res.append(i)
+        def g():
+            return 'g'
+        res.append(g())
+    return res
+
+assert f() == [0, 2, 'g']
+
+# continue and break in the "try" block skip the "else" block
+trace = []
+for i in range(4):
+    try:
+        if i == 1:
+            continue
+        if i == 3:
+            break
+    except* ValueError:
+        pass
+    else:
+        trace.append(i)
+    finally:
+        trace.append('end')
+assert trace == [0, 'end', 'end', 2, 'end', 'end'], trace
+
+# split() and subgroup() with types
+class MyGroup(ExceptionGroup):
+    def derive(self, excs):
+        return MyGroup(self.message, excs)
+
+eg = MyGroup("eg", [ValueError(1), MyGroup("nested", [TypeError(2)])])
+eg.add_note("note")
+match, rest = eg.split(TypeError)
+assert type(match) is MyGroup
+assert repr(match) == "MyGroup('eg', [MyGroup('nested', [TypeError(2)])])"
+assert repr(rest) == "MyGroup('eg', [ValueError(1)])"
+match.add_note("other")
+assert match.__notes__ == ["note", "other"]
+assert rest.__notes__ == eg.__notes__ == ["note"]
+assert eg.subgroup((ValueError, TypeError)) is not eg
+assert eg.subgroup(MyGroup) is eg
+assert eg.subgroup(KeyError) is None
+
+class SplitGroup(ExceptionGroup):
+    def split(self, condition):
+        return (ExceptionGroup("match", [ValueError(1)]),
+                ExceptionGroup("rest", [KeyError(2)]))
+
+try:
+    try:
+        raise SplitGroup("eg", [ValueError(1), TypeError(2)])
+    except* ValueError:
+        pass
+except ExceptionGroup as exc:
+    assert repr(exc) == "ExceptionGroup('rest', [KeyError(2)])", repr(exc)
+
+assert_raises(TypeError, eg.split, 5)
+assert_raises(TypeError, eg.subgroup, (ValueError, int))
+
+# building a group doesn't change the list of exceptions into a tuple
+excs = [ValueError(1)]
+BaseExceptionGroup("eg", excs)
+assert type(excs) is list
+
 # PEP 678 : Enriching Exceptions with Notes
 try:
     1 / 0
@@ -346,5 +552,70 @@ def rebound():
     return err
 
 assert rebound() == "again"
+
+# the "else" block is run only if the end of the "try" block is reached, not
+# if it is left by continue or break
+def loop():
+    trace = []
+    for i in range(4):
+        try:
+            if i == 1:
+                continue
+            if i == 3:
+                break
+        except ValueError:
+            pass
+        else:
+            trace.append(i)
+    return trace
+
+assert loop() == [0, 2], loop()
+
+def loop_finally():
+    trace = []
+    for i in range(4):
+        try:
+            if i == 1:
+                continue
+            if i == 3:
+                break
+        except ValueError:
+            pass
+        else:
+            trace.append(i)
+        finally:
+            trace.append('end')
+    return trace
+
+assert loop_finally() == [0, 'end', 'end', 2, 'end', 'end'], loop_finally()
+
+def loop_return():
+    trace = []
+    def f():
+        for i in range(2):
+            try:
+                if i == 1:
+                    return trace
+            except ValueError:
+                pass
+            else:
+                trace.append(i)
+    return f()
+
+assert loop_return() == [0], loop_return()
+
+def loop_generator():
+    for i in range(3):
+        try:
+            if (yield i):
+                continue
+        except ValueError:
+            yield 'except'
+        else:
+            yield 'else'
+
+gen = loop_generator()
+assert [next(gen), gen.send(True), gen.send(False), next(gen),
+    gen.throw(ValueError)] == [0, 1, 'else', 2, 'except']
 
 print('all tests passed...')

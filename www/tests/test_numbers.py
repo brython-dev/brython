@@ -969,6 +969,21 @@ assert float('nan') is not float('nan')
 # PR 3050
 assert (-1+1j) ** 0.5 == (0.4550898605622274+1.0986841134678098j)
 
+# float() of an object with __index__
+class Index:
+
+    def __init__(self, value):
+        self.value = value
+
+    def __index__(self):
+        return self.value
+
+assert float(Index(7)) == 7.0
+assert type(float(Index(7))) is float
+assert float(Index(-2 ** 70)) == -2.0 ** 70
+assert_raises(OverflowError, float, Index(10 ** 400),
+    msg="int too large to convert to float")
+
 # PR 3052
 assert str(2 * complex(float('inf'), 1)) == '(inf+2j)'
 
@@ -1037,5 +1052,26 @@ for shift in [lambda: 1 << -1, lambda: 1 >> -1, lambda: 2 ** 70 << -3,
 x = 1
 x <<= 3
 assert x == 8 and 8 >> 3 == 1 and 1 << 0 == 1
+
+# pow() with 3 arguments
+for args, expected in [
+        ((2, 1, -7), -5),
+        ((10, 255, -7), -1),
+        ((7, 7, -7), 0),
+        ((3, 2, -1), 0),
+        ((3, -1, 7), 5),
+        ((3, -2, -7), -3),
+        ((-1, -7, 3), 2),
+        ((-7, -7, 255), 143),
+        ((10, -1, 1), 0),
+        ((2, 2 ** 64, -(2 ** 61 - 1)), -2305843009213628415)
+        ]:
+    assert pow(*args) == expected, (args, pow(*args))
+
+assert_raises(ValueError, pow, 2, 3, 0,
+    msg="pow() 3rd argument cannot be 0")
+assert_raises(ValueError, pow, 2, -1, 4,
+    msg="base is not invertible for the given modulus")
+assert_raises(TypeError, pow, 2, 3, 1.5)
 
 print('passed all tests...')
