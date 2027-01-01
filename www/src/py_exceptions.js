@@ -10,7 +10,7 @@ $B.del_exc = function(frame) {
 $B.set_exc = function(exc, frame) {
     exc.__traceback__ = exc.__traceback__ === _b_.None ? make_tb() : exc.__traceback__
     if (exc[$B.OB_TYPE] === undefined) {
-        // console.log('no class', exc)
+        // console.log('JavascriptError', exc)
     }
     exc[$B.OB_TYPE] = exc[$B.OB_TYPE] ?? _b_.JavascriptError
     exc.suppress_context = exc.suppress_context ?? false
@@ -238,7 +238,7 @@ $B.exception = function(js_exc) {
             // same Python exception
             return js_exc.$py_exc
         }
-        if (true) { // $B.get_option('debug', exc) > 1){
+        if ($B.get_option('debug', exc) > 1){
             console.log('Javascript error', js_exc)
             console.log(js_exc.stack)
         }
@@ -286,18 +286,22 @@ $B.is_exc = function(exc, exc_list) {
     return false
 }
 
+// Type and message of recursion error on this browser
+function recurse() {
+    recurse()
+}
+
+try {
+  recurse()
+} catch(err) {
+  $B.JSRecursionErrorType = Object.getPrototypeOf(err)
+  $B.JSRecursionErrorMessage = err.message
+}
+
 $B.is_recursion_error = function(js_exc) {
     // Test if the JS exception matches Python RecursionError
-    var msg = js_exc + "",
-        parts = msg.split(":")
-    if (parts.length == 1) {
-        return false
-    }
-    var err_type = parts[0].trim(),
-        err_msg = parts[1].trim()
-    return (err_type == 'InternalError' && err_msg == 'too much recursion') ||
-        (err_type == 'Error' && err_msg == 'Out of stack space') ||
-        (err_type == 'RangeError' && err_msg == 'Maximum call stack size exceeded')
+    return Object.getPrototypeOf(js_exc) === $B.JSRecursionErrorType &&
+            js_exc.message == $B.JSRecursionErrorMessage
 }
 
 $B.RAISE = function(error_type, message) {
