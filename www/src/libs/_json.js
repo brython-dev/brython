@@ -170,7 +170,7 @@ function escape_unicode(pystr) {
                     if (cp <= 0x1f) {
                         output += '\\u00'
                         let cstr = cp.toString(16)
-                        output += '0'.repeat(2 - cstr.length) + ctsr
+                        output += '0'.repeat(2 - cstr.length) + cstr
                     } else {
                         output += c
                     }
@@ -242,6 +242,7 @@ let recursion_limit = $B.recursion_limit
 
 function _Py_EnterRecursiveCall(msg) {
     if (++nb_recursions > recursion_limit) {
+        nb_recursions = 0
         $B.RAISE(_b_.RecursionError, msg)
     }
 }
@@ -331,7 +332,6 @@ function _encoded_const(obj) {
 
 function encoder_encode_float(s, obj) {
     /* Return the JSON representation of a PyFloat. */
-    console.log('encode flaot', obj)
     let v = obj.value
     let repr = _b_.float.tp_repr(obj)
     if (! Number.isFinite(v)) {
@@ -405,8 +405,18 @@ function encoder_encode_key_value(s, writer, first, dct, key, value,
     try {
         return encoder_listencode_obj(s, writer, value, indent_level, indent_cache)
     } catch(err) {
-        _b_.BaseException.tp_funcs.add_note(err,
+        err = $B.exception(err)
+        if (err[$B.OB_TYPE] === undefined) {
+            if ($B.is_recursion_error(err)) {
+                err = $B.EXC(_b_.RecursionError,
+                    'Javascript recursion error: ' + err.message)
+            } else {
+                console.log('no OB_TYPE, no recursion')
+            }
+        } else {
+            _b_.BaseException.tp_funcs.add_note(err,
             `when serializing ${$B.class_name(dct)} item '${key}'`)
+        }
         throw err
     }
     return 0

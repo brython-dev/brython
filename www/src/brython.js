@@ -731,8 +731,8 @@ $B.unicode_titles={"\u01c5":"\u01c5","\u01c6":"\u01c5","\u01c4":"\u01c5","\u01c8
 "use strict";
 __BRYTHON__.implementation=[3,15,1,'final',0]
 __BRYTHON__.version_info=[3,15,0,'final',0]
-__BRYTHON__.compiled_date="2026-12-30 22:14:48.586240"
-__BRYTHON__.timestamp=1798665288585
+__BRYTHON__.compiled_date="2027-01-01 14:18:38.515383"
+__BRYTHON__.timestamp=1798809518515
 __BRYTHON__.builtin_module_names=["_ajax","_ast","_base64","_binascii","_io_classes","_json","_jsre","_locale","_multiprocessing","_posixsubprocess","_profile","_random","_sre","_sre_utils","_string","_svg","_symtable","_tokenize","_webcomponent","_webworker","_zlib_utils","array","builtins","dis","encoding_cp932","encoding_cp932_v2","hashlib","html_parser","marshal","math","modulefinder","posix","pyexpat","python_re","unicodedata","xml_helpers","xml_parser"];
 ;
 
@@ -3669,8 +3669,7 @@ FormatSpec.prototype.parse_fill_align=function(){let fill=this.str[this.pos]
 let align=this.str[this.pos+1]
 if(aligns.includes(align)){this.fill=fill
 this.align=align
-this.pos+=2}else if(aligns.includes(this.str[this.pos])){this.fill=' '
-this.align=this.str[this.pos]
+this.pos+=2}else if(aligns.includes(this.str[this.pos])){this.align=this.str[this.pos]
 this.pos++}}
 FormatSpec.prototype.parse_sign=function(){let char=this.str[this.pos]
 if('-+ '.includes(char)){this.sign=char
@@ -3682,7 +3681,7 @@ FormatSpec.prototype.parse_alternate=function(){let char=this.str[this.pos]
 if(char=='#'){this.alternate=true
 this.pos++}}
 FormatSpec.prototype.parse_zero=function(){let char=this.str[this.pos]
-if(char=='0'){this.fill='0'
+if(char=='0' && this.fill===undefined){this.fill='0'
 this.align=this.align ?? '='
 this.pos++}}
 FormatSpec.prototype.parse_width_and_precision=function(){this.parse_width_with_grouping()
@@ -3725,6 +3724,20 @@ if(this.sign && type=='s'){$B.RAISE(_b_.ValueError,'Sign not allowed in string f
 $B.parse_format_spec=function(spec,obj){let format_spec=new FormatSpec(spec,obj)
 format_spec.parse()
 return format_spec}
+function group_digits(digits,separator,size){let first=digits.length % size ||size,groups=[digits.substr(0,first)]
+for(let i=first;i < digits.length;i+=size){groups.push(digits.substr(i,size))}
+return groups.join(separator)}
+function format_number(lead,digits,rest,fmt,size){let zero_padded=fmt.fill=='0' && fmt.align=='='
+if(fmt.grouping && digits){if(zero_padded && fmt.width !==undefined){
+let room=fmt.width-lead.length-rest.length
+digits=digits.padStart(
+room-Math.floor((room-1)/(size+1)),'0')}
+digits=group_digits(digits,fmt.grouping,size)}
+let body=digits+rest
+if(fmt.align=='='){
+let missing=(fmt.width ?? 0)-lead.length-body.length
+return lead+(fmt.fill ||' ').repeat(Math.max(missing,0))+body}
+return format_width(lead+body,fmt).string}
 function format_width(s,fmt){if(fmt.width===undefined){return{string:s}}
 if(s.length >=fmt.width){return{string:s}}
 let fill=fmt.fill ||" ",align=fmt.align ||"<",missing=fmt.width-s.length,fill_left=0,fill_right=0
@@ -3734,11 +3747,6 @@ break
 case ">":
 fill_left=missing
 break
-case "=":
-var lead=s.match(fmt.alternate ?/^[+\-]?(0[xXoObB])?/:
-/^[+\-]?/)[0]
-return{
-string:lead+fill.repeat(missing)+s.substr(lead.length)}
 case "^":
 var left=parseInt(missing/2)
 fill_left=left
@@ -3746,7 +3754,7 @@ fill_right=missing-left
 break}
 let string=fill.repeat(fill_left)+s+fill.repeat(fill_right)
 return{
-string,fill_left}}
+string}}
 var format_sign=function(val,flags){switch(flags.sign){case '+':
 return(val >=0 ||isNaN(val))? '+' :''
 case '-':
@@ -3764,31 +3772,19 @@ let s=floor.toFixed(0)
 if('02468'.includes(s[s.length-1])){return floor}else{
 return ceil}}
 return value}
+function to_ratio(value){
+let[int,fract='']=value.toString(2).split('.')
+return[BigInt('0b'+int+fract),2n**BigInt(fract.length)]}
+function round_quotient(num,den){
+let quot=num/den,twice_rest=2n*(num-quot*den)
+if(twice_rest > den ||(twice_rest==den && quot % 2n==1n)){quot+=1n}
+return quot}
 function to_decimal(number,precision){
-let neg=number < 0
-if(neg){number=-number}
-let bin=number.toString(2)
-let[int,fract]=bin.split('.')
-int=BigInt('0b'+int)
-if(precision==0 && fract && fract[0]==1){
-if(fract.length > 1){
-int+=1n}else{
-if(int % 2n==1){int+=1n}}}
-let res=int+''
-if(precision > 0 && fract !==undefined){let pow=10n**BigInt(precision)
-let denom=2n**BigInt(fract.length)
-let fract10=BigInt('0b'+fract)*pow
-let quot=fract10/denom
-let rest=fract10-quot*denom
-if(2n*rest > denom){quot+=1n}else if(2n*rest==denom){
-if(quot % 2n==1){quot+=1n}}
-if(quot){let quot_length=(quot+'').length
-if(quot_length < precision){quot='0'.repeat(precision-quot_length)+quot
-quot_length=quot.length}
-res+='.'+quot}else{
-if(precision){res+='.'+'0'.repeat(precision)}}}else if(precision > 0){res+='.'+'0'.repeat(precision)}
-if(neg){res='-'+res}
-return res}
+let[num,den]=to_ratio(Math.abs(number)),digits=round_quotient(num*10n**BigInt(precision),den)+''
+digits=digits.padStart(precision+1,'0')
+let int_length=digits.length-precision,res=digits.substr(0,int_length)
+if(precision > 0){res+='.'+digits.substr(int_length)}
+return number < 0 ? '-'+res :res}
 function preformat(self,fmt){var value=self.value
 if(fmt.type=="e" ||fmt.type=="E"){let res
 if(fmt.precision==0 && Math.abs(value)>=1){value=round_half(value)}
@@ -3801,12 +3797,10 @@ let[i,f]=res.split('e')
 if(fmt.alternate && ! i.includes('.')){i+='.'
 res=[i,f].join('e')}
 res=fmt.type=="E" ? res.toUpperCase():res
-res=fmt.sign=='+' && value !==0 ? '+'+res :res
 return res}
 if('fF'.includes(fmt.type)){if(value==0){return '0.'+'0'.repeat(fmt.precision)}
 let res=to_decimal(value,fmt.precision)
 if(fmt.alternate && ! res.includes('.')){res+='.'}
-if(fmt.sign && fmt.sign !='-' && ! res[0].startsWith('-')){res=fmt.sign+res}
 return res}
 var res
 if(fmt.precision !==undefined){let prec=fmt.precision
@@ -4225,12 +4219,8 @@ break
 case "n":
 return self }
 if(fmt.sign !==undefined){if((fmt.sign==" " ||fmt.sign=="+" )&& value >=0){res=fmt.sign+res}}
-if(fmt.grouping){
-var size='boxX'.includes(fmt.type)? 4 :3,lead=res.match(/^[-+ ]?(0[bBoOxX])?/)[0],rest=res.substr(lead.length),len=rest.length,nb=Math.ceil(rest.length/size),chunks=[]
-for(var i=0;i < nb;i++){chunks.push(rest.substring(len-size*i-size,len-size*i))}
-chunks.reverse()
-res=lead+chunks.join(fmt.grouping)}
-return format_width(res,fmt).string}
+let size='boxX'.includes(fmt.type)? 4 :3,lead=fmt.type=='c' ? '' :res.match(/^[-+ ]?(0[bBoOxX])?/)[0]
+return format_number(lead,res.substr(lead.length),'',fmt,size)}
 $B.format_float=function(self,format_spec){let fmt
 if($B.is_str(format_spec)){fmt=$B.parse_format_spec(format_spec,self)}else{
 fmt=format_spec}
@@ -4248,54 +4238,14 @@ pf=format_sign(value,fmt)+
 ("EFG".includes(fmt.type ?? "-")? special.toUpperCase():special)+
 (fmt.type=="%" ? "%" :"")}else{
 pf=preformat($B.fast_float(value),fmt)}
-if(Object.is(self.value,-0)&& ! pf.startsWith('-')){
-pf='-'+pf}
-if(fmt.z && Object.is(parseFloat(pf),-0)){
-pf=pf.substr(1)}
-let sign=''
-if('+-'.includes(pf[0])){sign=pf[0]
-pf=pf.substr(1)}
-let raw=pf.split('.'),_int=raw[0],fract=raw[1],nb_seps=0,exp_pos,fract_end,fract_width
-let int_digits=_int
-if(fract && fmt.decimal_grouping){
-exp_pos=Math.max(fract.indexOf('e'),fract.indexOf('E'))
-if(exp_pos >-1){
-fract_end=exp_pos-1}else{
-fract_end=fract.length-1}
-nb_seps+=Math.floor(fract_end/3)
-fract_width=fract.length+nb_seps}
-if(fmt.width && fmt.fill=='0' && fmt.align=='=' && fmt.grouping){
-let N=fmt.width-fract_width-sign.length-1 
-while(Math.floor((_int.length-1)/3)+_int.length < N){_int='0'+_int}
-raw[0]=_int
-int_digits=_int
-pf=raw.join('.')}
-if(fmt.grouping){nb_seps+=Math.floor((int_digits.length-1)/3)}
-let padded
-if(fmt.width){let save_width=fmt.width
-fmt.width-=nb_seps+sign.length
-let padded=format_width(pf,fmt)
-pf=padded.string
-fmt.width=save_width}
-raw=pf.split('.')
-_int=raw[0]
-fract=raw[1]
-if(fmt.grouping){
-let padding_left=padded
-? padded.fill_left
-:_int.length-int_digits.length
-let len=int_digits.length,nb=Math.ceil(int_digits.length/3),chunks=[]
-for(var i=0;i < nb;i++){chunks.push(int_digits.substring(len-3*i-3,len-3*i))}
-chunks.reverse()
-_int=_int.substr(0,padding_left)+chunks.join(fmt.grouping)}
-if(fract && fmt.decimal_grouping){
-let chunks=[]
-let grouped=fract.substr(0,fract_end+1)
-for(let i=0,len=fract_end;i <=len;i+=3){chunks.push(grouped.substring(i,i+3))}
-fract=chunks.join(fmt.decimal_grouping)+fract.substr(fract_end+1)}
-_int=sign+_int
-if(fract !==undefined){return[_int,fract].join(".")}
-return _int}
+let is_neg=pf.startsWith('-')||Object.is(self.value,-0)
+if(fmt.z && parseFloat(pf)==0){
+is_neg=false}
+let sign=is_neg ? '-' :' +'.includes(fmt.sign)? fmt.sign :'',[,digits,rest]=pf.match(/^[-+ ]?(\d*)(.*)$/)
+if(fmt.decimal_grouping){
+rest=rest.replace(/^\.\d+/,fract=>
+fract.replace(/\d{3}(?=\d)/g,'$&'+fmt.decimal_grouping))}
+return format_number(sign,digits,rest,fmt,3)}
 $B.format_complex=function(self,format_spec){if(format_spec.length==0){return _b_.str.$factory(self)}
 var fmt=new $B.parse_format_spec(format_spec,self),type=fmt.type
 if(type !==undefined && ! 'eEfFgGn'.includes(type)){$B.RAISE(_b_.ValueError,`Unknown format code '${type}' for object of type 'complex'`)}
@@ -7053,8 +7003,7 @@ var exc
 var klass=$B.get_class(js_exc)
 if(klass===$B.JSObject){if(js_exc.$py_exc){
 return js_exc.$py_exc}
-if(true){
-console.log('Javascript error',js_exc)
+if($B.get_option('debug',exc)> 1){console.log('Javascript error',js_exc)
 console.log(js_exc.stack)}
 var msg=js_exc.name+': '+js_exc.message
 exc=$B.EXC(_b_.JavascriptError,msg)
@@ -7079,13 +7028,13 @@ for(var i=0;i < exc_list.length;i++){var exc_class=exc_list[i]
 if(this_exc_class===undefined){console.log("exc class undefined",exc)}
 if(_b_.issubclass(this_exc_class,exc_class)){return true}}
 return false}
+function recurse(){recurse()}
+try{
+recurse()}catch(err){$B.JSRecursionErrorType=Object.getPrototypeOf(err)
+$B.JSRecursionErrorMessage=err.message}
 $B.is_recursion_error=function(js_exc){
-var msg=js_exc+"",parts=msg.split(":")
-if(parts.length==1){return false}
-var err_type=parts[0].trim(),err_msg=parts[1].trim()
-return(err_type=='InternalError' && err_msg=='too much recursion')||
-(err_type=='Error' && err_msg=='Out of stack space')||
-(err_type=='RangeError' && err_msg=='Maximum call stack size exceeded')}
+return Object.getPrototypeOf(js_exc)===$B.JSRecursionErrorType &&
+js_exc.message==$B.JSRecursionErrorMessage}
 $B.RAISE=function(error_type,message){let exc=message==null
 ? $B.$call(error_type)
 :$B.$call(error_type,message)
