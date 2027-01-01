@@ -277,6 +277,12 @@ class HTMLTestRunner:
         return r
 
 def run_selected(runner, suite, test_func=None):
+    """
+    If test_func is None, run the whole suite.
+    Otherwise, for each test in the suite, run it if test_func(test) is
+    True.
+    Example: test_func = lambda t: 'TestPyFail' in str(t)
+    """
     if test_func is None:
         runner.run(suite)
     try:
@@ -295,8 +301,7 @@ def message(evt):
     console.log('imported modules', set(sys.modules) - modules)
     _suite = unittest.TestLoader().loadTestsFromModule(mod)
     runner = HTMLTestRunner(sys.stdout, verbosity=2)
-    run_selected(runner, _suite,
-      lambda t: 'TestPyFail' in str(t) and 'test_failures' in str(t))
+    run_selected(runner, _suite)
     target.send('end')
 
 </script>
