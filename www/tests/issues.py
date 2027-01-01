@@ -3795,6 +3795,55 @@ for source in ['class A:\n    class B(B): pass',
 
 assert_raises(NameError, exec, 'def f():\n    class B: B\nf()', {})
 
+# issue 2216 : Problems with importlib.reload
+if __BRYTHON__:
+    import importlib
+    import sys
+
+    # put modules in the Virtual File System, like brython_stdlib.js does
+    saved = {attr: getattr(__BRYTHON__, attr, None)
+        for attr in ['use_VFS', 'stdlib_module_names', 'idb_name']}
+    src = "info = ['x']\ndef get_info():\n    return info\n"
+    modules = {
+        'mod_2216': ['.py', src, []],
+        'pkg_2216': ['.py', src, [], True],
+        'pkg_2216.sub': ['.py', src, []]
+    }
+    __BRYTHON__.update_VFS(modules)
+    __BRYTHON__.use_VFS = True
+    __BRYTHON__.idb_name = None # don't store them in the indexedDB cache
+    sys.meta_path.insert(0, __BRYTHON__.finders.VFS)
+    try:
+        import mod_2216
+        import pkg_2216.sub
+
+        pkg_info = pkg_2216.info
+        for module in [mod_2216, pkg_2216.sub]:
+            get_info = module.get_info
+            module.added = 1
+            for _ in range(2):
+                module.info.append('y')
+                assert importlib.reload(module) is module
+                assert sys.modules[module.__name__] is module
+                assert module.info == get_info() == ['x']
+                # names that the module doesn't define are kept
+                assert module.added == 1
+        assert pkg_2216.sub is sys.modules['pkg_2216.sub']
+        # reloading a submodule doesn't change the package
+        sub, pkg_2216.sub = pkg_2216.sub, None
+        importlib.reload(sub)
+        assert pkg_2216.sub is None
+        assert sys.modules['pkg_2216'] is pkg_2216
+        assert pkg_2216.info is pkg_info
+    finally:
+        sys.meta_path.pop(0)
+        for attr, value in saved.items():
+            setattr(__BRYTHON__, attr, value)
+        for name in modules:
+            sys.modules.pop(name, None)
+            delattr(__BRYTHON__.VFS, name)
+            delattr(__BRYTHON__.precompiled, name)
+
 # ==========================================
 # Finally, report that all tests have passed
 # ==========================================
