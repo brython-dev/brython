@@ -30,7 +30,7 @@ tr.method:hover{
 }
 </style>
 
-<script type="text/python" class="webworker" id="test_runner">
+<script type="text/python" class="webworker" id="test_runner" debug="2">
 """
 A TestRunner for use with the Python unit testing framework. It
 generates a HTML report to show the result at a glance.
@@ -276,6 +276,15 @@ class HTMLTestRunner:
         r = [(cls, rmap[cls]) for cls in classes]
         return r
 
+def run_selected(runner, suite, test_func=None):
+    if test_func is None:
+        runner.run(suite)
+    try:
+        for test in suite:
+            run_selected(runner, test, test_func)
+    except TypeError:
+        if test_func(suite):
+            runner.run(suite)
 
 @bind(target, 'message')
 def message(evt):
@@ -286,7 +295,8 @@ def message(evt):
     console.log('imported modules', set(sys.modules) - modules)
     _suite = unittest.TestLoader().loadTestsFromModule(mod)
     runner = HTMLTestRunner(sys.stdout, verbosity=2)
-    runner.run(_suite)
+    run_selected(runner, _suite,
+      lambda t: 'TestPyFail' in str(t) and 'test_failures' in str(t))
     target.send('end')
 
 </script>
