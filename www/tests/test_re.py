@@ -119,4 +119,12 @@ assert mo.string[mo.start():mo.end()] == '/XbzhX/.../XcX/'
 
 assert re.sub(r'/\*(.|\n)*?\*/', '', 'a/*b*/.../*c*/d') == 'a...d'
 
+# matching after the end for a pattern that accepts the empty string
+s = '["Unclosed array"'
+end = 180
+FLAGS = re.VERBOSE | re.MULTILINE | re.DOTALL
+WHITESPACE = re.compile(r'[ \t\n\r]*', FLAGS)
+
+assert WHITESPACE.match(s, end + 1).end() == 17
+
 print('all tests ok..')
