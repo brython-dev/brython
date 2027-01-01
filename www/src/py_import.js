@@ -620,8 +620,9 @@ VFSLoader_funcs.exec_module = function(self, modobj) {
         var parts = mod_name.split(".")
         for (var i = 0; i < parts.length; i++) {
             var parent = parts.slice(0, i + 1).join(".")
-            if($B.imported.hasOwnProperty(parent) &&
-                    $B.module_getattr($B.imported[parent], '__initialized__') !== $B.NULL){
+            // Parents already imported are not executed again. The module
+            // itself always is, this is what importlib.reload() relies on
+            if (parent !== mod_name && $B.imported.hasOwnProperty(parent)) {
                 continue
             }
             // Initialise $B.imported[parent]
@@ -636,8 +637,8 @@ VFSLoader_funcs.exec_module = function(self, modobj) {
             if (Array.isArray(mod_js)) {
                 mod_js = mod_js[0]
             }
-            var mod = $B.imported[parent] = Module.$factory(parent,
-                undefined, is_package)
+            var mod = $B.imported[parent] = parent === mod_name ? modobj :
+                Module.$factory(parent, undefined, is_package)
             $B.module_setattr(mod, '__initialized__', true)
             $B.module_setattr(mod, '__spec__', spec)
             if (is_package) {
@@ -670,13 +671,6 @@ VFSLoader_funcs.exec_module = function(self, modobj) {
                 $B.module_setattr(mod, attr, $module[attr])
             }
             $module.__file__ = path
-            if (i > 0) {
-                // Set attribute of parent module
-                $B.builtins.setattr(
-                    $B.imported[parts.slice(0, i).join(".")],
-                    parts[i], $module)
-            }
-
         }
         return $module
 
